@@ -50,3 +50,7 @@ apps/frontend/Twiggy-Genie-Design-Reference (8)/
 twiggy_genie_v1/
 evals/scenarios/intents_v1.json
 evals/reports/formal_25_transcripts.json
+
+# Oracle VM runtime env
+.env.oracle
+infra/oracle/.env.oracle
