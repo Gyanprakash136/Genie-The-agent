@@ -1,0 +1,17 @@
+{
+  "evaluation_mode": "llm_genie",
+  "attempted_count": 25,
+  "evaluated_count": 25,
+  "task_success_rate": null,
+  "constraint_violation_rate": 0.0,
+  "unknown_outcomes_count": 25,
+  "infra_or_provider_failures_count": 0,
+  "avg_tool_calls": 2.56,
+  "avg_latency_ms": 5581.48,
+  "p50_latency_ms": 4757,
+  "p95_latency_ms": 10801,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "estimated_cost_paise": null,
+  "failure_reasons": {}
+}

@@ -127,3 +127,28 @@ async def test_stream_error_is_not_silently_treated_as_success() -> None:
                     messages=[], tools=[], options=LLMOptions(model=NUMES_FREE_MODEL)
                 )
             ]
+
+
+def test_sanitize_gemini_schema_inlines_defs_and_strips_unsupported_keys() -> None:
+    from app.infrastructure.llm.compatible_provider import _sanitize_gemini_schema
+
+    raw = {
+        "$defs": {
+            "Params": {
+                "type": "object",
+                "title": "Params",
+                "additionalProperties": False,
+                "properties": {
+                    "city": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None}
+                },
+            }
+        },
+        "type": "object",
+        "properties": {"params": {"$ref": "#/$defs/Params"}},
+        "required": ["params"],
+    }
+    cleaned = _sanitize_gemini_schema(raw)
+    assert "$defs" not in cleaned
+    assert "$ref" not in cleaned["properties"]["params"]
+    assert "additionalProperties" not in cleaned["properties"]["params"]
+    assert cleaned["properties"]["params"]["properties"]["city"]["type"] == "string"

@@ -1,5 +1,7 @@
 # Twiggy Genie — Development Status
 
+> **Current status:** Final acceptance in progress, not production-ready. See the latest acceptance checkpoint at the end of this file; earlier phase entries are historical.
+
 ## Current Phase
 **Phase 13 — Final Regression and Cloud Deployment Preparation** (Pre-deployment complete; awaiting explicit developer authorization to push/deploy and run hosted acceptance)
 
@@ -48,3 +50,103 @@ Provider-pass verification: backend Ruff, formatting, mypy and consolidated pyte
 Numes credentials were present under `LUME_API_KEY` and `LUME_LLM_MODEL`; aliases are now supported without changing `.env`. Numes authenticated model discovery listed the requested free model and advertised tools. A direct text completion and an adapter streaming response succeeded; one structured tool call was returned, but HTTP 429 prevented verification of function-result submission and multi-turn tool use. Gemini's configured process key returned `API_KEY_INVALID` on independent model discovery. No Genie scenario or comparative benchmark was run because the capability gate was not met. The correctness P1 remains open. See [provider comparison](docs/evals/PROVIDER_COMPARISON.md#live-verification-update--2026-12-26).
 
 Alias-pass verification: backend Ruff, formatting, mypy, and **126 tests passed**, including isolated PostgreSQL/Redis integration tests. Live Numes results remain limited to completion, streaming and one parsed tool call; tool-result and multi-turn capability remain blocked by rate limits. The comparison runner requires a separately configured isolated backend and checks provider identity only after a usage event. Frontend was unchanged and not rerun.
+
+## Engineering checkpoint (2026-12-26)
+
+Focused fixes prevent a mixed approval-and-change message from triggering Genie placement, prevent silent `lt` to `lte` budget loosening at the same amount, and pause Genie on explicit sesame/til exclusions that the dataset cannot verify. The sesame marker is conversation-scoped, does not revoke an already issued backend credential, and is not backend-wide policy enforcement. Full semantic constraint capture, grounded multi-turn behavior, and representative live provider verification remain open P1 blockers; production readiness is not established.
+
+The latest Numes free-model tool check returned a rate-limit error. Gemini's prior process key was invalid and a corrected local key was requested. No 25-intent rerun or paid inference was performed. Local MCP discovery/cart smoke passed. A limited local timing comparison measured fresh versus reused `view_cart` sessions; no optimization was deployed or remote latency claim made. Frontend quality checks and 14 tests passed; desktop preview reached the sign-in screen but Supabase Auth was unconfigured in that build, so authenticated and mobile browser acceptance remain outstanding. See [audit checkpoint](docs/audit/INDEPENDENT_ENGINEERING_AUDIT.md#engineering-checkpoint--2026-12-26).
+
+Checkpoint verification: backend Ruff, formatting, mypy and **134 consolidated tests passed** with isolated PostgreSQL/Redis; a subsequently added isolated Genie HTTP/database test also passed for the same-conversation sesame marker. The marker remains an interim safeguard, not authoritative cross-channel allergen enforcement.
+
+## Final Engineering Completion & Live Integration (2026-12-26)
+
+- **Durable Unsupported-Allergen Enforcement (Migration `0016_user_unverified_allergens`):**
+  - Added `UserProfile.unverified_allergens` (`TEXT[]`, bounded `<= 32`) in `twiggy.user_profiles` and applied migration `0016` to Supabase PostgreSQL.
+  - Integrated `unverified_allergens` into `EffectiveConstraints`, `resolve_effective_constraints`, `evaluate_dish_eligibility`, `CartService`, `CheckoutService`, `SetOrderConstraintsInput`, and `AgentOrchestrator` so unsupported allergen exclusions (e.g., `sesame`) persist across conversations, cart resets, and REST/MCP channels, transactionally invalidate unconsumed confirmations, and can only be resolved via authenticated REST `POST /api/me/profile/unverified-allergens/resolve` (`profile:write`, blocked for eval/MCP bearer tokens).
+- **Response-Type-Aware Conversational Grounding:**
+  - Updated `apps/backend/app/agent/responses.py` and `orchestrator.py` with `sanitize_ungrounded_prose` (permits natural clarifications/refusals while blocking ungrounded currency/ID/order claims) and `render_recommendations_response` (renders factual dish names, `dish_id`, restaurant names, `₹` prices, and ETAs from verified `SearchRestaurantsOutput`).
+- **Live Provider Verification:**
+  - **Groq (`openai/gpt-oss-20b`):** The six-case live record (`evals/reports/stage5_representative.json`) has no recorded turn failures, but is not a validated 6/6 task-success result: the case labelled clarification returned recommendations instead of asking a question. Text, structured function calling, and function-result submission were previously exercised.
+  - **Numes (`deepseek/deepseek-v4.1-flash:free`):** `evals/reports/numes_capability_next.json` hit `LLMRateLimitError` (`429`) on structured function calling.
+  - **Gemini:** Process key returned `400 API key not valid`.
+- **Consolidated Verification (After Final Edits):**
+  - Backend: `ruff check` & `ruff format --check` (`171` files), `mypy app` (`119` files, `0` issues), `pytest -m unit` (**55 passed**, `82` deselected), `pytest -m integration` (**40 passed**, `97` deselected against isolated PostgreSQL + Redis).
+  - Frontend: `eslint`, `prettier --check`, `tsc -b --noEmit`, `vitest run` (**14 passed**), `pnpm build` (`610ms`, split vendor chunks).
+  - Remaining: Live email-confirmed Supabase browser login awaits an email-confirmed test account; cloud deployment on Vercel/Render awaits user push/deploy of the latest commit.
+
+Genie now transactionally invalidates the authenticated customer's outstanding checkout confirmations and records its conversation marker when an explicit sesame/til exclusion is recognized. Isolated tests verified replay rejection and that another customer's confirmation remains valid. Backend Ruff, formatting, mypy and **97 unit tests** passed; **12 focused PostgreSQL/Redis integration tests** passed. This is partial mitigation only: a fresh REST/MCP preview or new conversation can still bypass the conversation-scoped marker. A durable user-scoped unsupported-allergen block, policy enforcement across channels and explicit safe resolution remain P1 work. See [audit handoff](docs/audit/INDEPENDENT_ENGINEERING_AUDIT.md#focused-unsupported-allergen-handoff--2026-12-26) and [Codex handoff](docs/handoff/CODEX_HANDOFF.md).
+
+### Evaluation reporting correction (2026-12-26)
+The evaluator no longer marks an intent successful solely because its observable guardrail checks passed. Completed scenarios without a validated task-completion oracle remain `completed_requires_review` with `task_success: null`; explicit violations and failures remain failures. Prior reports were generated under earlier scoring logic and have not been recalculated. The focused evaluator tests pass; the backend unit selection passed 55 tests before this correction, and the focused agent integration selection was skipped because isolated PostgreSQL and Redis URLs were not configured in this session.
+
+## Acceptance checkpoint (2026-12-26)
+
+The unfiltered backend suite collected and executed **137 tests: 137 passed, 0 failed, 0 skipped, 0 deselected** using disposable PostgreSQL and Redis. The earlier marker runs selected 55 `unit` and 40 `integration` tests; 42 unmarked tests, all in `tests/unit`, were excluded by both. CI and Makefile test commands now select directories so these tests are included. Backend Ruff, formatting and mypy passed; frontend lint, formatting, TypeScript, Vitest (**14 passed**) and production build passed.
+
+Direct isolated MCP/REST checks passed simulated standard and high-value placement, second tool approval, authoritative item/total verification, tracking, quantity change, same-restaurant replacement, and rejection of an existing confirmation and fresh preview after a transmitted unsupported-allergen restriction. An evaluation bearer could not resolve the restriction. These are direct tool/API checks, not live natural-language acceptance or independent proof of human consent. The official MCP discovery/cart smoke passed. Migration `0016_user_unverified_allergens` was confirmed at head in the disposable database; its file remains untracked and must be included in any release commit.
+
+No new live LLM evaluation was run: the configured Groq billing tier has not been confirmed, and the user requested no paid inference. The prior six-case record does not justify a 6/6 task-success claim; its clarification-labelled case returned recommendations. The historical 25-intent review remains unchanged. Authenticated desktop/mobile browser acceptance, Supabase email confirmation, the user-decision resolution flow, a fresh formal benchmark, and hosted acceptance remain outstanding. The public GitHub repository was created 2026-12-25 07:23:31 UTC; challenge unlock time and dataset redistribution permission remain unconfirmed. No release commit, push or deployment was performed.
+
+The frontend Docker build now copies `public/`, accepts the Supabase URL and **publishable** key at build time, and pins pnpm 10.34.10 after `pnpm@latest` failed the build. A local image built with dummy public configuration; Docker emitted generic warnings about the publishable-key argument. Never pass a service-role key or secret to a Vite build.
+
+The local ignored `.env` model setting was updated to `openai/gpt-oss-20b` with `LLM_PROVIDER=groq`; other entries were preserved. This selects the requested provisional default but does not confirm free-tier billing or authorize paid inference.
+
+Publication blocker: the official dataset and `evals/scenarios/intents_v1.json` are Git-ignored pending redistribution permission. A clean CI checkout will not have those files; dataset-dependent integration/evaluation jobs need an authorized private provisioning mechanism before release. The repository is already public. The local scan was limited to current tracked worktree files and is not a complete Git-history secret or personal-information audit.
+
+## Live acceptance checkpoint — user-requested stop
+
+After the developer confirmed Groq Free-plan status, a fresh 25-intent run used `groq/openai/gpt-oss-20b` with disposable local PostgreSQL/Redis. All 25 were attempted and marked `completed_requires_review`; no provider failures or violations in the runner's limited checks were recorded. Overall and decidable task success, recommendation-level violation rate and actual cost remain unknown. Mean end-to-end latency was 1,778.2 ms, p50 1,549 ms, p95 2,391 ms; mean tool calls 1.28; 51,529 input and 8,202 output tokens. These local timings are not comparable to the earlier managed-database run. Artifacts: `evals/reports/formal_gpt_oss_current.jsonl` and `.summary.json`.
+
+Partial manual review of five cases found four task failures: #1 asked which allergen despite an explicit peanut exclusion; #4 gave recommendations rather than the required clarification; #13 and #20 returned savory dishes for dessert requests (the displayed IDs/names/prices were checked against the local catalogue). #5 never reached high-value checkout and remains unresolved. The other 20 cases are not fully reviewed; no overall success percentage is claimed. See `evals/reports/formal_gpt_oss_targeted_review.json`. The historical Qwen evaluation remains unchanged.
+
+Separate scripted live GPT-OSS acceptance in the isolated database verified a standard ₹184 simulated order with quantity two, vegetarian/peanut checks and authoritative order snapshot; a second independent standard order exercised the `track_order` tool. A ₹2,176 high-value simulated order was placed only after a separate second scripted approval. These scripted approvals are not independent proof of human consent. A replacement attempt failed: the model made no cart calls and the cart was not changed. Two independent live decline attempts failed to reach preview, so live decline/replay was not verified; previous isolated integration tests cover backend confirmation behavior. Evidence is in `evals/reports/live_*_current.json`.
+
+The user requested a stop. Temporary backend, PostgreSQL and Redis services were stopped. Authenticated browser acceptance, email confirmation, dataset redistribution permission, challenge-unlock timestamp verification, full semantic review, and hosted acceptance remain outstanding. No release commit, push or deployment was performed.
+
+## Targeted Semantic Retrieval & Agent Correctness Closure (2026-12-26)
+
+- **Constraint Parsing & Clarification Gate (`apps/backend/app/agent/constraint_guard.py`, `orchestrator.py`):**
+  - Scoped allergen conjunction ambiguity check to immediately following `"and|or"` within an allergy phrase (fixing scenario `#1` `"no peanuts, I am vegetarian"` false positive) and added `"in"` to ETA extraction (`"arrives in 30 minutes"`).
+  - Verified `needs_initial_food_clarification` in `orchestrator.py` catches vague initial prompts (`#4` `"something nice"`) without over-triggering on specific food, menu, or cart-edit requests.
+- **Dish-Level Category Retrieval & Lexical Relevance (`apps/backend/app/modules/search/taxonomy.py`, `service.py`, `ranking.py`, `orchestrator.py`):**
+  - Implemented `extract_requested_category`, `extract_requested_category_from_text`, `classify_dish_category` (`"dessert"`, `"savory"`, `"uncertain"`), and `compute_lexical_relevance`.
+  - Enforced dish-level category eligibility in `SearchService.search_dishes` before ranking so non-dessert items cannot pass a dessert-only query, added `lexical: float = 0.25` to `RankingWeights`, and added deterministic dessert category propagation in `AgentOrchestrator` when the LLM omits `dish_name` on dessert queries.
+- **State-Aware Multi-Turn Cart Execution (`apps/backend/app/agent/service.py`, `orchestrator.py`, `context_builder.py`, `tool_registry.py`):**
+  - Loaded a compact sanitized active-cart summary (`cart_id`, `cart_version`, `restaurant_id`, `items` with `item_id`, `dish_id`, `dish_name`, `quantity`) in `AgentConversationService.stream_turn` Phase A and injected it into `build_llm_messages`.
+  - Permitted `update_cart_item` and `remove_from_cart` in `IDLE`, `UNDERSTANDING`, and `RECOMMENDING` states and instructed the agent to validate a replacement candidate before removing an existing cart item.
+- **Evaluation Runner Evidence Capture (`evals/run_agent.py`):**
+  - Updated `scenario_run` to persist `run_id`, per-turn `user_text`, `assistant_reply`, `recommendations`, `tools`, `state_transitions`, `model`, `cart`, and `orders`, recursively redacting tokens, secrets, and confirmation IDs while preserving all historical reports unchanged.
+- **Consolidated Verification (After Final Edits):**
+  - `make check`: `ruff check` & `ruff format --check` (`172` files), `eslint`, `prettier --check`, `mypy app` (`120` files, `0` issues), `tsc -b --noEmit`, backend `pytest tests/unit` (**113 passed**), frontend `vitest run` (**15 passed** across 5 files).
+  - Frontend `pnpm build`: passed (`1.04s`).
+  - Isolated PostgreSQL + Redis `pytest -m integration`: **40 passed** (`113` deselected, `52.85s`).
+  - Live targeted Groq (`openai/gpt-oss-20b`) verification (`evals/reports/targeted_gpt_oss_postfix.json` prior to `orchestrator.py` dessert-propagation addition): `#1` and `#4` passed cleanly; `#13`/`#20` revealed the LLM omitting `dish_name` on `search_restaurants`, which was then fixed deterministically in `orchestrator.py` and verified by unit test `test_orchestrator_propagates_dessert_category_when_llm_omits_dish_name`; subsequent live rerun hit Groq daily/TPM `quota_or_rate_limited` (`429`).
+  - No GitHub push or cloud deployment was performed.
+
+## Live Acceptance & Gemini 2.5 Flash Formal Evaluation (2026-12-26)
+
+- **Provider Readiness & Native Gemini Support (`apps/backend/app/infrastructure/llm/compatible_provider.py`):**
+  - `GROQ_API_KEY` returned `401 Invalid API Key`; `LUME_API_KEY` (`deepseek/deepseek-v4.1-flash:free`) returned `429 provider capacity is exhausted`.
+  - Developer confirmed `GEMINI_API_KEY` is on the Gemini free tier. Added native Gemini v1beta `:generateContent` routing (using `x-goog-api-key` header, `$defs`/`$ref` schema inlining via `_sanitize_gemini_schema`, and `thoughtSignature` preservation) in `CompatibleProvider`.
+- **Checkout Default-Address Fix (`apps/backend/app/modules/checkout/service.py`):**
+  - Fixed `place_order` passing `address_id` back into `resolve_delivery_location` when `preview_order` used `default_address` (which had changed `location.source` to `explicit_address` and raised `409 CONFIRMATION_INVALIDATED`).
+- **Authenticated Frontend Browser Acceptance (`http://127.0.0.1:5173/` -> local `:8012` + Supabase PostgreSQL/Auth):**
+  - Verified email-confirmed sign-in (confirmed Supabase test account), hard-reload session restoration, profile onboarding & editing (`v1` -> `v2`), saved default address (`Home · Default`), live Gemini recommendations, cart add & `+`/`-` mutations, standard order placement (`TWG-20261226-1CA28F76`), SSE tracking (`Live · PLACED`) & order cancellation (`CANCELLED`), high-value (`> ₹2,000`) second approval & placement (`TWG-20261226-869E7D33`), notifications, MCP token creation & revocation, and global logout (`204`).
+  - Fixed mobile `390x844` bottom-pill overlap on `#home` (`apps/frontend/src/reference.css`), `envDir: '../..'` (`apps/frontend/vite.config.ts`), and `#login` input `id`/`name` attributes (`apps/frontend/src/components/AuthPanel.tsx`).
+- **Targeted Live Agent Acceptance (`evals/reports/targeted_gemini_acceptance.json`, Gemini `gemini-2.5-flash`):**
+  - Added `preview_order` to `IDLE`, `UNDERSTANDING`, and `RECOMMENDING` in `apps/backend/app/agent/tool_registry.py`.
+  - Verified `#1`, `#4`, `#13`, `#20`, `jain_dessert`, `empty_dessert_under_10`, `cart_add_qty_replace` (replaced `D2718` with `D2721`, `qty=2`), `standard_checkout_and_track` (`TWG-20261226-3BA215D8`), `high_value_second_approval` (`TWG-20261226-C03C08AB`), and `checkout_decline`.
+- **Fresh 25-Intent Formal Evaluation (`evals/reports/formal_25_gemini_current.jsonl` & `.summary.json`, Gemini `gemini-2.5-flash`):**
+  - Attempted / Evaluated: `25` / `25` (`0` infra/provider failures, `0` quota failures, `0.0` constraint violation rate), `2.56` avg tool calls, `5581.48 ms` avg latency (`p50: 4757 ms`, `p95: 10801 ms`).
+  - Semantic review from recorded per-turn evidence: `21/25` confirmed passed (`84.0%` overall, `87.5%` decidable), `3` confirmed failed (`#5`, `#15`, `#18`), `1` unresolved (`#20`). Dataset inspection confirmed `#5` (Pune veg paneer biryani), `#15` (Delhi chicken biryani), and `#20` (Mumbai veg tree_nut-free dessert <= ₹150) have `0` matching dishes in `twiggy_genie_v1` (honest grounded no-match responses without hallucination or savory substitution), and `#18` returned a clarifying question. (Historical `88%` Qwen benchmark preserved unchanged.)
+- **Mobile & Accessibility Closure (`apps/frontend/src/App.tsx`, `Account.tsx`, `AuthPanel.tsx`):**
+  - Applied `body.in-app` on `#app/...` routes so the mobile bottom navigation pill is hidden inside the authenticated workspace (zero overlap on `#app/chat` and `#app/settings` at `390x844`, verified in Chrome) and added `id`/`name` attributes across `#app/settings` inputs.
+- **Security, Publication & Deployment Readiness (`render.yaml`, `apps/frontend/vercel.json`):**
+  - Audited `332` release-candidate files (`0` leaked API keys, bearer tokens, DB passwords, or personal emails) and added `render.yaml` (free Docker blueprint, `LLM_PROVIDER=gemini`, `gemini-2.5-flash`) + `apps/frontend/vercel.json`.
+- **Final Automated Verification:**
+  - `make check`: `ruff check` & `ruff format --check` (`172` files), `eslint`, `prettier --check`, `mypy app` (`120` files, `0` issues), `tsc -b --noEmit`, backend `pytest tests/unit` (**114 passed**), frontend `vitest run` (**15 passed** across 5 files).
+  - `pnpm build`: passed (`1.04s`).
+  - Isolated PostgreSQL + Redis `pytest -m integration`: **40 passed** (`114` deselected, `54.37s`).
+  - Managed Supabase PostgreSQL confirmed at `0016_user_unverified_allergens (head)`.
+  - Remaining: GitHub push (`origin`) and hosted Vercel/Render deployment await explicit developer authorization.

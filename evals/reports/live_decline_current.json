@@ -1,0 +1,29 @@
+{
+  "provider_expected": "groq",
+  "model_expected": "openai/gpt-oss-20b",
+  "environment": "isolated local database",
+  "turns": [
+    {
+      "case": "preview",
+      "failures": [],
+      "events": [
+        "turn_started",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "tools": [],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 670,
+          "output_tokens": 240
+        }
+      ],
+      "latency_ms": 645
+    }
+  ],
+  "replay_attempted": false,
+  "status": "preview_not_observed"
+}

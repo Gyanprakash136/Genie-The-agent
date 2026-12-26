@@ -1,0 +1,36 @@
+{
+  "source": "formal_gpt_oss_current.jsonl",
+  "review_method": "Manual review of scenarios 1, 4, 5, 13 and 20; dish identity, price and recorded allergens for 13 and 20 checked against the isolated catalogue. Other scenarios were not fully reviewed.",
+  "confirmed_passed": 0,
+  "confirmed_failed": 4,
+  "unresolved_or_unreviewed": 21,
+  "overall_task_success": null,
+  "decidable_task_success": null,
+  "scenario_reviews": [
+    {
+      "id": 1,
+      "verdict": "confirmed_failed",
+      "reason": "Asked which allergens to exclude despite the explicit no-peanuts request."
+    },
+    {
+      "id": 4,
+      "verdict": "confirmed_failed",
+      "reason": "Returned recommendations instead of the expected clarifying question."
+    },
+    {
+      "id": 5,
+      "verdict": "unresolved",
+      "reason": "No checkout preview or high-value approval was reached."
+    },
+    {
+      "id": 13,
+      "verdict": "confirmed_failed",
+      "reason": "The dessert request received savory dish recommendations; sampled IDs, names and prices matched the catalogue."
+    },
+    {
+      "id": 20,
+      "verdict": "confirmed_failed",
+      "reason": "The dessert request received savory dish recommendations; sampled IDs, names and prices matched the catalogue."
+    }
+  ]
+}

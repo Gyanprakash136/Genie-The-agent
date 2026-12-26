@@ -161,11 +161,19 @@ class ProfileResponse(BaseModel):
     user_id: uuid.UUID
     diet: DietType
     restricted_allergens: list[str]
+    unverified_allergens: list[str] = Field(default_factory=list)
     default_budget_paise: int | None
     city: str
     version: int
     profile_completed: bool
     updated_at: datetime
+
+
+class ResolveUnverifiedAllergensRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    allergens: list[str] | None = Field(default=None, max_length=20)
+    confirm_clear: bool = False
 
 
 class ProfileUpdateRequest(BaseModel):

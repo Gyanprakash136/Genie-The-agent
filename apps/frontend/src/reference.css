@@ -1147,11 +1147,11 @@ summary {
   .stage {
     min-height: 0;
     display: block;
-    padding-top: clamp(240px, 66vw, 360px);
+    padding-top: clamp(195px, 52vw, 290px);
   }
   .scene {
     inset: 0 0 auto;
-    height: clamp(300px, 82vw, 440px);
+    height: clamp(250px, 72vw, 390px);
     mask-image: none;
   }
   .scene img {
@@ -1165,7 +1165,7 @@ summary {
     padding: 0;
   }
   .intro h1 {
-    font-size: clamp(3.4rem, 12.3vw, 5rem);
+    font-size: clamp(2.85rem, 11vw, 4.4rem);
     line-height: 1.02;
     letter-spacing: -0.065em;
   }
@@ -1179,7 +1179,7 @@ summary {
   }
   .feature {
     bottom: auto;
-    top: clamp(164px, 46vw, 275px);
+    top: clamp(128px, 37vw, 225px);
     left: var(--pad);
     right: var(--pad);
     justify-content: space-between;

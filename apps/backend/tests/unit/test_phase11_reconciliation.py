@@ -223,3 +223,113 @@ async def test_declining_second_approval_clears_state_without_placing() -> None:
     ]
     assert any(kind == "final" and body["agent_state"] == "CART_EDITING" for kind, body in events)
     agent._mcp_client.call_tool.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_explicit_confirm_with_modification_never_places_order() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.agent.orchestrator import AgentOrchestrator
+    from app.agent.schemas import StoredConfirmationSecret
+
+    user_id, conversation_id = uuid.uuid4(), uuid.uuid4()
+    agent = AgentOrchestrator.__new__(AgentOrchestrator)
+    agent._secret_store = ConfirmationSecretStore()
+    agent._secret_store.put(
+        StoredConfirmationSecret(
+            user_id=user_id,
+            conversation_id=conversation_id,
+            confirmation_id="test-secret",
+            second_confirmation_id=None,
+            challenge_id=None,
+            cart_version=1,
+            total_paise=10000,
+            requires_additional_approval=False,
+            expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        )
+    )
+    agent._mcp_client = SimpleNamespace(call_tool=AsyncMock())
+    events = [
+        event
+        async for event in agent.run_turn(
+            principal=SimpleNamespace(user_id=user_id),
+            conversation=SimpleNamespace(
+                id=conversation_id, agent_state="AWAITING_CONFIRMATION", state_metadata={}
+            ),
+            profile=None,
+            history=[],
+            user_text="Yes, but without sesame",
+            explicit_confirm=True,
+            explicit_decline=False,
+            mcp_bearer_token="unused",
+            usage_sink=[],
+        )
+    ]
+    agent._mcp_client.call_tool.assert_not_awaited()
+    assert any(
+        kind == "final" and body["agent_state"] == "AWAITING_CONFIRMATION" for kind, body in events
+    )
+
+
+@pytest.mark.asyncio
+async def test_unverifiable_sesame_restriction_blocks_later_confirmation() -> None:
+    from app.agent.orchestrator import AgentOrchestrator
+
+    agent = AgentOrchestrator.__new__(AgentOrchestrator)
+    agent._mcp_client = SimpleNamespace(call_tool=AsyncMock())
+    user_id, conversation_id = uuid.uuid4(), uuid.uuid4()
+    conv = SimpleNamespace(
+        id=conversation_id, agent_state="AWAITING_CONFIRMATION", state_metadata={}
+    )
+
+    async def turn(text: str, confirm: bool) -> dict:
+        events = [
+            event
+            async for event in agent.run_turn(
+                principal=SimpleNamespace(user_id=user_id),
+                conversation=conv,
+                profile=None,
+                history=[],
+                user_text=text,
+                explicit_confirm=confirm,
+                explicit_decline=False,
+                mcp_bearer_token="unused",
+                usage_sink=[],
+            )
+        ]
+        return next(body for kind, body in events if kind == "final")
+
+    first = await turn("Please make it sesame-free", False)
+    conv.state_metadata = first["state_metadata"]
+    await turn("yes", True)
+    agent._mcp_client.call_tool.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_sesame_guard_blocks_conflicting_confirmation_flags() -> None:
+    from app.agent.orchestrator import AgentOrchestrator
+
+    agent = AgentOrchestrator.__new__(AgentOrchestrator)
+    agent._mcp_client = SimpleNamespace(call_tool=AsyncMock())
+    events = [
+        event
+        async for event in agent.run_turn(
+            principal=SimpleNamespace(user_id=uuid.uuid4()),
+            conversation=SimpleNamespace(
+                id=uuid.uuid4(),
+                agent_state="AWAITING_CONFIRMATION",
+                state_metadata={"unverifiable_sesame": True},
+            ),
+            profile=None,
+            history=[],
+            user_text="yes",
+            explicit_confirm=True,
+            explicit_decline=True,
+            mcp_bearer_token="unused",
+            usage_sink=[],
+        )
+    ]
+    agent._mcp_client.call_tool.assert_not_awaited()
+    assert any(
+        kind == "final" and "cannot verify" in body["assistant_text"] for kind, body in events
+    )

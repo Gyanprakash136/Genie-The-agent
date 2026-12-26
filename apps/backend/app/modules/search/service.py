@@ -21,6 +21,11 @@ from app.modules.search.schemas import (
     SearchDishesResponse,
     SearchRestaurantsResponse,
 )
+from app.modules.search.taxonomy import (
+    classify_dish_category,
+    compute_lexical_relevance,
+    extract_requested_category,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -123,6 +128,14 @@ class SearchService:
                     ambiguous_restaurants=matches,
                 )
 
+        requested_category = extract_requested_category(request.dish_name)
+        repo_dish_name = None if requested_category is not None else request.dish_name
+        repo_cuisine = (
+            "Desserts"
+            if requested_category == "dessert" and not request.cuisine
+            else request.cuisine
+        )
+
         candidates = await self._search_repo.fetch_dish_candidates(
             city=location.city,
             effective_diet=constraints.effective_diet,
@@ -130,8 +143,8 @@ class SearchService:
             only_open=request.only_open,
             restaurant_id=request.restaurant_id,
             restaurant_name=request.restaurant_name,
-            dish_name=request.dish_name,
-            cuisine=request.cuisine,
+            dish_name=repo_dish_name,
+            cuisine=repo_cuisine,
             min_price_paise=request.min_price_paise,
             max_price_paise=constraints.max_price_paise,
             price_comparison=constraints.price_comparison,
@@ -189,6 +202,10 @@ class SearchService:
                 is_approximate=location.is_approximate,
             )
 
+            if requested_category is not None:
+                if classify_dish_category(cand.dish_name, cand.cuisine) != requested_category:
+                    continue
+
             elig = evaluate_dish_eligibility(
                 restaurant_is_open=cand.restaurant_is_open if request.only_open else True,
                 dish_is_available=cand.dish_is_available,
@@ -204,6 +221,12 @@ class SearchService:
                     eta_excluded_count += 1
                 continue
 
+            lex_rel = compute_lexical_relevance(
+                dish_name=cand.dish_name,
+                restaurant_cuisine=cand.cuisine,
+                query_dish_name=request.dish_name,
+                requested_category=requested_category,
+            )
             ranked = compute_recommendation_score(
                 dish_rating=cand.dish_rating,
                 restaurant_rating=cand.restaurant_rating,
@@ -220,6 +243,7 @@ class SearchService:
                 restricted_allergens=constraints.restricted_allergens,
                 within_explicit_price=constraints.max_price_paise is not None,
                 within_explicit_eta=constraints.max_eta_minutes is not None,
+                lexical_relevance=lex_rel,
             )
 
             scored_items.append(

@@ -22,3 +22,14 @@ export function updateMyProfile(
     body: JSON.stringify(payload),
   });
 }
+
+export function resolveUnverifiedAllergen(
+  accessToken: string,
+  allergen: string,
+): Promise<ProfileResponse> {
+  return apiRequest<ProfileResponse>('/api/me/profile/unverified-allergens/resolve', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ allergens: [allergen] }),
+  });
+}

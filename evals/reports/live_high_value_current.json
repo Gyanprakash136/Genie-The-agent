@@ -1,0 +1,90 @@
+{
+  "provider_expected": "groq",
+  "model_expected": "openai/gpt-oss-20b",
+  "environment": "isolated local database",
+  "turns": [
+    {
+      "case": "high_value_preview",
+      "status": "completed_requires_review",
+      "failures": [],
+      "events": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "checkout_preview",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "tools": [
+        "add_to_cart",
+        "preview_order"
+      ],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 674,
+          "output_tokens": 230
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 953,
+          "output_tokens": 31
+        }
+      ],
+      "latency_ms": 1437
+    },
+    {
+      "case": "first_approval",
+      "status": "completed_requires_review",
+      "failures": [],
+      "events": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "approval_required",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "tools": [
+        "place_order"
+      ],
+      "usage": [],
+      "latency_ms": 38
+    },
+    {
+      "case": "second_approval",
+      "status": "completed_requires_review",
+      "failures": [],
+      "events": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "order_placed",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "tools": [
+        "place_order"
+      ],
+      "usage": [],
+      "latency_ms": 35
+    }
+  ],
+  "orders": [
+    {
+      "authoritative_status": "PLACED",
+      "total_paise": 217600,
+      "item_count": 1,
+      "total_quantity": 8,
+      "all_items_veg_peanut_safe": true
+    }
+  ],
+  "status": "placed_after_second_approval"
+}

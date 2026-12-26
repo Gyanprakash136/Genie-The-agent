@@ -2,7 +2,7 @@
 
 FROM node:22-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
 
 WORKDIR /app
 
@@ -11,11 +11,16 @@ RUN pnpm install --frozen-lockfile
 
 COPY index.html tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts ./
 COPY src ./src
+COPY public ./public
 
 ARG VITE_API_BASE_URL=http://localhost:8000
 ARG VITE_APP_VERSION=0.1.0
+ARG VITE_SUPABASE_URL=
+ARG VITE_SUPABASE_PUBLISHABLE_KEY=
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
-    VITE_APP_VERSION=${VITE_APP_VERSION}
+    VITE_APP_VERSION=${VITE_APP_VERSION} \
+    VITE_SUPABASE_URL=${VITE_SUPABASE_URL} \
+    VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
 
 RUN pnpm build
 

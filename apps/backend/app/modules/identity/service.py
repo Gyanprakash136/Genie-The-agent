@@ -37,6 +37,7 @@ from app.modules.identity.schemas import (
     MeResponse,
     ProfileResponse,
     ProfileUpdateRequest,
+    ResolveUnverifiedAllergensRequest,
     inr_to_paise,
 )
 from app.modules.identity.supabase_auth import SupabaseJWTVerifier
@@ -65,6 +66,7 @@ def _profile_to_response(profile: UserProfile) -> ProfileResponse:
         user_id=profile.user_id,
         diet=DietType(profile.diet),
         restricted_allergens=list(profile.restricted_allergens),
+        unverified_allergens=list(getattr(profile, "unverified_allergens", []) or []),
         default_budget_paise=profile.default_budget_paise,
         city=profile.city,
         version=profile.version,
@@ -253,6 +255,37 @@ class IdentityService:
             redacted_metadata={
                 "profile_version": profile.version,
                 "invalidated_confirmations": invalidated,
+            },
+        )
+        await self._session.commit()
+        await self._session.refresh(profile)
+        return _profile_to_response(profile)
+
+    async def resolve_unverified_allergens(
+        self,
+        principal: AuthPrincipal,
+        payload: ResolveUnverifiedAllergensRequest,
+        *,
+        request_id: str | None,
+    ) -> ProfileResponse:
+        if payload.allergens is None and not payload.confirm_clear:
+            raise ValueError("Provide allergens to resolve or set confirm_clear=true.")
+        profile = await self._repo.resolve_unverified_allergens(
+            user_id=principal.user_id,
+            allergens=payload.allergens,
+            confirm_clear=payload.confirm_clear,
+        )
+        if profile is None:
+            raise ResourceNotFoundError("User profile not found.")
+        await self._repo.record_audit_log(
+            actor_user_id=principal.user_id,
+            action="unverified_allergens_resolved",
+            resource_type="user_profile",
+            resource_id=str(principal.user_id),
+            request_id=request_id,
+            redacted_metadata={
+                "profile_version": profile.version,
+                "remaining_unverified_allergens": list(profile.unverified_allergens),
             },
         )
         await self._session.commit()

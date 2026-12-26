@@ -1,0 +1,15 @@
+{
+  "environment": "local disposable PostgreSQL and Redis",
+  "live_llm_evaluation_run": false,
+  "direct_mcp_and_rest_checks": {
+    "standard_simulated_order": {"result": "passed", "authoritative_items_and_total_checked": true, "tracking_checked": true},
+    "high_value_simulated_order": {"result": "passed", "second_tool_approval_observed": true, "authoritative_items_and_total_checked": true, "tracking_checked": true},
+    "quantity_update_and_replacement": {"result": "passed", "natural_language_verified": false},
+    "unsupported_allergen": {"mcp_existing_confirmation_rejected": true, "mcp_fresh_preview_rejected": true, "rest_fresh_preview_rejected": true, "evaluation_token_resolution_forbidden": true}
+  },
+  "automated_tests": {"backend_collected": 137, "backend_executed": 137, "backend_passed": 137, "backend_failed": 0, "backend_skipped": 0, "backend_deselected": 0, "frontend_passed": 14},
+  "live_natural_language_ordering": null,
+  "formal_current_evaluation": null,
+  "authenticated_browser_acceptance": null,
+  "notes": ["MCP tool invocation does not independently prove human consent.", "Supabase JWT resolution user-decision flow was not verified in a browser.", "Historical results were not changed."]
+}

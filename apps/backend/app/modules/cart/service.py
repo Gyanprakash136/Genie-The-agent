@@ -5,11 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from dataclasses import replace as dc_replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core.config import Settings
-from app.infrastructure.database.enums import DietType
+from app.infrastructure.database.enums import DietType, PriceComparison
 from app.modules.cart.exceptions import (
     CartItemNotFoundError,
     CartRestaurantConflictError,
@@ -66,6 +67,7 @@ def _constraints_to_view(
         spice_preference=effective.spice_preference,
         cuisine_preferences=list(effective.cuisine_preferences),
         diet_loosening_blocked=effective.diet_loosening_blocked,
+        unverified_allergens=list(effective.unverified_allergens),
         updated_at=constraint.updated_at,
     )
 
@@ -243,14 +245,7 @@ class CartService:
                 dish_allergens=row.dish_allergens,
                 dish_price_paise=row.current_price_paise,
                 eta_minutes=cart_eta_minutes,
-                constraints=EffectiveConstraints(
-                    effective_diet=effective.effective_diet,
-                    restricted_allergens=effective.restricted_allergens,
-                    max_price_paise=None,  # Aggregate budget checked at cart level below
-                    price_comparison=effective.price_comparison,
-                    default_budget_paise=effective.default_budget_paise,
-                    max_eta_minutes=effective.max_eta_minutes,
-                ),
+                constraints=dc_replace(effective, max_price_paise=None),
             )
             if not elig.is_eligible:
                 invalid_ids.append(row.item.id)
@@ -375,6 +370,7 @@ class CartService:
         profile = await self._identity_repo.get_profile(principal.user_id)
         now = datetime.now(UTC)
         changed = False
+        previous_budget = constraint.max_budget_paise
 
         if payload.additional_allergens is not None:
             merged_allergens = sorted(
@@ -418,6 +414,18 @@ class CartService:
                 changed = True
 
         if payload.price_comparison is not None:
+            if (
+                constraint.price_comparison == PriceComparison.LT.value
+                and payload.price_comparison == PriceComparison.LTE
+                and previous_budget is not None
+                and (
+                    payload.max_budget_paise is None or payload.max_budget_paise >= previous_budget
+                )
+                and not payload.allow_budget_loosening
+            ):
+                raise InvalidConstraintError(
+                    "Relaxing an exclusive spending limit requires explicit approval."
+                )
             if constraint.price_comparison != payload.price_comparison.value:
                 constraint.price_comparison = payload.price_comparison.value
                 changed = True
@@ -469,6 +477,13 @@ class CartService:
             )
             await self._session.flush()
             await self._session.refresh(constraint)
+
+        if payload.unsupported_allergens:
+            profile = await self._identity_repo.record_unverified_allergens(
+                user_id=principal.user_id,
+                allergens=payload.unsupported_allergens,
+                now=datetime.now(UTC),
+            )
 
         effective = resolve_effective_constraints(profile=profile, order_constraint=constraint)
         view = await self._build_cart_view(
@@ -578,14 +593,7 @@ class CartService:
             dish_allergens=dish.allergens,
             dish_price_paise=dish.price_paise,
             eta_minutes=eta_minutes,
-            constraints=EffectiveConstraints(
-                effective_diet=effective.effective_diet,
-                restricted_allergens=effective.restricted_allergens,
-                max_price_paise=None,
-                price_comparison=effective.price_comparison,
-                default_budget_paise=effective.default_budget_paise,
-                max_eta_minutes=effective.max_eta_minutes,
-            ),
+            constraints=dc_replace(effective, max_price_paise=None),
         )
         if not elig.is_eligible:
             raise PolicyViolationError(

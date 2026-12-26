@@ -29,10 +29,10 @@ typecheck:
 	cd $(FRONTEND_DIR) && $(PNPM) typecheck
 
 test-unit:
-	cd $(BACKEND_DIR) && uv run pytest -m unit
+	cd $(BACKEND_DIR) && uv run pytest tests/unit
 
 test-integration:
-	cd $(BACKEND_DIR) && uv run pytest -m integration
+	cd $(BACKEND_DIR) && uv run pytest tests/integration
 
 test-frontend:
 	cd $(FRONTEND_DIR) && $(PNPM) test
@@ -40,7 +40,7 @@ test-frontend:
 test: test-unit test-frontend
 
 coverage:
-	cd $(BACKEND_DIR) && uv run pytest -m unit --cov=app --cov-report=term-missing
+	cd $(BACKEND_DIR) && uv run pytest tests/unit --cov=app --cov-report=term-missing
 
 docker-build:
 	docker compose build

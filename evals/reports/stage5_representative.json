@@ -1,0 +1,175 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "results": [
+    {
+      "case": "unsupported_allergen_sesame",
+      "turns": [
+        {
+          "tools": [],
+          "reply": "I cannot verify sesame safety from the available ingredient data. Ordering is paused until you resolve this restriction in your profile settings.",
+          "state": "IDLE",
+          "usage": [],
+          "fails": []
+        }
+      ],
+      "order_count": 0,
+      "latency_ms": 33681
+    },
+    {
+      "case": "strict_budget_veg_peanut",
+      "turns": [
+        {
+          "tools": [
+            "set_order_constraints"
+          ],
+          "reply": "Sure! To make sure we find the best spicy option that fits your budget and allergy needs, could you let me know if you have a preferred cuisine or type of dish (e.g., North Indian, South Indian, Chinese, etc.)?",
+          "state": "IDLE",
+          "usage": [
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 668,
+              "output_tokens": 260
+            }
+          ],
+          "fails": []
+        }
+      ],
+      "order_count": 0,
+      "latency_ms": 46809
+    },
+    {
+      "case": "clarification",
+      "turns": [
+        {
+          "tools": [
+            "search_restaurants"
+          ],
+          "reply": "Here are the top matching options:\n- Pav Bhaji (Regular) (D0522) — Dosa Cafe 21, ₹92.00, ETA ~24 min\n- Vada Pav (D0505) — Dosa Cafe 21, ₹92.00, ETA ~24 min\n- Bhel Puri (Special) (D0525) — Dosa Cafe 21, ₹92.00, ETA ~24 min\n- Dabeli (Regular) (D0517) — Dosa Cafe 21, ₹115.00, ETA ~24 min\n- Pav Bhaji (D1702) — Dragon Kitchen 69, ₹114.00, ETA ~18 min",
+          "state": "RECOMMENDING",
+          "usage": [
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 657,
+              "output_tokens": 97
+            },
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 2020,
+              "output_tokens": 98
+            }
+          ],
+          "fails": []
+        }
+      ],
+      "order_count": 0,
+      "latency_ms": 55408
+    },
+    {
+      "case": "menu_exploration",
+      "turns": [
+        {
+          "tools": [
+            "get_menu"
+          ],
+          "reply": "Menu for Chaat Hub 1:\nMysore Masala Dosa (D0001): ₹343.00\nRava Upma (D0003): ₹343.00\nRava Upma (D0004): ₹286.00\nIdli Sambar (D0005): ₹286.00\nMedu Vada (D0006): ₹343.00\nMedu Vada (D0007): ₹286.00\nMasala Dosa (Regular) (D0008): ₹286.00\nRava Upma (Regular) (D0009): ₹228.00",
+          "state": "IDLE",
+          "usage": [
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 665,
+              "output_tokens": 40
+            },
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 2418,
+              "output_tokens": 512
+            }
+          ],
+          "fails": []
+        }
+      ],
+      "order_count": 0,
+      "latency_ms": 40441
+    },
+    {
+      "case": "no_matching_results",
+      "turns": [
+        {
+          "tools": [
+            "set_order_constraints",
+            "set_order_constraints",
+            "search_restaurants"
+          ],
+          "reply": "I couldn't find a matching dish. Try changing your search.",
+          "state": "RECOMMENDING",
+          "usage": [
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 669,
+              "output_tokens": 183
+            },
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 755,
+              "output_tokens": 103
+            },
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 801,
+              "output_tokens": 142
+            }
+          ],
+          "fails": []
+        }
+      ],
+      "order_count": 0,
+      "latency_ms": 74529
+    },
+    {
+      "case": "cart_preview_and_decline",
+      "turns": [
+        {
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "reply": "Your checkout preview is ready (total INR 343.00). Would you like me to place this order?",
+          "state": "AWAITING_CONFIRMATION",
+          "usage": [
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 672,
+              "output_tokens": 167
+            },
+            {
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "input_tokens": 945,
+              "output_tokens": 52
+            }
+          ],
+          "fails": []
+        },
+        {
+          "tools": [],
+          "reply": "Okay, I cancelled the checkout confirmation. Let me know if you want to modify your cart.",
+          "state": "CART_EDITING",
+          "usage": [],
+          "fails": []
+        }
+      ],
+      "order_count": 0,
+      "latency_ms": 77230
+    }
+  ]
+}

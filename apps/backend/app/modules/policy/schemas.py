@@ -26,6 +26,7 @@ class EffectiveConstraints:
     spice_preference: str | None = None
     cuisine_preferences: tuple[str, ...] = ()
     diet_loosening_blocked: bool = False
+    unverified_allergens: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

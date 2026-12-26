@@ -81,6 +81,11 @@ def is_unambiguous_decline(text: str) -> bool:
     return _normalize_utterance(text) in _DECLINE_EXACT
 
 
+def has_checkout_modification(text: str) -> bool:
+    """Detect explicit modification language that conflicts with immediate approval."""
+    return bool(_MODIFICATION_HINTS.search(text))
+
+
 def sanitize_for_llm_and_logs(data: dict[str, Any]) -> dict[str, Any]:
     """Strip raw confirmation credentials and tokens before forwarding to LLM or SSE."""
     sanitized: dict[str, Any] = {}

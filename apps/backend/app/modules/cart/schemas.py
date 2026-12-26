@@ -17,6 +17,7 @@ class SetOrderConstraintsRequest(BaseModel):
 
     required_diet: DietType | None = None
     additional_allergens: list[str] | None = Field(default=None, max_length=20)
+    unsupported_allergens: list[str] | None = Field(default=None, max_length=20)
     max_budget_paise: int | None = Field(default=None, ge=0, le=100_000_000)
     price_comparison: PriceComparison | None = None
     max_eta_minutes: int | None = Field(default=None, ge=1, le=240)
@@ -64,6 +65,7 @@ class OrderConstraintsView(BaseModel):
     spice_preference: str | None
     cuisine_preferences: list[str]
     diet_loosening_blocked: bool = False
+    unverified_allergens: list[str] = Field(default_factory=list)
     updated_at: datetime
 
 

@@ -41,6 +41,58 @@ def test_recognizes_explicit_allergen_budget_and_eta() -> None:
     }
 
 
+def test_scenario_1_no_peanuts_comma_i_am_vegetarian_parses_cleanly() -> None:
+    from app.agent.constraint_guard import extract_explicit_constraints
+
+    prompt = (
+        "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian"
+    )
+    result = extract_explicit_constraints(prompt)
+    assert result.clarification is None
+    assert result.constraints == {
+        "diet": "veg",
+        "additional_allergens": ["peanut"],
+        "max_budget_inr": 300.0,
+        "price_comparison": "lt",
+        "max_eta_minutes": 30,
+    }
+
+
+def test_multiple_allergens_and_ambiguous_conjunction_handling() -> None:
+    from app.agent.constraint_guard import extract_explicit_constraints
+
+    ok = extract_explicit_constraints("no peanuts and no dairy, veg under 400")
+    assert ok.clarification is None
+    assert ok.constraints["additional_allergens"] == ["dairy", "peanut"]
+    assert ok.constraints["diet"] == "veg"
+
+    ambig = extract_explicit_constraints("no peanuts and mustard")
+    assert ambig.clarification is not None
+
+
+@pytest.mark.asyncio
+async def test_initial_ambiguous_something_nice_asks_clarification() -> None:
+    import uuid
+
+    agent = agent_for([response("Here are dishes", [])])
+    events = [
+        ev
+        async for ev in agent.run_turn(
+            principal=SimpleNamespace(user_id=uuid.uuid4()),
+            conversation=SimpleNamespace(id=uuid.uuid4(), agent_state="IDLE", state_metadata={}),
+            profile=None,
+            history=[],
+            user_text="something nice",
+            explicit_confirm=False,
+            explicit_decline=False,
+            mcp_bearer_token="tok",
+            usage_sink=[],
+        )
+    ]
+    assert "What cuisine or dish are you in the mood for?" in str(events)
+    assert "AWAITING_CLARIFICATION" in str(events)
+
+
 def test_unclear_allergy_requires_clarification() -> None:
     from app.agent.constraint_guard import extract_explicit_constraints
 
@@ -127,3 +179,143 @@ def test_menu_and_tracking_are_rendered_from_typed_tool_data() -> None:
     assert "Test Dish (D0001): ₹125.50" in rendered.text
     bad = render_tool_response("track_order", {"status": "made up"})
     assert bad is not None and bad.kind == ResponseKind.RECOVERABLE_ERROR
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Find sesame-free food under ₹300",
+        "No sesame please",
+        "without til",
+        "I am allergic to sesame",
+    ],
+)
+def test_unsupported_sesame_restriction_fails_closed(message: str) -> None:
+    from app.agent.constraint_guard import extract_explicit_constraints
+
+    result = extract_explicit_constraints(message)
+    assert result.clarification and "cannot verify" in result.clarification.lower()
+
+
+@pytest.mark.asyncio
+async def test_vague_first_request_asks_before_search() -> None:
+    import uuid
+
+    agent = agent_for([response("Suggested dish", [])])
+    events = [
+        event
+        async for event in agent.run_turn(
+            principal=SimpleNamespace(user_id=uuid.uuid4()),
+            conversation=SimpleNamespace(id=uuid.uuid4(), agent_state="IDLE", state_metadata={}),
+            profile=None,
+            history=[],
+            user_text="I want something to eat.",
+            explicit_confirm=False,
+            explicit_decline=False,
+            mcp_bearer_token="unused",
+            usage_sink=[],
+        )
+    ]
+    assert any(
+        kind == "final" and body["agent_state"] == "AWAITING_CLARIFICATION" for kind, body in events
+    )
+    assert "What cuisine or dish" in str(events)
+    agent._llm.generate.assert_not_awaited()
+
+
+def test_initial_clarification_gate_does_not_catch_specific_intents() -> None:
+    from app.agent.constraint_guard import needs_initial_food_clarification
+
+    assert needs_initial_food_clarification("I want something to eat.")
+    assert not needs_initial_food_clarification("I want spicy vegetarian food under ₹300")
+    assert not needs_initial_food_clarification("Show me the restaurant menu")
+    assert not needs_initial_food_clarification("Make it two")
+
+
+@pytest.mark.asyncio
+async def test_ungrounded_restaurant_availability_is_not_presented_as_fact() -> None:
+    agent = agent_for([response("Golden Terrace is open and serves excellent vegan meals.", [])])
+    events = await events_for(agent)
+    assert "Golden Terrace" not in str(events)
+    assert "verified dishes" in str(events)
+
+
+def test_cart_summary_injected_in_llm_context_and_replacement_rule_present() -> None:
+    from app.agent.context_builder import GENIE_SYSTEM_PROMPT, build_llm_messages
+    from app.agent.tool_registry import AgentState
+
+    messages = build_llm_messages(
+        profile=None,
+        agent_state=AgentState.CART_EDITING,
+        state_metadata={},
+        history=[],
+        user_message="replace paneer tikka with dal fry",
+        cart_summary={
+            "cart_id": "cart-123",
+            "cart_version": 2,
+            "restaurant_id": "R001",
+            "items": [
+                {
+                    "item_id": "item-1",
+                    "dish_id": "D0001",
+                    "dish_name": "Paneer Tikka",
+                    "quantity": 2,
+                }
+            ],
+        },
+    )
+    sys_content = messages[0].content
+    assert "cart_id=cart-123" in sys_content
+    assert "dish_id=D0001" in sys_content
+    assert "item_id=item-1" in sys_content
+    assert "qty=2" in sys_content
+    assert "remove_from_cart" in GENIE_SYSTEM_PROMPT
+
+
+def test_cart_mutation_tools_permitted_in_idle_and_recommending_states() -> None:
+    from app.agent.tool_registry import AgentState, is_tool_permitted
+
+    for state in (AgentState.IDLE, AgentState.UNDERSTANDING, AgentState.RECOMMENDING):
+        assert is_tool_permitted("update_cart_item", state)
+        assert is_tool_permitted("remove_from_cart", state)
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_propagates_dessert_category_when_llm_omits_dish_name() -> None:
+    import uuid
+
+    tc = LLMToolCall(
+        id="tc-1",
+        name="search_restaurants",
+        arguments_json='{"params": {"max_price": 150}}',
+        parsed_arguments={"params": {"max_price": 150}},
+    )
+    agent = agent_for([response("", [tc]), response("Found desserts.", [])])
+    executed_calls: list[tuple[str, dict]] = []
+
+    async def capture_exec(**kwargs):  # type: ignore[no-untyped-def]
+        executed_calls.append((kwargs["tool_name"], kwargs["arguments"]))
+        outcome = MCPCallOutcome(
+            tool_name=kwargs["tool_name"],
+            is_error=False,
+            data={"items": [], "total_eligible": 0},
+        )
+        return outcome, {"items": [], "total_eligible": 0}
+
+    agent._executor = SimpleNamespace(execute=AsyncMock(side_effect=capture_exec))
+    _ = [
+        e
+        async for e in agent.run_turn(
+            principal=SimpleNamespace(user_id=uuid.uuid4()),
+            conversation=SimpleNamespace(id=uuid.uuid4(), agent_state="IDLE", state_metadata={}),
+            profile=None,
+            history=[],
+            user_text="a dessert under 150",
+            explicit_confirm=False,
+            explicit_decline=False,
+            mcp_bearer_token="unused",
+            usage_sink=[],
+        )
+    ]
+    search_calls = [args for name, args in executed_calls if name == "search_restaurants"]
+    assert search_calls and search_calls[0]["params"]["dish_name"] == "dessert"

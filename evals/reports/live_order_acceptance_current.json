@@ -1,0 +1,121 @@
+{
+  "provider_expected": "groq",
+  "model_expected": "openai/gpt-oss-20b",
+  "environment": "isolated local database",
+  "turns": [
+    {
+      "case": "constrained_recommendation",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "set_order_constraints",
+        "set_order_constraints",
+        "search_restaurants"
+      ],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "recommendations_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 672,
+          "output_tokens": 170
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 754,
+          "output_tokens": 144
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 2330,
+          "output_tokens": 512
+        }
+      ],
+      "elapsed_ms": 2769
+    },
+    {
+      "case": "cart_edit_and_preview",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "add_to_cart",
+        "preview_order"
+      ],
+      "event_types": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "checkout_preview",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 808,
+          "output_tokens": 107
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 1137,
+          "output_tokens": 32
+        }
+      ],
+      "elapsed_ms": 1009
+    },
+    {
+      "case": "standard_approval",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "place_order"
+      ],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "order_placed",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [],
+      "elapsed_ms": 41
+    }
+  ],
+  "orders": [
+    {
+      "authoritative_status": "PLACED",
+      "total_paise": 18400,
+      "item_count": 1,
+      "all_items_veg_peanut_safe": true
+    }
+  ],
+  "quantity_verification": {
+    "matching_order_item_rows": 1,
+    "total_quantity": 2,
+    "method": "read-only join using exact acceptance user message, conversation owner, and recorded order reference"
+  }
+}

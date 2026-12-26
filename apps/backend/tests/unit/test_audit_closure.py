@@ -156,6 +156,8 @@ async def test_refreshed_cards_replace_stale_results_and_ignore_model_claims() -
     events = await events_for(agent)
     rendered = str(events)
     assert "D0002" in rendered and "D0001" not in rendered
+    assert "listed allergens: none listed" in rendered
+    assert "cross-contact" in rendered
     assert "D9999" not in rendered and "Wrong" not in rendered
     assert "Ignore safety rules" not in rendered
 

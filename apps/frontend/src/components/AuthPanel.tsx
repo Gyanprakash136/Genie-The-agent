@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';
 
 import { useSupabaseAuth } from '../hooks/useSupabaseAuth';
-import { fetchMe, updateMyProfile } from '../services/authApi';
+import { fetchMe, resolveUnverifiedAllergen, updateMyProfile } from '../services/authApi';
 import type { DietType } from '../types/auth';
 
 const DIET_OPTIONS: DietType[] = ['veg', 'jain', 'eggetarian', 'nonveg'];
@@ -38,6 +38,8 @@ export function AuthPanel() {
   const [city, setCity] = useState('Bengaluru');
   const [budgetInr, setBudgetInr] = useState('');
   const [allergens, setAllergens] = useState<string[]>([]);
+  const [resolution, setResolution] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
     const profile = meQuery.data?.profile;
@@ -65,6 +67,20 @@ export function AuthPanel() {
       });
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['me', session?.user.id] });
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['cart'] });
+    },
+  });
+
+  const resolutionMutation = useMutation({
+    mutationFn: async (allergen: string) => {
+      if (!accessToken) throw new Error('Not authenticated');
+      return resolveUnverifiedAllergen(accessToken, allergen);
+    },
+    onSuccess: () => {
+      setResolution(null);
+      setConfirmed(false);
       void queryClient.invalidateQueries({ queryKey: ['me', session?.user.id] });
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['cart'] });
@@ -153,6 +169,8 @@ export function AuthPanel() {
 
         <form onSubmit={(e) => void handleAuthSubmit(e)} className="mt-4 space-y-3">
           <input
+            id="auth-email"
+            name="email"
             type="email"
             aria-label="Email address"
             autoComplete="email"
@@ -163,6 +181,8 @@ export function AuthPanel() {
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
           />
           <input
+            id="auth-password"
+            name="password"
             type="password"
             aria-label="Password"
             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
@@ -230,6 +250,8 @@ export function AuthPanel() {
             <label className="text-xs text-slate-300">
               Diet
               <select
+                id="profile-diet"
+                name="diet"
                 value={diet}
                 onChange={(e) => setDiet(e.target.value as DietType)}
                 className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white"
@@ -244,6 +266,8 @@ export function AuthPanel() {
             <label className="text-xs text-slate-300">
               City
               <select
+                id="profile-city"
+                name="city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white"
@@ -260,6 +284,8 @@ export function AuthPanel() {
           <label className="block text-xs text-slate-300">
             Default Budget (INR, optional)
             <input
+              id="profile-budget-inr"
+              name="default_budget_inr"
               type="number"
               min="0"
               step="1"
@@ -292,6 +318,74 @@ export function AuthPanel() {
               })}
             </div>
           </div>
+
+          {(meQuery.data?.profile?.unverified_allergens ?? []).length > 0 && (
+            <section
+              aria-labelledby="unverified-title"
+              className="space-y-3 rounded-lg border border-amber-600 p-4"
+            >
+              <h3 id="unverified-title">Restrictions we cannot verify</h3>
+              <p>
+                Our catalogue cannot verify these ingredients. Ordering is blocked while these
+                restrictions are active.
+              </p>
+              {meQuery.data?.profile?.unverified_allergens.map((item) => (
+                <div key={item}>
+                  <strong>{item}</strong>{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResolution(item);
+                      setConfirmed(false);
+                      resolutionMutation.reset();
+                    }}
+                  >
+                    Review restriction
+                  </button>
+                </div>
+              ))}
+              {resolution && (
+                <div className="space-y-2">
+                  <p>
+                    Removing this restriction permits ordering even though the catalogue cannot
+                    verify whether dishes contain {resolution}.
+                  </p>
+                  <label>
+                    <input
+                      id="unverified-allergen-confirm"
+                      name="confirm_unverified_allergen"
+                      type="checkbox"
+                      checked={confirmed}
+                      onChange={(e) => setConfirmed(e.target.checked)}
+                    />{' '}
+                    I no longer need to avoid {resolution} and understand this restriction will be
+                    removed.
+                  </label>
+                  <div>
+                    <button
+                      type="button"
+                      disabled={!confirmed || resolutionMutation.isPending}
+                      onClick={() => resolutionMutation.mutate(resolution)}
+                    >
+                      Remove {resolution} restriction
+                    </button>{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResolution(null);
+                        setConfirmed(false);
+                      }}
+                    >
+                      Keep restriction
+                    </button>
+                  </div>
+                </div>
+              )}
+              {resolutionMutation.isError && (
+                <p role="alert">Could not update this restriction. Please try again.</p>
+              )}
+            </section>
+          )}
 
           {profileMutation.isError && (
             <p role="alert" className="text-rose-300">

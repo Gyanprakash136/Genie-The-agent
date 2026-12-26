@@ -55,6 +55,7 @@ def resolve_effective_constraints(
     request_max_price_paise: int | None = None,
     request_price_comparison: PriceComparison = PriceComparison.LTE,
     request_max_eta_minutes: int | None = None,
+    request_unverified_allergens: Iterable[str] = (),
 ) -> EffectiveConstraints:
     """Merge persistent profile, persistent order constraints, and request constraints."""
     base_diet = DietType(profile.diet) if profile is not None else DietType.NONVEG
@@ -78,6 +79,14 @@ def resolve_effective_constraints(
     )
     req_allergens = {a.strip().lower() for a in request_allergens if a}
     effective_allergens = frozenset(profile_allergens | order_allergens | req_allergens)
+
+    profile_unverified = (
+        {a.strip().lower() for a in getattr(profile, "unverified_allergens", ()) or () if a}
+        if profile is not None
+        else set()
+    )
+    req_unverified = {a.strip().lower() for a in request_unverified_allergens if a}
+    unverified_allergens = tuple(sorted(profile_unverified | req_unverified))
 
     order_budget = order_constraint.max_budget_paise if order_constraint is not None else None
     order_cmp = (
@@ -117,4 +126,5 @@ def resolve_effective_constraints(
         spice_preference=spice_pref,
         cuisine_preferences=cuisines,
         diet_loosening_blocked=(blocked_order or blocked_req),
+        unverified_allergens=unverified_allergens,
     )

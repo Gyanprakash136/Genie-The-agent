@@ -115,6 +115,58 @@ class IdentityRepository:
         await self._session.flush()
         return profile
 
+    async def lock_user_row(self, user_id: uuid.UUID) -> None:
+        await self._session.execute(select(User.id).where(User.id == user_id).with_for_update())
+
+    async def record_unverified_allergens(
+        self,
+        *,
+        user_id: uuid.UUID,
+        allergens: list[str],
+        now: datetime,
+    ) -> UserProfile | None:
+        cleaned = [a.strip().lower() for a in allergens if a and a.strip()]
+        if not cleaned:
+            return await self.get_profile(user_id)
+        await self.lock_user_row(user_id)
+        stmt = select(UserProfile).where(UserProfile.user_id == user_id).with_for_update()
+        profile = (await self._session.execute(stmt)).scalar_one_or_none()
+        if profile is None:
+            return None
+        merged = sorted(set(profile.unverified_allergens or []) | set(cleaned))
+        if merged != list(profile.unverified_allergens or []):
+            profile.unverified_allergens = merged
+            profile.version += 1
+        await self.invalidate_pending_confirmations(user_id=user_id, now=now)
+        await self._session.flush()
+        return profile
+
+    async def resolve_unverified_allergens(
+        self,
+        *,
+        user_id: uuid.UUID,
+        allergens: list[str] | None,
+        confirm_clear: bool,
+    ) -> UserProfile | None:
+        await self.lock_user_row(user_id)
+        stmt = select(UserProfile).where(UserProfile.user_id == user_id).with_for_update()
+        profile = (await self._session.execute(stmt)).scalar_one_or_none()
+        if profile is None:
+            return None
+        current = list(profile.unverified_allergens or [])
+        if allergens is not None:
+            to_remove = {a.strip().lower() for a in allergens if a and a.strip()}
+            updated = [a for a in current if a not in to_remove]
+        elif confirm_clear:
+            updated = []
+        else:
+            updated = current
+        if updated != current:
+            profile.unverified_allergens = updated
+            profile.version += 1
+        await self._session.flush()
+        return profile
+
     async def invalidate_pending_confirmations(
         self,
         *,

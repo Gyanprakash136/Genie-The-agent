@@ -2,7 +2,7 @@
 
 AI-native food ordering platform built as a modular monolith with a FastAPI commerce backend, a Streamable HTTP MCP server (`/mcp` with 11 typed tools), and a React/TypeScript Genie web application.
 
-> **Current Phase:** Phase 14 — Production Deployment & Submission Readiness.
+> **Current status:** Final acceptance in progress; hosted and authenticated browser acceptance remain outstanding.
 > See [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [docs/agent/AGENT_ARCHITECTURE.md](docs/agent/AGENT_ARCHITECTURE.md), and [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md).
 > **Dataset Note:** `twiggy_genie_v1/` is excluded from Git by `.gitignore` pending redistribution permission. Place the official `twiggy_genie_v1/` files in the repository root and run `uv run --project apps/backend python scripts/seed_dataset.py` to seed `120` restaurants and `3,000` dishes idempotently.
 
@@ -131,7 +131,7 @@ docker compose --profile test up -d test-postgres test-redis
   uv run --project apps/backend python evals/mcp_smoke.py --base-url http://127.0.0.1:8000
   ```
 - **Agent Evaluation Runner (`evals/run_agent.py`)**:
-  Runs scenarios from `twiggy_genie_v1/intents.json` with bounded concurrency, resume support, authoritative `GET /api/orders/{order_id}` per-item safety verification (`dietary_category`, `is_jain_friendly`, `allergens`, `estimated_eta_minutes`, `approval_required` above ₹2,000), and writes `<output>.summary.json`:
+  Reads validated scenarios from the locally supplied, Git-ignored `evals/scenarios/intents_v1.json` with bounded concurrency and resume support, authoritative `GET /api/orders/{order_id}` per-item safety verification (`dietary_category`, `is_jain_friendly`, `allergens`, `estimated_eta_minutes`, `approval_required` above ₹2,000), and writes `<output>.summary.json`:
   ```bash
   uv run --project apps/backend python evals/run_agent.py --base-url http://127.0.0.1:8000 --count 25 --delay-seconds 15 --allow-simulated-approval --output evals/reports/formal_25.jsonl
   ```
@@ -139,6 +139,7 @@ docker compose --profile test up -d test-postgres test-redis
   - Attempted / Evaluated: `25` / `25` (`0` infra/provider failures, `0.0` constraint violation rate)
   - Offline Reviewed Assessment ([FORMAL_25_REVIEW.md](docs/evals/FORMAL_25_REVIEW.md), [formal_25_reviewed.json](evals/reports/formal_25_reviewed.json)): `22` confirmed passed, `2` confirmed failed (`#13, #20` ungrounded dessert prices when no match found), `1` unresolved (`#5` single-turn stopped before `> ₹2,000` checkout; multi-turn high-value flow verified separately); `88.0%` overall (`22/25`), `91.7%` decidable (`22/24`).
   - Targeted Post-Fix Recheck ([targeted_postfix.json](evals/reports/targeted_postfix.json)): `#13` passed post-fix with grounded dishes (`D0169` at `Dosa Junction 7` ₹148, `D1375` at `Desi Cafe 55` ₹100); `#20` and `#5` hit Groq's `100` RPD free-tier quota (`429`) during rerun.
+  - Stage 5 representative live record ([stage5_representative.json](evals/reports/stage5_representative.json), Groq `openai/gpt-oss-20b`) contains six cases with no recorded turn failures. It is not a validated task-success benchmark: the case labelled clarification returned recommendations rather than a clarifying question.
   - Avg Tool Calls: `1.24` | Latency: `30297.44 ms` avg (`p50: 28097 ms`, `p95: 68520 ms`; raw Groq inference `1200.6 ms` avg across `82` calls; tool + `eu-west-1` DB round-trips account for remainder)
   - Token Usage: `159,999` input / `6,529` output (Groq free tier)
   - Deployment Guide: [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md)
@@ -151,3 +152,9 @@ docker compose --profile test up -d test-postgres test-redis
   1. `cd apps/backend && uv run alembic upgrade head && cd ../.. && uv run --project apps/backend python scripts/seed_dataset.py`
   2. Start backend (`make dev-backend`) and frontend (`make dev-frontend`).
   3. Sign in via Supabase Auth (or inspect `/dev` with an evaluation token), set diet/allergens/budget, chat with Genie, review recommendation cards, preview order, approve (including second approval above ₹2,000), and watch live SSE order status updates.
+
+### Fresh GPT-OSS & Gemini 2.5 Flash Acceptance Checkpoints
+
+- **GPT-OSS (`groq/openai/gpt-oss-20b`, historical local run):** `25` attempted (`evals/reports/formal_gpt_oss_current.summary.json`), partial manual review found `4` task failures (`#1`, `#4`, `#13`, `#20`) and `1` unresolved (`#5`) before the semantic retrieval and constraint-parsing fixes.
+- **Gemini 2.5 Flash (`gemini/gemini-2.5-flash`, post-fix local run):** `25` attempted / `25` evaluated (`evals/reports/formal_25_gemini_current.jsonl` & `.summary.json`), `0` infra/provider failures, `0.0` constraint violation rate, `2.56` avg tool calls, `5581.48 ms` avg latency (`p50: 4757 ms`, `p95: 10801 ms`), with `21/25` confirmed passed (`84.0%` overall, `87.5%` decidable), `3` failed (`#5`, `#15`, `#18`), and `1` unresolved (`#20`). The historical Qwen `88%` benchmark remains unchanged.
+- **Authenticated Browser Acceptance:** Completed locally against Supabase Auth & PostgreSQL (confirmed Supabase test account) across onboarding, profile/address management, live Genie recommendations, cart mutations, standard & high-value (`> ₹2,000`) checkout, SSE order tracking, cancellation, notifications, MCP token lifecycle, and logout. Hosted deployment acceptance awaits push/deploy authorization.

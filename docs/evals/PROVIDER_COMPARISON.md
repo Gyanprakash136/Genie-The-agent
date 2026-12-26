@@ -48,3 +48,17 @@ PYTHONPATH=apps/backend uv run --project apps/backend python evals/compare_provi
 ```
 
 Verification after the alias and runner changes: backend Ruff and formatting, mypy, and **126 consolidated tests passed** using isolated PostgreSQL and Redis. Alias, conflict-redaction and comparison-runner tests are mocked. The runner's `--provider` and `--model` describe the manually configured backend and are checked against observed usage **after** a model response; they do not configure or pre-verify that backend. No live Genie scenarios were executed. Frontend checks were not rerun because the frontend was unchanged.
+
+## Provider checkpoint — 2026-12-26
+
+One additional zero-price Numes tool-capability attempt returned `LLMRateLimitError` before a tool call; see [checkpoint result](../../evals/reports/numes_capability_checkpoint.json). Function-result submission and sequential multi-turn tool use remain unverified. Gemini's previously configured process key returned `API_KEY_INVALID`; a corrected local key has been requested. Groq free-tier billing and quota have not been independently confirmed for this checkpoint, so no paid inference was attempted. No provider comparison or 25-intent rerun was performed. Groq remains the provisional existing default, not a comparative recommendation.
+
+## Acceptance checkpoint — 2026-12-26
+
+No new 25-intent benchmark or live LLM ordering run was performed in this checkpoint. The configured Groq project’s Free-plan status was not independently established, and paid inference was not authorized. The existing six-case GPT-OSS record has no recorded turn failures but is not a validated 6/6 success score: its clarification-labelled case produced recommendations. The historical 25-intent Qwen assessment remains separate and unchanged. Direct, simulated API/MCP acceptance results are recorded in [acceptance_checkpoint.json](../../evals/reports/acceptance_checkpoint.json); they do not establish natural-language task success.
+
+## Fresh GPT-OSS evaluation — user-requested stop
+
+A separate 25-intent Groq `openai/gpt-oss-20b` run completed against an isolated local database after the developer confirmed the Free plan. The raw runner classified all 25 as `completed_requires_review`, with zero recorded provider errors and zero violations in its limited observable checks. It cannot establish semantic success, recommendation-level violation rates, or actual cost. Mean/p50/p95 end-to-end latency: 1,778.2/1,549/2,391 ms; mean tool calls 1.28; input/output tokens 51,529/8,202. Local timings are not directly comparable with the historical managed-database benchmark.
+
+Partial manual review found #1, #4, #13 and #20 failed their tasks; #5 did not reach high-value checkout and is unresolved. The remaining 20 are unreviewed, so overall and decidable success rates remain unknown. The dessert recommendations in #13 and #20 were savory items despite matching catalogue identities and prices. The preserved historical Qwen results were not overwritten. See `evals/reports/formal_gpt_oss_current.jsonl`, `evals/reports/formal_gpt_oss_current.summary.json`, and `evals/reports/formal_gpt_oss_targeted_review.json`.

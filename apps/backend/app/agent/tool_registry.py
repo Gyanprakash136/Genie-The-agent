@@ -47,6 +47,9 @@ _STATE_PERMITTED_TOOLS: dict[AgentState, frozenset[str]] = {
             "get_menu",
             "add_to_cart",
             "view_cart",
+            "update_cart_item",
+            "remove_from_cart",
+            "preview_order",
             "track_order",
             "cancel_order",
         }
@@ -58,6 +61,9 @@ _STATE_PERMITTED_TOOLS: dict[AgentState, frozenset[str]] = {
             "get_menu",
             "add_to_cart",
             "view_cart",
+            "update_cart_item",
+            "remove_from_cart",
+            "preview_order",
             "track_order",
             "cancel_order",
         }
@@ -90,6 +96,9 @@ _STATE_PERMITTED_TOOLS: dict[AgentState, frozenset[str]] = {
             "get_menu",
             "add_to_cart",
             "view_cart",
+            "update_cart_item",
+            "remove_from_cart",
+            "preview_order",
             "track_order",
         }
     ),

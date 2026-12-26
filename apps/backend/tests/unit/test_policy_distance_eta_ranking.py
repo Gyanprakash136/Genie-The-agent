@@ -157,3 +157,127 @@ def test_ranking_determinism_and_weight_redistribution() -> None:
     assert 0.0 <= s1.score <= 1.0
     assert any("Matches veg dietary requirement" in r for r in s1.reasons)
     assert any("peanut" in r for r in s1.reasons)
+
+
+def test_dessert_taxonomy_classification_and_ambiguous_dishes() -> None:
+    from app.modules.search.taxonomy import (
+        classify_dish_category,
+        compute_lexical_relevance,
+        extract_requested_category,
+    )
+
+    assert extract_requested_category("dessert") == "dessert"
+    assert extract_requested_category("something sweet") == "dessert"
+    assert extract_requested_category("gulab jamun") is None
+    assert extract_requested_category("biryani") is None
+
+    assert classify_dish_category("Chocolate Brownie", "Desserts") == "dessert"
+    assert classify_dish_category("Gulab Jamun", "North Indian") == "dessert"
+    assert classify_dish_category("Veg Puff", "Desserts") != "dessert"
+    assert classify_dish_category("Paneer Tikka", "North Indian") == "savory"
+    assert classify_dish_category("Sweet Corn Soup", "Chinese") != "dessert"
+    assert classify_dish_category("Chef Special", "Desserts") == "uncertain"
+
+    dessert_rel = compute_lexical_relevance(
+        dish_name="Chocolate Brownie",
+        restaurant_cuisine="Desserts",
+        query_dish_name="dessert",
+        requested_category="dessert",
+    )
+    savory_rel = compute_lexical_relevance(
+        dish_name="Paneer Tikka",
+        restaurant_cuisine="North Indian",
+        query_dish_name="dessert",
+        requested_category="dessert",
+    )
+    assert dessert_rel is not None and savory_rel is not None and dessert_rel > savory_rel
+
+
+def test_lexical_relevance_improves_dessert_ranking() -> None:
+    weights = RankingWeights()
+    high_lex = compute_recommendation_score(
+        dish_rating=4.3,
+        restaurant_rating=4.3,
+        price_paise=18000,
+        max_reference_price_paise=30000,
+        eta_minutes=20,
+        max_reference_eta_minutes=30,
+        dish_spice=1,
+        spice_preference=None,
+        restaurant_cuisine="Desserts",
+        preferred_cuisine=None,
+        weights=weights,
+        effective_diet="veg",
+        restricted_allergens=frozenset(),
+        within_explicit_price=True,
+        within_explicit_eta=True,
+        lexical_relevance=1.0,
+    )
+    low_lex = compute_recommendation_score(
+        dish_rating=4.3,
+        restaurant_rating=4.3,
+        price_paise=18000,
+        max_reference_price_paise=30000,
+        eta_minutes=20,
+        max_reference_eta_minutes=30,
+        dish_spice=1,
+        spice_preference=None,
+        restaurant_cuisine="Desserts",
+        preferred_cuisine=None,
+        weights=weights,
+        effective_diet="veg",
+        restricted_allergens=frozenset(),
+        within_explicit_price=True,
+        within_explicit_eta=True,
+        lexical_relevance=0.0,
+    )
+    assert high_lex.score > low_lex.score
+
+
+def test_strict_vs_inclusive_budget_bounds() -> None:
+    from app.infrastructure.database.enums import DietType, PriceComparison
+    from app.modules.policy.eligibility import evaluate_dish_eligibility
+    from app.modules.policy.schemas import EffectiveConstraints
+
+    lt_constraints = EffectiveConstraints(
+        effective_diet=DietType.VEG,
+        restricted_allergens=frozenset(),
+        max_price_paise=30000,
+        price_comparison=PriceComparison.LT,
+        default_budget_paise=None,
+        max_eta_minutes=None,
+    )
+    lte_constraints = EffectiveConstraints(
+        effective_diet=DietType.VEG,
+        restricted_allergens=frozenset(),
+        max_price_paise=30000,
+        price_comparison=PriceComparison.LTE,
+        default_budget_paise=None,
+        max_eta_minutes=None,
+    )
+    assert (
+        evaluate_dish_eligibility(
+            constraints=lt_constraints,
+            dish_dietary_category="veg",
+            dish_is_jain_friendly=False,
+            dish_allergens=[],
+            dish_price_paise=30000,
+            dish_is_available=True,
+            restaurant_is_open=True,
+            eta_minutes=20,
+        ).is_eligible
+        is False
+    )
+    assert (
+        evaluate_dish_eligibility(
+            constraints=lte_constraints,
+            dish_dietary_category="veg",
+            dish_is_jain_friendly=False,
+            dish_allergens=[],
+            dish_price_paise=30000,
+            dish_is_available=True,
+            restaurant_is_open=True,
+            eta_minutes=20,
+        ).is_eligible
+        is True
+    )

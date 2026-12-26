@@ -1,0 +1,48 @@
+{
+  "provider_expected": "groq",
+  "model_expected": "openai/gpt-oss-20b",
+  "environment": "isolated local database",
+  "turns": [
+    {
+      "case": "add_initial",
+      "failures": [],
+      "events": [
+        "turn_started",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "tools": [],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 669,
+          "output_tokens": 206
+        }
+      ],
+      "latency_ms": 753
+    },
+    {
+      "case": "replace_dish",
+      "failures": [],
+      "events": [
+        "turn_started",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "tools": [],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 723,
+          "output_tokens": 168
+        }
+      ],
+      "latency_ms": 439
+    }
+  ],
+  "replacement_verified": false
+}

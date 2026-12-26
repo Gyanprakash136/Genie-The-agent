@@ -7,11 +7,12 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class RankingWeights:
-    taste: float = 0.30
-    rating: float = 0.25
+    taste: float = 0.25
+    rating: float = 0.20
     price: float = 0.20
     eta: float = 0.15
     cuisine: float = 0.10
+    lexical: float = 0.25
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +60,7 @@ def compute_recommendation_score(
     restricted_allergens: frozenset[str],
     within_explicit_price: bool,
     within_explicit_eta: bool,
+    lexical_relevance: float | None = None,
 ) -> RankedScore:
     """Compute weighted recommendation score with active-weight redistribution."""
     # Combined rating normalized to [0, 1]
@@ -84,6 +86,8 @@ def compute_recommendation_score(
         active.append((weights.taste, taste_score))
     if cuisine_score is not None:
         active.append((weights.cuisine, cuisine_score))
+    if lexical_relevance is not None:
+        active.append((weights.lexical, lexical_relevance))
 
     weight_sum = sum(w for w, _ in active)
     if weight_sum <= 0:

@@ -27,6 +27,7 @@ from app.modules.identity.schemas import (
     MeResponse,
     ProfileResponse,
     ProfileUpdateRequest,
+    ResolveUnverifiedAllergensRequest,
 )
 from app.modules.identity.service import IdentityService
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -107,6 +108,23 @@ async def update_my_profile(
     identity_service: IdentityService = Depends(get_identity_service),
 ) -> ProfileResponse:
     return await identity_service.update_profile(
+        principal,
+        payload,
+        request_id=get_request_id(),
+    )
+
+
+@router.post(
+    "/me/profile/unverified-allergens/resolve",
+    response_model=ProfileResponse,
+    summary="Explicitly resolve or clear unverified allergen safety blocks",
+)
+async def resolve_my_unverified_allergens(
+    payload: ResolveUnverifiedAllergensRequest,
+    principal: AuthPrincipal = Depends(require_scope("profile:write")),
+    identity_service: IdentityService = Depends(get_identity_service),
+) -> ProfileResponse:
+    return await identity_service.resolve_unverified_allergens(
         principal,
         payload,
         request_id=get_request_id(),

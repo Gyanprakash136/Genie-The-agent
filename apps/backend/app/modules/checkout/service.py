@@ -5,6 +5,7 @@ from __future__ import annotations
 import secrets
 import uuid
 from dataclasses import dataclass
+from dataclasses import replace as dc_replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -246,14 +247,7 @@ class CheckoutService:
                 dish_allergens=row.dish_allergens,
                 dish_price_paise=row.current_price_paise,
                 eta_minutes=eta.delivery_eta_minutes,
-                constraints=EffectiveConstraints(
-                    effective_diet=effective.effective_diet,
-                    restricted_allergens=effective.restricted_allergens,
-                    max_price_paise=None,
-                    price_comparison=effective.price_comparison,
-                    default_budget_paise=effective.default_budget_paise,
-                    max_eta_minutes=effective.max_eta_minutes,
-                ),
+                constraints=dc_replace(effective, max_price_paise=None),
             )
             if not elig.is_eligible:
                 raise PolicyViolationError(
@@ -540,7 +534,11 @@ class CheckoutService:
             )
 
         raw_address_id = conf.delivery_snapshot.get("address_id")
-        address_id = uuid.UUID(str(raw_address_id)) if raw_address_id else None
+        address_id = (
+            uuid.UUID(str(raw_address_id))
+            if raw_address_id and conf.delivery_snapshot.get("source") == "explicit_address"
+            else None
+        )
         raw_lat = conf.delivery_snapshot.get("latitude")
         raw_lng = conf.delivery_snapshot.get("longitude")
         req_lat = (

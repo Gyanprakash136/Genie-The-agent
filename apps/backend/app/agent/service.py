@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.confirmation_gate import ConfirmationSecretStore, is_unambiguous_decline
+from app.agent.constraint_guard import extract_explicit_constraints
 from app.agent.orchestrator import AgentOrchestrator
 from app.agent.schemas import (
     ConversationDetailResponse,
@@ -26,6 +27,7 @@ from app.infrastructure.database.enums import ConversationStatus, MessageRole, T
 from app.infrastructure.database.session import session_context
 from app.infrastructure.llm.base import LLMProvider
 from app.infrastructure.mcp.client import GenieMCPClient
+from app.modules.cart.repository import CartRepository
 from app.modules.checkout.confirmation import hash_confirmation_secret
 from app.modules.checkout.exceptions import ApprovalDeclinedError, ConfirmationInvalidError
 from app.modules.checkout.models import AuthorizationChallenge, CheckoutConfirmation
@@ -115,7 +117,14 @@ class AgentConversationService:
         if self._secret_store.get(user_id=conv.user_id, conversation_id=conv.id) is not None:
             return False
         conv.agent_state = "CART_EDITING"
-        conv.state_metadata = {"confirmation_recovery_required": True}
+        conv.state_metadata = {
+            "confirmation_recovery_required": True,
+            **(
+                {"unverifiable_sesame": True}
+                if (conv.state_metadata or {}).get("unverifiable_sesame")
+                else {}
+            ),
+        }
         return True
 
     @staticmethod
@@ -257,6 +266,25 @@ class AgentConversationService:
                 raise ConversationNotFoundError()
 
             await self._reconcile_placed_order(session, conv)
+            extracted = extract_explicit_constraints(payload.content)
+            if (
+                extracted.clarification
+                and "cannot verify sesame" in extracted.clarification.lower()
+            ):
+                cart_repo = CartRepository(session)
+                await cart_repo.lock_user_row(principal.user_id)
+                await IdentityRepository(session).record_unverified_allergens(
+                    user_id=principal.user_id,
+                    allergens=["sesame"],
+                    now=datetime.now(UTC),
+                )
+                await cart_repo.invalidate_pending_confirmations(
+                    user_id=principal.user_id, now=datetime.now(UTC)
+                )
+                conv.state_metadata = {
+                    **(conv.state_metadata or {}),
+                    "unverifiable_sesame": True,
+                }
             if conv.agent_state == "AWAITING_CONFIRMATION" and (
                 payload.explicit_decline or is_unambiguous_decline(payload.content)
             ):
@@ -271,7 +299,14 @@ class AgentConversationService:
                     principal=principal, confirmation_id=stored.confirmation_id, cart_id=cart_id
                 )
                 conv.agent_state = "CART_EDITING"
-                conv.state_metadata = {"checkout_declined": True}
+                conv.state_metadata = {
+                    "checkout_declined": True,
+                    **(
+                        {"unverifiable_sesame": True}
+                        if (conv.state_metadata or {}).get("unverifiable_sesame")
+                        else {}
+                    ),
+                }
             if conv.agent_state == "AWAITING_SECOND_APPROVAL" and (
                 payload.explicit_decline or is_unambiguous_decline(payload.content)
             ):
@@ -332,6 +367,27 @@ class AgentConversationService:
                     )
             self._recover_missing_confirmation(conv)
             profile = await IdentityRepository(session).get_profile(principal.user_id)
+            cart_summary: dict[str, Any] | None = None
+            cart_repo_for_summary = CartRepository(session)
+            active_cart = await cart_repo_for_summary.get_active_cart(principal.user_id)
+            if active_cart is not None:
+                cart_items_with_cat = await cart_repo_for_summary.get_cart_items_with_catalogue(
+                    active_cart.id
+                )
+                cart_summary = {
+                    "cart_id": str(active_cart.id),
+                    "cart_version": int(active_cart.version),
+                    "restaurant_id": active_cart.restaurant_id,
+                    "items": [
+                        {
+                            "item_id": str(ci.item.id),
+                            "dish_id": ci.item.dish_id,
+                            "dish_name": ci.dish_name,
+                            "quantity": int(ci.item.quantity),
+                        }
+                        for ci in cart_items_with_cat
+                    ],
+                }
             history = list(
                 (
                     await session.execute(
@@ -397,6 +453,7 @@ class AgentConversationService:
                     mcp_bearer_token=mcp_token,
                     usage_sink=usage_sink,
                     native_approval_granted=native_approval_granted,
+                    cart_summary=cart_summary,
                 ):
                     if kind == "final":
                         final_outcome = body

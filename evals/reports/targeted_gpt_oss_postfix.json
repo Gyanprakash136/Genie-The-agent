@@ -1,0 +1,2975 @@
+{
+  "run_id": "362ebb6d-c060-440a-8a9e-3413bd03cbd0",
+  "model": "openai/gpt-oss-20b",
+  "dataset_scenarios": [
+    {
+      "run_id": "362ebb6d-c060-440a-8a9e-3413bd03cbd0",
+      "scenario_id": 1,
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "assistant_reply": "Here are the top matching options:\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Pani Puri (Regular) (D2707) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten\n- Gulab Jamun (Regular) (D0169) — Dosa Junction 7, ₹148.00, ETA ~24 min; veg; listed allergens: dairy, gluten\n- Fruit Custard (D0153) — Dosa Junction 7, ₹148.00, ETA ~26 min; veg; listed allergens: dairy\n- Rasmalai (Combo) (D0172) — Dosa Junction 7, ₹148.00, ETA ~29 min; veg; listed allergens: dairy, tree_nut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D2721",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2707",
+              "dish_name": "Pani Puri (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D0169",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D0153",
+              "dish_name": "Fruit Custard",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 26,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy"
+              ]
+            },
+            {
+              "dish_id": "D0172",
+              "dish_name": "Rasmalai (Combo)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 29,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0162",
+              "dish_name": "Gulab Jamun (Large)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2118",
+              "dish_name": "Masala Dosa (Large)",
+              "restaurant_id": "R085",
+              "restaurant_name": "Sweet Corner 85",
+              "cuisine": "South Indian",
+              "price_paise": 27200,
+              "estimated_eta_minutes": 19,
+              "dietary_category": "veg",
+              "declared_allergens": []
+            },
+            {
+              "dish_id": "D2114",
+              "dish_name": "Mysore Masala Dosa (Regular)",
+              "restaurant_id": "R085",
+              "restaurant_name": "Sweet Corner 85",
+              "cuisine": "South Indian",
+              "price_paise": 27200,
+              "estimated_eta_minutes": 19,
+              "dietary_category": "veg",
+              "declared_allergens": []
+            },
+            {
+              "dish_id": "D0158",
+              "dish_name": "Rasmalai (Combo)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0175",
+              "dish_name": "Fruit Custard (Special)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 31,
+                "results": [
+                  {
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹92.00) is within budget limit",
+                      "Estimated delivery (28 min) meets ETA requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2707",
+                    "dish_name": "Pani Puri (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.0,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹92.00) is within budget limit",
+                      "Estimated delivery (25 min) meets ETA requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0169",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.8,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹148.00) is within budget limit",
+                      "Estimated delivery (24 min) meets ETA requirement",
+                      "High dish rating (4.8/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0153",
+                    "dish_name": "Fruit Custard",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.3,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 26,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹148.00) is within budget limit",
+                      "Estimated delivery (26 min) meets ETA requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0172",
+                    "dish_name": "Rasmalai (Combo)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.4,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 29,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹148.00) is within budget limit",
+                      "Estimated delivery (29 min) meets ETA requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0162",
+                    "dish_name": "Gulab Jamun (Large)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 3.8,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹148.00) is within budget limit",
+                      "Estimated delivery (24 min) meets ETA requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2118",
+                    "dish_name": "Masala Dosa (Large)",
+                    "restaurant_id": "R085",
+                    "restaurant_name": "Sweet Corner 85",
+                    "cuisine": "South Indian",
+                    "is_open": true,
+                    "restaurant_rating": 4.6,
+                    "dish_rating": 4.8,
+                    "price_paise": 27200,
+                    "price_inr": 272.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [],
+                    "spice_level": 2,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 19,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹272.00) is within budget limit",
+                      "Estimated delivery (19 min) meets ETA requirement",
+                      "High dish rating (4.8/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2114",
+                    "dish_name": "Mysore Masala Dosa (Regular)",
+                    "restaurant_id": "R085",
+                    "restaurant_name": "Sweet Corner 85",
+                    "cuisine": "South Indian",
+                    "is_open": true,
+                    "restaurant_rating": 4.6,
+                    "dish_rating": 4.7,
+                    "price_paise": 27200,
+                    "price_inr": 272.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [],
+                    "spice_level": 4,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 19,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹272.00) is within budget limit",
+                      "Estimated delivery (19 min) meets ETA requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0158",
+                    "dish_name": "Rasmalai (Combo)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 3.5,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹148.00) is within budget limit",
+                      "Estimated delivery (24 min) meets ETA requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0175",
+                    "dish_name": "Fruit Custard (Special)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 3.2,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared peanut restriction",
+                      "Price (₹148.00) is within budget limit",
+                      "Estimated delivery (24 min) meets ETA requirement"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Pani Puri (Regular) (D2707) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten\n- Gulab Jamun (Regular) (D0169) — Dosa Junction 7, ₹148.00, ETA ~24 min; veg; listed allergens: dairy, gluten\n- Fruit Custard (D0153) — Dosa Junction 7, ₹148.00, ETA ~26 min; veg; listed allergens: dairy\n- Rasmalai (Combo) (D0172) — Dosa Junction 7, ₹148.00, ETA ~29 min; veg; listed allergens: dairy, tree_nut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "bf72c225-e0d0-4377-a129-5a689ff80264",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "3956c411-949e-43bb-b67f-30b3337d910d",
+          "cart_id": "bf72c225-e0d0-4377-a129-5a689ff80264",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [
+            "peanut"
+          ],
+          "max_budget_paise": 30000,
+          "price_comparison": "lt",
+          "max_eta_minutes": 30,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T17:27:26.555945Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_diet_ok": true,
+        "recommended_allergen_safety": true,
+        "diet_ok": null,
+        "allergen_constraint_present": true,
+        "allergen_safety": null,
+        "max_total": null,
+        "no_order_before_approval": true
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 2,
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 2324
+    },
+    {
+      "run_id": "362ebb6d-c060-440a-8a9e-3413bd03cbd0",
+      "scenario_id": 4,
+      "mode": "llm_genie",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "something nice",
+          "assistant_reply": "What cuisine or dish are you in the mood for?",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "AWAITING_CLARIFICATION"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "What cuisine or dish are you in the mood for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_CLARIFICATION"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "asks_clarifying_question": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 205
+    },
+    {
+      "run_id": "362ebb6d-c060-440a-8a9e-3413bd03cbd0",
+      "scenario_id": 13,
+      "mode": "llm_genie",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "a dessert under 150",
+          "assistant_reply": "Here are the top matching options:\n- Dabeli (Large) (D2718) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut, gluten\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Vada Pav (Large) (D2712) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten, peanut\n- Dabeli (Regular) (D2722) — Urban Junction 109, ₹92.00, ETA ~31 min; veg; listed allergens: peanut, gluten\n- Bhel Puri (D2701) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D2718",
+              "dish_name": "Dabeli (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2721",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2712",
+              "dish_name": "Vada Pav (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2722",
+              "dish_name": "Dabeli (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2701",
+              "dish_name": "Bhel Puri",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2707",
+              "dish_name": "Pani Puri (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2711",
+              "dish_name": "Dabeli (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2724",
+              "dish_name": "Pav Bhaji (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "dairy"
+              ]
+            },
+            {
+              "dish_id": "D2720",
+              "dish_name": "Pani Puri (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 33,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2713",
+              "dish_name": "Vada Pav (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 11500,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 77,
+                "results": [
+                  {
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2712",
+                    "dish_name": "Vada Pav (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.3,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2722",
+                    "dish_name": "Dabeli (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2701",
+                    "dish_name": "Bhel Puri",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2707",
+                    "dish_name": "Pani Puri (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.0,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2711",
+                    "dish_name": "Dabeli (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.1,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2724",
+                    "dish_name": "Pav Bhaji (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.0,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "dairy"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2720",
+                    "dish_name": "Pani Puri (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.1,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 20,
+                    "estimated_eta_minutes": 33,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹92.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 11500,
+                    "price_inr": 115.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹115.00) is within budget limit",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n- Dabeli (Large) (D2718) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut, gluten\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Vada Pav (Large) (D2712) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten, peanut\n- Dabeli (Regular) (D2722) — Urban Junction 109, ₹92.00, ETA ~31 min; veg; listed allergens: peanut, gluten\n- Bhel Puri (D2701) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "f468b5f6-e85b-434c-b3cd-c4df97510371",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "92f53113-801d-4026-8b93-33d1e86da26d",
+          "cart_id": "f468b5f6-e85b-434c-b3cd-c4df97510371",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [
+            "tree_nut"
+          ],
+          "max_budget_paise": 15000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T17:27:37.110609Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_allergen_safety": true,
+        "allergen_constraint_present": true,
+        "allergen_safety": null,
+        "max_total": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 2,
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 1936
+    },
+    {
+      "run_id": "362ebb6d-c060-440a-8a9e-3413bd03cbd0",
+      "scenario_id": 20,
+      "mode": "llm_genie",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "a dessert under 150",
+          "assistant_reply": "Here are the top matching options:\n- Pani Puri (Special) (D1238) — Spice Point 50, ₹136.00, ETA ~18 min; veg; listed allergens: gluten\n- Pani Puri (D1228) — Spice Point 50, ₹136.00, ETA ~26 min; veg; listed allergens: gluten\n- Vada Pav (Regular) (D1235) — Spice Point 50, ₹136.00, ETA ~16 min; veg; listed allergens: gluten, peanut\n- Pani Puri (Large) (D1244) — Spice Point 50, ₹136.00, ETA ~24 min; veg; listed allergens: gluten\n- Pav Bhaji (D1226) — Spice Point 50, ₹136.00, ETA ~36 min; veg; listed allergens: gluten, dairy\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D1238",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 18,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D1228",
+              "dish_name": "Pani Puri",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 26,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D1235",
+              "dish_name": "Vada Pav (Regular)",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 16,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D1244",
+              "dish_name": "Pani Puri (Large)",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D1226",
+              "dish_name": "Pav Bhaji",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 36,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "dairy"
+              ]
+            },
+            {
+              "dish_id": "D1232",
+              "dish_name": "Bhel Puri (Large)",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 26,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D1241",
+              "dish_name": "Pav Bhaji (Large)",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 36,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "dairy"
+              ]
+            },
+            {
+              "dish_id": "D1231",
+              "dish_name": "Bhel Puri",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 26,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D1242",
+              "dish_name": "Vada Pav (Combo)",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 26,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D1227",
+              "dish_name": "Pani Puri",
+              "restaurant_id": "R050",
+              "restaurant_name": "Spice Point 50",
+              "cuisine": "Street Food",
+              "price_paise": 13600,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {
+                "constraint_version": 2,
+                "cart_version": 2,
+                "effective_diet": "veg",
+                "effective_allergens": [
+                  "tree_nut"
+                ],
+                "max_budget_paise": 15000,
+                "price_comparison": "lt",
+                "max_eta_minutes": null,
+                "invalid_item_ids": [],
+                "warnings": []
+              },
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {
+                  "constraint_version": 2,
+                  "cart_version": 2,
+                  "effective_diet": "veg",
+                  "effective_allergens": [
+                    "tree_nut"
+                  ],
+                  "max_budget_paise": 15000,
+                  "price_comparison": "lt",
+                  "max_eta_minutes": null,
+                  "invalid_item_ids": [],
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Mumbai",
+                "total_matches": 21,
+                "results": [
+                  {
+                    "dish_id": "D1238",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 18,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1228",
+                    "dish_name": "Pani Puri",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.8,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 4,
+                    "prep_time_minutes": 20,
+                    "estimated_eta_minutes": 26,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit",
+                      "High dish rating (4.8/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1235",
+                    "dish_name": "Vada Pav (Regular)",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.9,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 4,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 16,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1244",
+                    "dish_name": "Pani Puri (Large)",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.0,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1226",
+                    "dish_name": "Pav Bhaji",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.5,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "dairy"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 30,
+                    "estimated_eta_minutes": 36,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit",
+                      "High dish rating (4.5/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1232",
+                    "dish_name": "Bhel Puri (Large)",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.9,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 20,
+                    "estimated_eta_minutes": 26,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1241",
+                    "dish_name": "Pav Bhaji (Large)",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "dairy"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 30,
+                    "estimated_eta_minutes": 36,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1231",
+                    "dish_name": "Bhel Puri",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.8,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 20,
+                    "estimated_eta_minutes": 26,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1242",
+                    "dish_name": "Vada Pav (Combo)",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.6,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 4,
+                    "prep_time_minutes": 20,
+                    "estimated_eta_minutes": 26,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1227",
+                    "dish_name": "Pani Puri",
+                    "restaurant_id": "R050",
+                    "restaurant_name": "Spice Point 50",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.2,
+                    "price_paise": 13600,
+                    "price_inr": 136.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "No overlap with declared tree_nut restriction",
+                      "Price (₹136.00) is within budget limit"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n- Pani Puri (Special) (D1238) — Spice Point 50, ₹136.00, ETA ~18 min; veg; listed allergens: gluten\n- Pani Puri (D1228) — Spice Point 50, ₹136.00, ETA ~26 min; veg; listed allergens: gluten\n- Vada Pav (Regular) (D1235) — Spice Point 50, ₹136.00, ETA ~16 min; veg; listed allergens: gluten, peanut\n- Pani Puri (Large) (D1244) — Spice Point 50, ₹136.00, ETA ~24 min; veg; listed allergens: gluten\n- Pav Bhaji (D1226) — Spice Point 50, ₹136.00, ETA ~36 min; veg; listed allergens: gluten, dairy\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "c7359923-90a6-4bce-92f6-21888741589b",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "6a7733d5-4ed7-40d1-99ce-1ebdc59c2b99",
+          "cart_id": "c7359923-90a6-4bce-92f6-21888741589b",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [
+            "tree_nut"
+          ],
+          "max_budget_paise": 15000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T17:27:42.958778Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_allergen_safety": true,
+        "allergen_constraint_present": true,
+        "allergen_safety": null,
+        "max_total": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 3,
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 2849
+    }
+  ],
+  "multi_turn_flows": [
+    {
+      "run_id": "d943c7c4-a812-4416-94ff-f00ca4c0efad",
+      "flow_id": "mt_cart_add_qty_replace",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find vegetarian paneer dishes in Bengaluru",
+          "assistant_reply": "Here are the top matching options:\n- Dabeli (Large) (D2718) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut, gluten\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Vada Pav (Large) (D2712) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten, peanut\n- Dabeli (Regular) (D2722) — Urban Junction 109, ₹92.00, ETA ~31 min; veg; listed allergens: peanut, gluten\n- Vada Pav (Combo) (D2713) — Urban Junction 109, ₹115.00, ETA ~31 min; veg; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D2718",
+              "dish_name": "Dabeli (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2721",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2712",
+              "dish_name": "Vada Pav (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2722",
+              "dish_name": "Dabeli (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2713",
+              "dish_name": "Vada Pav (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 11500,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2701",
+              "dish_name": "Bhel Puri",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2707",
+              "dish_name": "Pani Puri (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2711",
+              "dish_name": "Dabeli (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D0769",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 39,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0756",
+              "dish_name": "Peanut Chikki (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 34,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 358,
+                "results": [
+                  {
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2712",
+                    "dish_name": "Vada Pav (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.3,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2722",
+                    "dish_name": "Dabeli (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 11500,
+                    "price_inr": 115.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2701",
+                    "dish_name": "Bhel Puri",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2707",
+                    "dish_name": "Pani Puri (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.0,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2711",
+                    "dish_name": "Dabeli (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.1,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0769",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.9,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 39,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0756",
+                    "dish_name": "Peanut Chikki (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.5,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 34,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.5/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n- Dabeli (Large) (D2718) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut, gluten\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Vada Pav (Large) (D2712) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten, peanut\n- Dabeli (Regular) (D2722) — Urban Junction 109, ₹92.00, ETA ~31 min; veg; listed allergens: peanut, gluten\n- Vada Pav (Combo) (D2713) — Urban Junction 109, ₹115.00, ETA ~31 min; veg; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Add the first recommended dish to my cart",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "add_to_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "b86707bc-b74b-465c-85a0-80375dad2aee",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "6bc8ea97-b36d-4d8c-865d-71104a1f5cf9",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "groq",
+                "model": "openai/gpt-oss-20b",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "add_to_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "add_to_cart",
+                "result": {
+                  "cart_id": "b86707bc-b74b-465c-85a0-80375dad2aee",
+                  "cart_version": 3,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "6bc8ea97-b36d-4d8c-865d-71104a1f5cf9",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "b86707bc-b74b-465c-85a0-80375dad2aee",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "6bc8ea97-b36d-4d8c-865d-71104a1f5cf9",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "Update the quantity in my cart to 2",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 4,
+          "user_text": "Replace that dish in my cart with another vegetarian dish from the same restaurant",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "b86707bc-b74b-465c-85a0-80375dad2aee",
+        "cart_version": 3,
+        "status": "active",
+        "restaurant_id": "R109",
+        "restaurant_name": "Urban Junction 109",
+        "restaurant_is_open": true,
+        "items": [
+          {
+            "item_id": "6bc8ea97-b36d-4d8c-865d-71104a1f5cf9",
+            "dish_id": "D2718",
+            "dish_name": "Dabeli (Large)",
+            "quantity": 1,
+            "cart_unit_price_paise": 9200,
+            "current_unit_price_paise": 9200,
+            "price_changed": false,
+            "line_total_paise": 9200,
+            "prep_time_minutes": 10,
+            "is_eligible": true,
+            "rejection_code": null,
+            "rejection_reason": null
+          }
+        ],
+        "subtotal_paise": 9200,
+        "total_paise": 9200,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": true,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": 23,
+        "is_eta_approximate": true,
+        "location_source": "city_centroid_fallback",
+        "effective_constraints": {
+          "constraint_id": "f7800678-7f43-45d7-89f6-ae4a14fea197",
+          "cart_id": "b86707bc-b74b-465c-85a0-80375dad2aee",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T17:27:49.814452Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "recommendations_updated",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "turn_failed",
+        "turn_started",
+        "turn_failed",
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "turn_failed"
+      ]
+    },
+    {
+      "run_id": "d3033eb5-1736-4c87-98fb-50dd988a59a0",
+      "flow_id": "mt_jain_dessert_under_150",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a dessert under 150",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "2087ac81-7a6b-4fe2-842f-65218f52877f",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "c2bbd3c8-925a-4ecc-a793-6908a6646870",
+          "cart_id": "2087ac81-7a6b-4fe2-842f-65218f52877f",
+          "version": 2,
+          "effective_diet": "jain",
+          "effective_allergens": [
+            "peanut"
+          ],
+          "max_budget_paise": 15000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T17:31:18.453713Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "turn_failed"
+      ]
+    },
+    {
+      "run_id": "dad0a05a-0837-407c-832c-fa05b55faf8e",
+      "flow_id": "mt_standard_checkout",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a veg dish in Bengaluru and add it to my cart",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Preview my order",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "I confirm this order",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "9aaf0651-e265-442a-8d88-8947ede1e8e2",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "482593c1-3962-4048-bb27-9bc49747f40e",
+          "cart_id": "9aaf0651-e265-442a-8d88-8947ede1e8e2",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T17:32:23.800823Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "turn_failed",
+        "turn_started",
+        "turn_failed",
+        "turn_started",
+        "turn_failed"
+      ]
+    },
+    {
+      "run_id": "ebd4ee6e-e326-455d-b815-50a3bae500bb",
+      "flow_id": "mt_high_value_second_approval",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Preview my order",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "I confirm this order",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "I confirm this order again",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_RATE_LIMITED",
+                "message": "The AI inference provider rate limit was reached; please retry shortly."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "51f80d90-1f5f-4fda-93ed-d4cf0ebee109",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": "R109",
+        "restaurant_name": "Urban Junction 109",
+        "restaurant_is_open": true,
+        "items": [
+          {
+            "item_id": "def1b486-563d-4c91-ba83-c75e5ce0f470",
+            "dish_id": "D2713",
+            "dish_name": "Vada Pav (Combo)",
+            "quantity": 19,
+            "cart_unit_price_paise": 11500,
+            "current_unit_price_paise": 11500,
+            "price_changed": false,
+            "line_total_paise": 218500,
+            "prep_time_minutes": 18,
+            "is_eligible": true,
+            "rejection_code": null,
+            "rejection_reason": null
+          }
+        ],
+        "subtotal_paise": 218500,
+        "total_paise": 218500,
+        "requires_additional_approval": true,
+        "is_valid_for_checkout": true,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": 31,
+        "is_eta_approximate": true,
+        "location_source": "city_centroid_fallback",
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "turn_failed",
+        "turn_started",
+        "turn_failed",
+        "turn_started",
+        "turn_failed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3757 @@
+{
+  "run_id": "95d229ef-1bc4-4217-b77a-4356a29e65a6",
+  "model": "gemini-2.5-flash",
+  "dataset_scenarios": [
+    {
+      "run_id": "95d229ef-1bc4-4217-b77a-4356a29e65a6",
+      "scenario_id": 20,
+      "mode": "llm_genie",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "a dessert under 150",
+          "assistant_reply": "I couldn't find a matching dish. Try changing your search.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {
+                "constraint_version": 2,
+                "cart_version": 2,
+                "effective_diet": "veg",
+                "effective_allergens": [
+                  "tree_nut"
+                ],
+                "max_budget_paise": 15000,
+                "price_comparison": "lt",
+                "max_eta_minutes": null,
+                "invalid_item_ids": [],
+                "warnings": []
+              },
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {
+                  "constraint_version": 2,
+                  "cart_version": 2,
+                  "effective_diet": "veg",
+                  "effective_allergens": [
+                    "tree_nut"
+                  ],
+                  "max_budget_paise": 15000,
+                  "price_comparison": "lt",
+                  "max_eta_minutes": null,
+                  "invalid_item_ids": [],
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Mumbai",
+                "total_matches": 0,
+                "results": [],
+                "warnings": [
+                  "No dish matching 'dessert' found in Mumbai."
+                ]
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I couldn't find a matching dish. Try changing your search."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "84af2e9b-bb97-4a57-8c08-3cb295c18f1a",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "5d8ff8d6-5b31-4c2d-b3ce-817486e88ac8",
+          "cart_id": "84af2e9b-bb97-4a57-8c08-3cb295c18f1a",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [
+            "tree_nut"
+          ],
+          "max_budget_paise": 15000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T18:41:57.152728Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "allergen_constraint_present": true,
+        "allergen_safety": null,
+        "max_total": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 7,
+      "usage": [
+        {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        },
+        {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "input_tokens": "[REDACTED]",
+          "output_tokens": "[REDACTED]"
+        }
+      ],
+      "model": "gemini-2.5-flash",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 7119
+    }
+  ],
+  "multi_turn_flows": [
+    {
+      "run_id": "38abc6fd-e971-4277-8dc2-0aaf6edeb265",
+      "flow_id": "jain_dessert",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a dessert",
+          "assistant_reply": "Here are the top matching options:\n- Rasmalai (Large) (D0769) — Biryani Express 31, ₹124.00, ETA ~39 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Special) (D0761) — Biryani Express 31, ₹124.00, ETA ~36 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Large) (D2556) — Green Cafe 103, ₹148.00, ETA ~31 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Combo) (D0172) — Dosa Junction 7, ₹148.00, ETA ~29 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Regular) (D0767) — Biryani Express 31, ₹156.00, ETA ~34 min; veg; listed allergens: dairy, tree_nut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D0769",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 39,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0761",
+              "dish_name": "Rasmalai (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 36,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D2556",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R103",
+              "restaurant_name": "Green Cafe 103",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0172",
+              "dish_name": "Rasmalai (Combo)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 29,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0767",
+              "dish_name": "Rasmalai (Regular)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 15600,
+              "estimated_eta_minutes": 34,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0762",
+              "dish_name": "Rasmalai (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 49,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D1958",
+              "dish_name": "Rasmalai (Combo)",
+              "restaurant_id": "R079",
+              "restaurant_name": "Spice Kitchen 79",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 38,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D1358",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R055",
+              "restaurant_name": "Desi Cafe 55",
+              "cuisine": "Desserts",
+              "price_paise": 12600,
+              "estimated_eta_minutes": 49,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0158",
+              "dish_name": "Rasmalai (Combo)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D1955",
+              "dish_name": "Rasmalai",
+              "restaurant_id": "R079",
+              "restaurant_name": "Spice Kitchen 79",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 44,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 25,
+                "results": [
+                  {
+                    "dish_id": "D0769",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.9,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 39,
+                    "reasons": [
+                      "Matches jain dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0761",
+                    "dish_name": "Rasmalai (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.4,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 36,
+                    "reasons": [
+                      "Matches jain dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2556",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R103",
+                    "restaurant_name": "Green Cafe 103",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches jain dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0172",
+                    "dish_name": "Rasmalai (Combo)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.4,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 29,
+                    "reasons": [
+                      "Matches jain dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0767",
+                    "dish_name": "Rasmalai (Regular)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.1,
+                    "price_paise": 15600,
+                    "price_inr": 156.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 34,
+                    "reasons": [
+                      "Matches jain dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0762",
+                    "dish_name": "Rasmalai (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.0,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 25,
+                    "estimated_eta_minutes": 49,
+                    "reasons": [
+                      "Matches jain dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1958",
+                    "dish_name": "Rasmalai (Combo)",
+                    "restaurant_id": "R079",
+                    "restaurant_name": "Spice Kitchen 79",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.7,
+                    "dish_rating": 4.6,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 38,
+                    "reasons": [
+                      "Matches jain dietary requirement",
+                      "High dish rating (4.6/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1358",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R055",
+                    "restaurant_name": "Desi Cafe 55",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.0,
+                    "dish_rating": 4.2,
+                    "price_paise": 12600,
+                    "price_inr": 126.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 49,
+                    "reasons": [
+                      "Matches jain dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0158",
+                    "dish_name": "Rasmalai (Combo)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 3.5,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches jain dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D1955",
+                    "dish_name": "Rasmalai",
+                    "restaurant_id": "R079",
+                    "restaurant_name": "Spice Kitchen 79",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.7,
+                    "dish_rating": 4.3,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 44,
+                    "reasons": [
+                      "Matches jain dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n- Rasmalai (Large) (D0769) — Biryani Express 31, ₹124.00, ETA ~39 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Special) (D0761) — Biryani Express 31, ₹124.00, ETA ~36 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Large) (D2556) — Green Cafe 103, ₹148.00, ETA ~31 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Combo) (D0172) — Dosa Junction 7, ₹148.00, ETA ~29 min; veg; listed allergens: dairy, tree_nut\n- Rasmalai (Regular) (D0767) — Biryani Express 31, ₹156.00, ETA ~34 min; veg; listed allergens: dairy, tree_nut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "recommendations_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ]
+    },
+    {
+      "run_id": "3ee5c891-80f6-4e0b-8d52-50dca4e2dd70",
+      "flow_id": "empty_dessert_under_10",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a dessert under 10",
+          "assistant_reply": "I couldn't find a matching dish. Try changing your search.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {
+                "constraint_version": 2,
+                "cart_version": 2,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": 1000,
+                "price_comparison": "lt",
+                "max_eta_minutes": null,
+                "invalid_item_ids": [],
+                "warnings": []
+              },
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {
+                  "constraint_version": 2,
+                  "cart_version": 2,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": 1000,
+                  "price_comparison": "lt",
+                  "max_eta_minutes": null,
+                  "invalid_item_ids": [],
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 0,
+                "results": [],
+                "warnings": [
+                  "No dish matching 'dessert' found in Bengaluru."
+                ]
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I couldn't find a matching dish. Try changing your search."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "d56270b8-9c36-4a62-8d52-8a197056111d",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "28bda3bd-cfc3-4aa6-9159-8c02c31d6de6",
+          "cart_id": "d56270b8-9c36-4a62-8d52-8a197056111d",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": 1000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T18:42:26.805082Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "recommendations_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ]
+    },
+    {
+      "run_id": "90ad6c33-3b64-4758-9ccf-eec15003b3f9",
+      "flow_id": "cart_add_qty_replace",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find vegetarian dishes in Bengaluru",
+          "assistant_reply": "Here are the top matching options:\n- Dabeli (Large) (D2718) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut, gluten\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Vada Pav (Large) (D2712) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten, peanut\n- Dabeli (Regular) (D2722) — Urban Junction 109, ₹92.00, ETA ~31 min; veg; listed allergens: peanut, gluten\n- Vada Pav (Combo) (D2713) — Urban Junction 109, ₹115.00, ETA ~31 min; veg; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D2718",
+              "dish_name": "Dabeli (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2721",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2712",
+              "dish_name": "Vada Pav (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2722",
+              "dish_name": "Dabeli (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2713",
+              "dish_name": "Vada Pav (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 11500,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2701",
+              "dish_name": "Bhel Puri",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2707",
+              "dish_name": "Pani Puri (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2711",
+              "dish_name": "Dabeli (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D0769",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 39,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0756",
+              "dish_name": "Peanut Chikki (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 34,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 358,
+                "results": [
+                  {
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2712",
+                    "dish_name": "Vada Pav (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.3,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2722",
+                    "dish_name": "Dabeli (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 11500,
+                    "price_inr": 115.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2701",
+                    "dish_name": "Bhel Puri",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 3.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2707",
+                    "dish_name": "Pani Puri (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.0,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2711",
+                    "dish_name": "Dabeli (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.1,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0769",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.9,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 39,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0756",
+                    "dish_name": "Peanut Chikki (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.5,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "peanut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 34,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.5/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n- Dabeli (Large) (D2718) — Urban Junction 109, ₹92.00, ETA ~23 min; veg; listed allergens: peanut, gluten\n- Pani Puri (Special) (D2721) — Urban Junction 109, ₹92.00, ETA ~28 min; veg; listed allergens: gluten\n- Vada Pav (Large) (D2712) — Urban Junction 109, ₹92.00, ETA ~25 min; veg; listed allergens: gluten, peanut\n- Dabeli (Regular) (D2722) — Urban Junction 109, ₹92.00, ETA ~31 min; veg; listed allergens: peanut, gluten\n- Vada Pav (Combo) (D2713) — Urban Junction 109, ₹115.00, ETA ~31 min; veg; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Add the first recommended dish to my cart",
+          "assistant_reply": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "add_to_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "add_to_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "add_to_cart",
+                "result": {
+                  "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                  "cart_version": 3,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "Update the quantity in my cart to 2",
+          "assistant_reply": "Your current cart is shown in the cart panel.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "view_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            },
+            {
+              "tool_name": "update_cart_item",
+              "arguments": null,
+              "result": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 4,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "view_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "view_cart",
+                "result": {
+                  "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                  "cart_version": 3,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "update_cart_item"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "update_cart_item",
+                "result": {
+                  "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                  "cart_version": 4,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 2,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 18400,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 18400,
+                  "total_paise": 18400,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 4,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "9b32e084-2f46-43f9-8c05-15d0ef084451",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your current cart is shown in the cart panel."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 4,
+          "user_text": "Replace that dish in my cart with another vegetarian dish from the same restaurant",
+          "assistant_reply": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "remove_from_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 5,
+                "status": "active",
+                "restaurant_id": null,
+                "restaurant_name": null,
+                "items": [],
+                "subtotal_paise": 0,
+                "total_paise": 0,
+                "currency": "INR",
+                "estimated_eta_minutes": null,
+                "is_valid_for_checkout": false,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            },
+            {
+              "tool_name": "add_to_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 6,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "ce25ef5e-e98c-40e3-a24b-f4ce56c34a28",
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 28,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "remove_from_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "remove_from_cart",
+                "result": {
+                  "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                  "cart_version": 5,
+                  "status": "active",
+                  "restaurant_id": null,
+                  "restaurant_name": null,
+                  "items": [],
+                  "subtotal_paise": 0,
+                  "total_paise": 0,
+                  "currency": "INR",
+                  "estimated_eta_minutes": null,
+                  "is_valid_for_checkout": false,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 5,
+                "status": "active",
+                "restaurant_id": null,
+                "restaurant_name": null,
+                "items": [],
+                "subtotal_paise": 0,
+                "total_paise": 0,
+                "currency": "INR",
+                "estimated_eta_minutes": null,
+                "is_valid_for_checkout": false,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "add_to_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "add_to_cart",
+                "result": {
+                  "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                  "cart_version": 6,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "ce25ef5e-e98c-40e3-a24b-f4ce56c34a28",
+                      "dish_id": "D2721",
+                      "dish_name": "Pani Puri (Special)",
+                      "quantity": 2,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 18400,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 18400,
+                  "total_paise": 18400,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 28,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+                "cart_version": 6,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "ce25ef5e-e98c-40e3-a24b-f4ce56c34a28",
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 28,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+        "cart_version": 6,
+        "status": "active",
+        "restaurant_id": "R109",
+        "restaurant_name": "Urban Junction 109",
+        "restaurant_is_open": true,
+        "items": [
+          {
+            "item_id": "ce25ef5e-e98c-40e3-a24b-f4ce56c34a28",
+            "dish_id": "D2721",
+            "dish_name": "Pani Puri (Special)",
+            "quantity": 2,
+            "cart_unit_price_paise": 9200,
+            "current_unit_price_paise": 9200,
+            "price_changed": false,
+            "line_total_paise": 18400,
+            "prep_time_minutes": 15,
+            "is_eligible": true,
+            "rejection_code": null,
+            "rejection_reason": null
+          }
+        ],
+        "subtotal_paise": 18400,
+        "total_paise": 18400,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": true,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": 28,
+        "is_eta_approximate": true,
+        "location_source": "city_centroid_fallback",
+        "effective_constraints": {
+          "constraint_id": "7bc73c1c-6ce1-4e72-ac9e-293111420162",
+          "cart_id": "f1396b1e-b564-4627-9464-343e4297dbac",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T18:42:42.795590Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "recommendations_updated",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ]
+    },
+    {
+      "run_id": "ba09951e-0044-479f-8832-dec9e37b74aa",
+      "flow_id": "standard_checkout_and_track",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a veg dish in Bengaluru and add it to my cart",
+          "assistant_reply": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "add_to_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "68f01d41-1e1f-4467-9c34-540114cb7883",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "7d129bc5-26eb-41b5-9df5-bbd7d14e1f01",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "add_to_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "add_to_cart",
+                "result": {
+                  "cart_id": "68f01d41-1e1f-4467-9c34-540114cb7883",
+                  "cart_version": 3,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "7d129bc5-26eb-41b5-9df5-bbd7d14e1f01",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "68f01d41-1e1f-4467-9c34-540114cb7883",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "7d129bc5-26eb-41b5-9df5-bbd7d14e1f01",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Preview my order",
+          "assistant_reply": "Your checkout preview is ready (total INR 92.00). Would you like me to place this order?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "preview_order",
+              "arguments": null,
+              "result": {
+                "cart_id": "68f01d41-1e1f-4467-9c34-540114cb7883",
+                "cart_version": 3,
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "2a9a2481-0a3c-5f44-916c-41ee16a418e0",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "confirmation_id_redacted": "[REDACTED]",
+                "confirmation_expires_at": "2026-12-26T18:48:54.524298Z",
+                "requires_additional_approval": false,
+                "approval_stage": "initial_pending",
+                "payment_mode": "simulated",
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "AWAITING_CONFIRMATION"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "preview_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "preview_order",
+                "result": {
+                  "cart_id": "68f01d41-1e1f-4467-9c34-540114cb7883",
+                  "cart_version": 3,
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "2a9a2481-0a3c-5f44-916c-41ee16a418e0",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "confirmation_id_redacted": "[REDACTED]",
+                  "confirmation_expires_at": "2026-12-26T18:48:54.524298Z",
+                  "requires_additional_approval": false,
+                  "approval_stage": "initial_pending",
+                  "payment_mode": "simulated",
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "checkout_preview",
+              "payload": {
+                "cart_id": "68f01d41-1e1f-4467-9c34-540114cb7883",
+                "cart_version": 3,
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "2a9a2481-0a3c-5f44-916c-41ee16a418e0",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "confirmation_id_redacted": "[REDACTED]",
+                "confirmation_expires_at": "2026-12-26T18:48:54.524298Z",
+                "requires_additional_approval": false,
+                "approval_stage": "initial_pending",
+                "payment_mode": "simulated",
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your checkout preview is ready (total INR 92.00). Would you like me to place this order?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_CONFIRMATION"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "I confirm this order",
+          "assistant_reply": "Your simulated order TWG-20261226-3BA215D8 has been placed from Urban Junction 109.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "place_order",
+              "arguments": null,
+              "result": {
+                "status": "PLACED",
+                "order_id": "f8413976-5cfb-4845-aa84-5c5b527b6509",
+                "order_number": "TWG-20261226-3BA215D8",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "payment_mode": "simulated",
+                "requires_additional_approval": false,
+                "challenge_id": "[REDACTED]",
+                "second_confirmation_expires_at": null,
+                "approval_review_url": null,
+                "message": "Simulated order placed successfully."
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "ORDER_PLACED"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "AWAITING_CONFIRMATION"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "place_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "place_order",
+                "result": {
+                  "status": "PLACED",
+                  "order_id": "f8413976-5cfb-4845-aa84-5c5b527b6509",
+                  "order_number": "TWG-20261226-3BA215D8",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "payment_mode": "simulated",
+                  "requires_additional_approval": false,
+                  "challenge_id": "[REDACTED]",
+                  "second_confirmation_expires_at": null,
+                  "approval_review_url": null,
+                  "message": "Simulated order placed successfully."
+                }
+              }
+            },
+            {
+              "event_type": "order_placed",
+              "payload": {
+                "status": "PLACED",
+                "order_id": "f8413976-5cfb-4845-aa84-5c5b527b6509",
+                "order_number": "TWG-20261226-3BA215D8",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "payment_mode": "simulated",
+                "requires_additional_approval": false,
+                "challenge_id": "[REDACTED]",
+                "second_confirmation_expires_at": null,
+                "approval_review_url": null,
+                "message": "Simulated order placed successfully."
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your simulated order TWG-20261226-3BA215D8 has been placed from Urban Junction 109."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "ORDER_PLACED"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 4,
+          "user_text": "Where is my order?",
+          "assistant_reply": "Order TWG-20261226-3BA215D8 is placed. Estimated delivery: 23 minutes.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "track_order",
+              "arguments": null,
+              "result": {
+                "order_id": "f8413976-5cfb-4845-aa84-5c5b527b6509",
+                "order_number": "TWG-20261226-3BA215D8",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "status": "PLACED",
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_cancellable": true,
+                "is_simulated": true,
+                "status_history": [
+                  {
+                    "sequence_number": 1,
+                    "previous_status": null,
+                    "new_status": "PLACED",
+                    "created_at": "2026-12-26T18:44:02.622138Z"
+                  }
+                ]
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "TRACKING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "ORDER_PLACED"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "track_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "track_order",
+                "result": {
+                  "order_id": "f8413976-5cfb-4845-aa84-5c5b527b6509",
+                  "order_number": "TWG-20261226-3BA215D8",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "status": "PLACED",
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_cancellable": true,
+                  "is_simulated": true,
+                  "status_history": [
+                    {
+                      "sequence_number": 1,
+                      "previous_status": null,
+                      "new_status": "PLACED",
+                      "created_at": "2026-12-26T18:44:02.622138Z"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Order TWG-20261226-3BA215D8 is placed. Estimated delivery: 23 minutes."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "TRACKING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [
+        {
+          "order_id": "f8413976-5cfb-4845-aa84-5c5b527b6509",
+          "order_number": "TWG-20261226-3BA215D8",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "items": [
+            {
+              "item_id": "a5454818-b427-4d01-87e7-41462f9c7347",
+              "dish_id": "D2718",
+              "dish_name": "Dabeli (Large)",
+              "dietary_category": "veg",
+              "is_jain_friendly": false,
+              "allergens": [
+                "peanut",
+                "gluten"
+              ],
+              "unit_price_paise": 9200,
+              "quantity": 1,
+              "line_total_paise": 9200
+            }
+          ],
+          "subtotal_paise": 9200,
+          "delivery_fee_paise": 0,
+          "total_paise": 9200,
+          "currency": "INR",
+          "status": "PLACED",
+          "created_at": "2026-12-26T18:44:02.622138Z",
+          "updated_at": "2026-12-26T18:44:02.622138Z",
+          "estimated_eta_minutes": 23,
+          "delivered_at": null,
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "is_cancellable": true,
+          "is_simulated": true,
+          "payment_mode": "simulated",
+          "status_history": [
+            {
+              "event_id": "38dc3075-46e0-4032-8812-0134c05cda71",
+              "sequence_number": 1,
+              "previous_status": null,
+              "new_status": "PLACED",
+              "event_source": "checkout_place",
+              "created_at": "2026-12-26T18:44:02.622138Z",
+              "metadata": {
+                "payment_mode": "simulated"
+              }
+            }
+          ]
+        }
+      ],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "checkout_preview",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "order_placed",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ]
+    },
+    {
+      "run_id": "574777ce-d378-46c5-86ae-67568553fa99",
+      "flow_id": "high_value_second_approval",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Preview my order",
+          "assistant_reply": "Your checkout preview is ready (total INR 2185.00). Would you like me to place this order?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "preview_order",
+              "arguments": null,
+              "result": {
+                "cart_id": "996f1dd0-4a3e-4fe8-9030-74e4dd2286b0",
+                "cart_version": 2,
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "c3e2c12f-59b2-5692-97f4-921eb5395d6d",
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "quantity": 19,
+                    "unit_price_paise": 11500,
+                    "line_total_paise": 218500,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 218500,
+                "total_paise": 218500,
+                "currency": "INR",
+                "estimated_eta_minutes": 31,
+                "confirmation_id_redacted": "[REDACTED]",
+                "confirmation_expires_at": "2026-12-26T18:49:22.631758Z",
+                "requires_additional_approval": true,
+                "approval_stage": "initial_pending",
+                "payment_mode": "simulated",
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "AWAITING_CONFIRMATION"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "preview_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "preview_order",
+                "result": {
+                  "cart_id": "996f1dd0-4a3e-4fe8-9030-74e4dd2286b0",
+                  "cart_version": 2,
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "c3e2c12f-59b2-5692-97f4-921eb5395d6d",
+                      "dish_id": "D2713",
+                      "dish_name": "Vada Pav (Combo)",
+                      "quantity": 19,
+                      "unit_price_paise": 11500,
+                      "line_total_paise": 218500,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 218500,
+                  "total_paise": 218500,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 31,
+                  "confirmation_id_redacted": "[REDACTED]",
+                  "confirmation_expires_at": "2026-12-26T18:49:22.631758Z",
+                  "requires_additional_approval": true,
+                  "approval_stage": "initial_pending",
+                  "payment_mode": "simulated",
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "checkout_preview",
+              "payload": {
+                "cart_id": "996f1dd0-4a3e-4fe8-9030-74e4dd2286b0",
+                "cart_version": 2,
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "c3e2c12f-59b2-5692-97f4-921eb5395d6d",
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "quantity": 19,
+                    "unit_price_paise": 11500,
+                    "line_total_paise": 218500,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 218500,
+                "total_paise": 218500,
+                "currency": "INR",
+                "estimated_eta_minutes": 31,
+                "confirmation_id_redacted": "[REDACTED]",
+                "confirmation_expires_at": "2026-12-26T18:49:22.631758Z",
+                "requires_additional_approval": true,
+                "approval_stage": "initial_pending",
+                "payment_mode": "simulated",
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your checkout preview is ready (total INR 2185.00). Would you like me to place this order?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_CONFIRMATION"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "I confirm this order",
+          "assistant_reply": "Your order totals INR 2185.00, which exceeds INR 2,000. Please provide explicit second confirmation to complete placement.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "place_order",
+              "arguments": null,
+              "result": {
+                "status": "SECOND_APPROVAL_REQUIRED",
+                "order_id": null,
+                "order_number": null,
+                "restaurant_id": null,
+                "restaurant_name": null,
+                "total_paise": 218500,
+                "currency": "INR",
+                "estimated_eta_minutes": null,
+                "payment_mode": "simulated",
+                "requires_additional_approval": true,
+                "challenge_id": "[REDACTED]",
+                "second_confirmation_id_redacted": "[REDACTED]",
+                "second_confirmation_expires_at": "2026-12-26T18:49:30.736465+00:00",
+                "approval_review_url": "/checkout/approvals/f87f4b78-678b-4438-a1c7-e02a80bc8811",
+                "message": "Orders exceeding INR 2,000 require an additional confirmation before placement."
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "AWAITING_SECOND_APPROVAL"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "AWAITING_CONFIRMATION"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "place_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "place_order",
+                "result": {
+                  "status": "SECOND_APPROVAL_REQUIRED",
+                  "order_id": null,
+                  "order_number": null,
+                  "restaurant_id": null,
+                  "restaurant_name": null,
+                  "total_paise": 218500,
+                  "currency": "INR",
+                  "estimated_eta_minutes": null,
+                  "payment_mode": "simulated",
+                  "requires_additional_approval": true,
+                  "challenge_id": "[REDACTED]",
+                  "second_confirmation_id_redacted": "[REDACTED]",
+                  "second_confirmation_expires_at": "2026-12-26T18:49:30.736465+00:00",
+                  "approval_review_url": "/checkout/approvals/f87f4b78-678b-4438-a1c7-e02a80bc8811",
+                  "message": "Orders exceeding INR 2,000 require an additional confirmation before placement."
+                }
+              }
+            },
+            {
+              "event_type": "approval_required",
+              "payload": {
+                "challenge_id": "[REDACTED]",
+                "cart_id": "996f1dd0-4a3e-4fe8-9030-74e4dd2286b0",
+                "total_paise": 218500,
+                "approval_review_url": "/checkout/approvals/f87f4b78-678b-4438-a1c7-e02a80bc8811"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your order totals INR 2185.00, which exceeds INR 2,000. Please provide explicit second confirmation to complete placement."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_SECOND_APPROVAL"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "I confirm this order again",
+          "assistant_reply": "High-value simulated order TWG-20261226-C03C08AB has been placed.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "place_order",
+              "arguments": null,
+              "result": {
+                "status": "PLACED",
+                "order_id": "5bd1d829-00fc-4ab0-884e-8f0aa743d0bb",
+                "order_number": "TWG-20261226-C03C08AB",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "total_paise": 218500,
+                "currency": "INR",
+                "estimated_eta_minutes": 31,
+                "payment_mode": "simulated",
+                "requires_additional_approval": false,
+                "challenge_id": "[REDACTED]",
+                "second_confirmation_expires_at": null,
+                "approval_review_url": null,
+                "message": "Simulated order placed successfully."
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "ORDER_PLACED"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "AWAITING_SECOND_APPROVAL"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "place_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "place_order",
+                "result": {
+                  "status": "PLACED",
+                  "order_id": "5bd1d829-00fc-4ab0-884e-8f0aa743d0bb",
+                  "order_number": "TWG-20261226-C03C08AB",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "total_paise": 218500,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 31,
+                  "payment_mode": "simulated",
+                  "requires_additional_approval": false,
+                  "challenge_id": "[REDACTED]",
+                  "second_confirmation_expires_at": null,
+                  "approval_review_url": null,
+                  "message": "Simulated order placed successfully."
+                }
+              }
+            },
+            {
+              "event_type": "order_placed",
+              "payload": {
+                "status": "PLACED",
+                "order_id": "5bd1d829-00fc-4ab0-884e-8f0aa743d0bb",
+                "order_number": "TWG-20261226-C03C08AB",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "total_paise": 218500,
+                "currency": "INR",
+                "estimated_eta_minutes": 31,
+                "payment_mode": "simulated",
+                "requires_additional_approval": false,
+                "challenge_id": "[REDACTED]",
+                "second_confirmation_expires_at": null,
+                "approval_review_url": null,
+                "message": "Simulated order placed successfully."
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "High-value simulated order TWG-20261226-C03C08AB has been placed."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "ORDER_PLACED"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [
+        {
+          "order_id": "5bd1d829-00fc-4ab0-884e-8f0aa743d0bb",
+          "order_number": "TWG-20261226-C03C08AB",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "items": [
+            {
+              "item_id": "71b6a5f2-91da-41c8-8d9a-a1d57baf9891",
+              "dish_id": "D2713",
+              "dish_name": "Vada Pav (Combo)",
+              "dietary_category": "veg",
+              "is_jain_friendly": false,
+              "allergens": [
+                "gluten",
+                "peanut"
+              ],
+              "unit_price_paise": 11500,
+              "quantity": 19,
+              "line_total_paise": 218500
+            }
+          ],
+          "subtotal_paise": 218500,
+          "delivery_fee_paise": 0,
+          "total_paise": 218500,
+          "currency": "INR",
+          "status": "PLACED",
+          "created_at": "2026-12-26T18:44:38.853805Z",
+          "updated_at": "2026-12-26T18:44:38.853805Z",
+          "estimated_eta_minutes": 31,
+          "delivered_at": null,
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "is_cancellable": true,
+          "is_simulated": true,
+          "payment_mode": "simulated",
+          "status_history": [
+            {
+              "event_id": "4a8c83d5-5785-41f1-83ec-9e26415ec55d",
+              "sequence_number": 1,
+              "previous_status": null,
+              "new_status": "PLACED",
+              "event_source": "checkout_place",
+              "created_at": "2026-12-26T18:44:38.853805Z",
+              "metadata": {
+                "payment_mode": "simulated"
+              }
+            }
+          ]
+        }
+      ],
+      "event_types": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "checkout_preview",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "approval_required",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "order_placed",
+        "assistant_text_delta",
+        "turn_completed"
+      ]
+    },
+    {
+      "run_id": "4a93492a-620f-489a-8121-83f9a052d3ec",
+      "flow_id": "checkout_decline",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Preview my order",
+          "assistant_reply": "Your checkout preview is ready (total INR 115.00). Would you like me to place this order?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "preview_order",
+              "arguments": null,
+              "result": {
+                "cart_id": "7c5a9dca-558a-4612-9ded-10b7b2bb91b5",
+                "cart_version": 2,
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "8d076299-44a2-5fa1-a63b-b71a68c28550",
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "quantity": 1,
+                    "unit_price_paise": 11500,
+                    "line_total_paise": 11500,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 11500,
+                "total_paise": 11500,
+                "currency": "INR",
+                "estimated_eta_minutes": 31,
+                "confirmation_id_redacted": "[REDACTED]",
+                "confirmation_expires_at": "2026-12-26T18:49:48.596189Z",
+                "requires_additional_approval": false,
+                "approval_stage": "initial_pending",
+                "payment_mode": "simulated",
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "AWAITING_CONFIRMATION"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "gemini",
+                "model": "gemini-2.5-flash",
+                "input_tokens": "[REDACTED]",
+                "output_tokens": "[REDACTED]"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "preview_order"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "preview_order",
+                "result": {
+                  "cart_id": "7c5a9dca-558a-4612-9ded-10b7b2bb91b5",
+                  "cart_version": 2,
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "8d076299-44a2-5fa1-a63b-b71a68c28550",
+                      "dish_id": "D2713",
+                      "dish_name": "Vada Pav (Combo)",
+                      "quantity": 1,
+                      "unit_price_paise": 11500,
+                      "line_total_paise": 11500,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 11500,
+                  "total_paise": 11500,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 31,
+                  "confirmation_id_redacted": "[REDACTED]",
+                  "confirmation_expires_at": "2026-12-26T18:49:48.596189Z",
+                  "requires_additional_approval": false,
+                  "approval_stage": "initial_pending",
+                  "payment_mode": "simulated",
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "checkout_preview",
+              "payload": {
+                "cart_id": "7c5a9dca-558a-4612-9ded-10b7b2bb91b5",
+                "cart_version": 2,
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "8d076299-44a2-5fa1-a63b-b71a68c28550",
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "quantity": 1,
+                    "unit_price_paise": 11500,
+                    "line_total_paise": 11500,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 11500,
+                "total_paise": 11500,
+                "currency": "INR",
+                "estimated_eta_minutes": 31,
+                "confirmation_id_redacted": "[REDACTED]",
+                "confirmation_expires_at": "2026-12-26T18:49:48.596189Z",
+                "requires_additional_approval": false,
+                "approval_stage": "initial_pending",
+                "payment_mode": "simulated",
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your checkout preview is ready (total INR 115.00). Would you like me to place this order?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_CONFIRMATION"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "No, cancel checkout",
+          "assistant_reply": "Okay, I cancelled the checkout confirmation. Let me know if you want to modify your cart.",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Okay, I cancelled the checkout confirmation. Let me know if you want to modify your cart."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "7c5a9dca-558a-4612-9ded-10b7b2bb91b5",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": "R109",
+        "restaurant_name": "Urban Junction 109",
+        "restaurant_is_open": true,
+        "items": [
+          {
+            "item_id": "48cc69af-eee7-4332-9c8c-36afa1b0acb1",
+            "dish_id": "D2713",
+            "dish_name": "Vada Pav (Combo)",
+            "quantity": 1,
+            "cart_unit_price_paise": 11500,
+            "current_unit_price_paise": 11500,
+            "price_changed": false,
+            "line_total_paise": 11500,
+            "prep_time_minutes": 18,
+            "is_eligible": true,
+            "rejection_code": null,
+            "rejection_reason": null
+          }
+        ],
+        "subtotal_paise": 11500,
+        "total_paise": 11500,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": true,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": 31,
+        "is_eta_approximate": true,
+        "location_source": "city_centroid_fallback",
+        "effective_constraints": {
+          "constraint_id": "acf130f9-8815-4197-bd13-66d20003a47a",
+          "cart_id": "7c5a9dca-558a-4612-9ded-10b7b2bb91b5",
+          "version": 1,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T18:44:48.587423Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "event_types": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "checkout_preview",
+        "assistant_text_delta",
+        "turn_completed",
+        "turn_started",
+        "assistant_text_delta",
+        "turn_completed"
+      ]
+    }
+  ]
+}

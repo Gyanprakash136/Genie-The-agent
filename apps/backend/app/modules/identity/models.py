@@ -129,6 +129,12 @@ class UserProfile(TimestampMixin, Base):
         default=list,
         server_default=text("'{}'::text[]"),
     )
+    unverified_allergens: Mapped[list[str]] = mapped_column(
+        ARRAY(String(64)),
+        nullable=False,
+        default=list,
+        server_default=text("'{}'::text[]"),
+    )
     default_budget_paise: Mapped[int | None] = mapped_column(
         BigInteger,
         nullable=True,
@@ -154,6 +160,10 @@ class UserProfile(TimestampMixin, Base):
         CheckConstraint(
             f"restricted_allergens::text[] <@ {_ALLERGEN_ARRAY_SQL}",
             name="valid_restricted_allergens",
+        ),
+        CheckConstraint(
+            "cardinality(unverified_allergens) <= 32",
+            name="bounded_unverified_allergens",
         ),
         CheckConstraint(
             "default_budget_paise IS NULL OR default_budget_paise >= 0",

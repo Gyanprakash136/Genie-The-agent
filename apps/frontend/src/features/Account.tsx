@@ -163,6 +163,8 @@ export function Addresses({ token }: { token: string }) {
           <label key={key}>
             {label}
             <input
+              id={`address-${key}`}
+              name={key}
               required={['label', 'address_line_1', 'latitude', 'longitude'].includes(key)}
               type={key === 'latitude' || key === 'longitude' ? 'number' : 'text'}
               step={key === 'latitude' || key === 'longitude' ? 'any' : undefined}
@@ -173,7 +175,12 @@ export function Addresses({ token }: { token: string }) {
         ))}
         <label>
           City
-          <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+          <select
+            id="address-city"
+            name="city"
+            value={form.city}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+          >
             {['Bengaluru', 'Chennai', 'Delhi', 'Hyderabad', 'Mumbai', 'Pune'].map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -181,6 +188,8 @@ export function Addresses({ token }: { token: string }) {
         </label>
         <label>
           <input
+            id="address-is-default"
+            name="is_default"
             type="checkbox"
             checked={form.is_default}
             onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
@@ -289,7 +298,13 @@ export function Integrations({ token }: { token: string }) {
       <form onSubmit={(e) => void create(e)}>
         <label>
           Token label{' '}
-          <input value={label} maxLength={100} onChange={(e) => setLabel(e.target.value)} />
+          <input
+            id="mcp-token-label"
+            name="token_label"
+            value={label}
+            maxLength={100}
+            onChange={(e) => setLabel(e.target.value)}
+          />
         </label>{' '}
         <button className="action accent" disabled={busy}>
           Create token

@@ -4,6 +4,7 @@ export interface ProfileResponse {
   user_id: string;
   diet: DietType;
   restricted_allergens: string[];
+  unverified_allergens: string[];
   default_budget_paise: number | null;
   city: string;
   version: number;

@@ -470,3 +470,35 @@ async def test_concurrent_cart_mutations_idempotency_and_benchmark(
         p50 = statistics.median(lat_view)
         p95 = sorted(lat_view)[int(len(lat_view) * 0.95)]
         print(f"\nGET /api/cart (15 reqs): p50={p50:.2f}ms, p95={p95:.2f}ms")
+
+
+@pytest.mark.integration
+async def test_strict_budget_boundary_cannot_be_relaxed_without_approval(
+    phase06_env: dict[str, object],
+) -> None:
+    headers = {"Authorization": f"Bearer {phase06_env['veg_token']}"}
+    async with AsyncClient(
+        transport=ASGITransport(app=phase06_env["app"]),  # type: ignore[arg-type]
+        base_url="http://testserver",
+    ) as client:
+        strict = await client.patch(
+            "/api/cart/constraints",
+            headers=headers,
+            json={"max_budget_paise": 30000, "price_comparison": "lt"},
+        )
+        assert strict.status_code == 200
+        relaxed = await client.patch(
+            "/api/cart/constraints",
+            headers=headers,
+            json={"price_comparison": "lte"},
+        )
+        assert relaxed.status_code == 422
+        cart = await client.get("/api/cart", headers=headers)
+        assert cart.json()["effective_constraints"]["price_comparison"] == "lt"
+        tighter = await client.patch(
+            "/api/cart/constraints",
+            headers=headers,
+            json={"max_budget_paise": 29900, "price_comparison": "lte"},
+        )
+        assert tighter.status_code == 200
+        assert tighter.json()["effective_constraints"]["max_budget_paise"] == 29900

@@ -104,6 +104,10 @@ class SetOrderConstraintsInput(BaseModel):
     additional_allergens: list[str] | None = Field(
         default=None, description="Additional allergens to exclude."
     )
+    unsupported_allergens: list[str] | None = Field(
+        default=None,
+        description="Unsupported allergen exclusions (e.g. sesame) that cannot be verified.",
+    )
     diet: DietType | None = Field(default=None, description="Stricter dietary constraint.")
     max_budget_inr: float | None = Field(
         default=None, ge=0, description="Explicit order spending limit in INR."

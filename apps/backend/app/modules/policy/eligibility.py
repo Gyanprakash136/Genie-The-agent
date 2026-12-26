@@ -48,6 +48,16 @@ def evaluate_dish_eligibility(
             rejection_reason="Dish is currently unavailable.",
         )
 
+    if constraints.unverified_allergens:
+        joined = ", ".join(constraints.unverified_allergens)
+        return EligibilityResult(
+            is_eligible=False,
+            rejection_code="UNVERIFIED_ALLERGEN_METADATA",
+            rejection_reason=(
+                f"Catalogue allergen metadata does not declare {joined}; safety cannot be verified."
+            ),
+        )
+
     diet_ok, diet_reason = is_diet_compatible(
         constraints.effective_diet,
         dish_dietary_category,

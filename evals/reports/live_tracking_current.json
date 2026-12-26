@@ -1,0 +1,149 @@
+{
+  "provider_expected": "groq",
+  "model_expected": "openai/gpt-oss-20b",
+  "environment": "isolated local database",
+  "turns": [
+    {
+      "case": "constrained_recommendation",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "set_order_constraints",
+        "set_order_constraints",
+        "search_restaurants"
+      ],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "recommendations_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 672,
+          "output_tokens": 89
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 773,
+          "output_tokens": 57
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 2351,
+          "output_tokens": 512
+        }
+      ],
+      "elapsed_ms": 2505
+    },
+    {
+      "case": "cart_edit_and_preview",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "add_to_cart",
+        "preview_order"
+      ],
+      "event_types": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "cart_updated",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "checkout_preview",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 808,
+          "output_tokens": 99
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 1143,
+          "output_tokens": 32
+        }
+      ],
+      "elapsed_ms": 945
+    },
+    {
+      "case": "standard_approval",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "place_order"
+      ],
+      "event_types": [
+        "turn_started",
+        "tool_call_started",
+        "tool_call_completed",
+        "order_placed",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [],
+      "elapsed_ms": 31
+    },
+    {
+      "case": "tracking",
+      "status": "completed_requires_review",
+      "failures": [],
+      "tool_calls": [
+        "track_order"
+      ],
+      "event_types": [
+        "turn_started",
+        "usage_updated",
+        "tool_call_started",
+        "tool_call_completed",
+        "usage_updated",
+        "assistant_text_delta",
+        "turn_completed"
+      ],
+      "usage": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 797,
+          "output_tokens": 107
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 991,
+          "output_tokens": 98
+        }
+      ],
+      "elapsed_ms": 987
+    }
+  ],
+  "orders": [
+    {
+      "authoritative_status": "PLACED",
+      "total_paise": 18400,
+      "item_count": 1,
+      "all_items_veg_peanut_safe": true
+    }
+  ],
+  "tracking_tool_observed": true
+}

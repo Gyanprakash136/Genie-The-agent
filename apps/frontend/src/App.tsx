@@ -59,6 +59,12 @@ function Shell() {
     qc.clear();
   }, [auth.session?.user.id, qc]);
   const protectedRoute = route.startsWith('app');
+  useEffect(() => {
+    document.body.classList.toggle('in-app', protectedRoute);
+    return () => {
+      document.body.classList.remove('in-app');
+    };
+  }, [protectedRoute]);
   return (
     <>
       <header>

@@ -12,13 +12,21 @@ from pydantic import ValidationError as PydanticValidationError
 
 from app.agent.confirmation_gate import (
     ConfirmationSecretStore,
+    has_checkout_modification,
     is_unambiguous_approval,
     is_unambiguous_decline,
     sanitize_for_llm_and_logs,
 )
-from app.agent.constraint_guard import extract_explicit_constraints
+from app.agent.constraint_guard import (
+    extract_explicit_constraints,
+    needs_initial_food_clarification,
+)
 from app.agent.context_builder import build_llm_messages
-from app.agent.responses import render_tool_response
+from app.agent.responses import (
+    render_recommendations_response,
+    render_tool_response,
+    sanitize_ungrounded_prose,
+)
 from app.agent.schemas import AgentStreamEvent, StoredConfirmationSecret
 from app.agent.tool_executor import AgentToolExecutor
 from app.agent.tool_registry import AgentState, MCPToolRegistry
@@ -30,6 +38,7 @@ from app.mcp.schemas import SearchRestaurantsOutput
 from app.modules.conversations.models import Conversation, ConversationMessage, InferenceUsage
 from app.modules.identity.models import UserProfile
 from app.modules.identity.schemas import AuthPrincipal
+from app.modules.search.taxonomy import extract_requested_category_from_text
 
 
 class AgentOrchestrator:
@@ -64,6 +73,7 @@ class AgentOrchestrator:
         mcp_bearer_token: str,
         usage_sink: list[InferenceUsage],
         native_approval_granted: bool = False,
+        cart_summary: dict[str, Any] | None = None,
     ) -> AsyncIterator[tuple[str, dict[str, Any]]]:
         """Yield (event_type, payload) tuples; final state & text are emitted at turn end."""
         turn_id = uuid.uuid4()
@@ -86,6 +96,41 @@ class AgentOrchestrator:
         current_state = AgentState(conversation.agent_state)
         state_meta: dict[str, Any] = dict(conversation.state_metadata or {})
 
+        extracted_now = extract_explicit_constraints(user_text)
+        profile_unverified = list(getattr(profile, "unverified_allergens", []) or [])
+        sesame_unverifiable = bool(
+            extracted_now.clarification
+            and "cannot verify sesame" in extracted_now.clarification.lower()
+        )
+        if sesame_unverifiable or (
+            (state_meta.get("unverifiable_sesame") or bool(profile_unverified))
+            and not (
+                (explicit_decline or is_unambiguous_decline(user_text)) and not explicit_confirm
+            )
+            and not state_meta.get("checkout_declined")
+        ):
+            if sesame_unverifiable:
+                state_meta["unverifiable_sesame"] = True
+            blocked_names = ", ".join(profile_unverified) if profile_unverified else "sesame or til"
+            reply = (
+                f"I cannot verify {blocked_names} safety from the available ingredient data. "
+                "Ordering is paused until you resolve this restriction in your profile settings."
+            )
+            yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+            yield (
+                "final",
+                {
+                    "assistant_text": reply,
+                    "agent_state": current_state.value,
+                    "state_metadata": state_meta,
+                },
+            )
+            yield (
+                "event",
+                _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+            )
+            return
+
         if state_meta.get("checkout_declined"):
             reply = (
                 "Okay, I cancelled the checkout confirmation. "
@@ -94,7 +139,13 @@ class AgentOrchestrator:
             yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
             yield (
                 "final",
-                {"assistant_text": reply, "agent_state": current_state.value, "state_metadata": {}},
+                {
+                    "assistant_text": reply,
+                    "agent_state": current_state.value,
+                    "state_metadata": {"unverifiable_sesame": True}
+                    if state_meta.get("unverifiable_sesame")
+                    else {},
+                },
             )
             yield (
                 "event",
@@ -151,6 +202,31 @@ class AgentOrchestrator:
 
         # 1. Deterministic confirmation / decline gate (no unnecessary LLM call)
         if current_state in (AgentState.AWAITING_CONFIRMATION, AgentState.AWAITING_SECOND_APPROVAL):
+            approval_constraints = extract_explicit_constraints(user_text)
+            if explicit_confirm and (
+                has_checkout_modification(user_text)
+                or approval_constraints.constraints
+                or approval_constraints.clarification
+            ):
+                state_meta["confirmation_recovery_required"] = True
+                reply = (
+                    "Your message includes a change. Please review the cart and request "
+                    "a new preview before confirming."
+                )
+                yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+                yield (
+                    "final",
+                    {
+                        "assistant_text": reply,
+                        "agent_state": current_state.value,
+                        "state_metadata": state_meta,
+                    },
+                )
+                yield (
+                    "event",
+                    _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+                )
+                return
             if explicit_decline or is_unambiguous_decline(user_text):
                 self._secret_store.clear(user_id=principal.user_id, conversation_id=conversation.id)
                 reply = (
@@ -163,7 +239,9 @@ class AgentOrchestrator:
                     {
                         "assistant_text": reply,
                         "agent_state": AgentState.CART_EDITING.value,
-                        "state_metadata": {},
+                        "state_metadata": {"unverifiable_sesame": True}
+                        if state_meta.get("unverifiable_sesame")
+                        else {},
                     },
                 )
                 yield (
@@ -433,6 +511,31 @@ class AgentOrchestrator:
                 )
                 return
 
+        # A preference-free first request needs one focused choice before search.
+        # Subsequent turns retain their conversational context and go through the agent.
+        if (
+            current_state == AgentState.IDLE
+            and not any(message.role == "user" for message in history)
+            and needs_initial_food_clarification(user_text)
+        ):
+            reply = "What cuisine or dish are you in the mood for?"
+            yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+            yield (
+                "final",
+                {
+                    "assistant_text": reply,
+                    "agent_state": AgentState.AWAITING_CLARIFICATION.value,
+                    "state_metadata": state_meta,
+                },
+            )
+            yield (
+                "event",
+                _ev(
+                    "turn_completed", {"agent_state": AgentState.AWAITING_CLARIFICATION.value}
+                ).model_dump(),
+            )
+            return
+
         # 2. Bounded LLM Tool-Calling Loop
         if self._llm is None:
             reply = (
@@ -520,6 +623,7 @@ class AgentOrchestrator:
             state_metadata=state_meta,
             history=history,
             user_message=user_text,
+            cart_summary=cart_summary,
         )
         options = LLMOptions(
             model=(
@@ -583,19 +687,7 @@ class AgentOrchestrator:
             )
 
             if not resp.tool_calls:
-                # Model prose is untrusted: even a no-tool response can invent dishes or prices.
-                safe_questions = {
-                    "Which cuisine would you prefer?",
-                    "Which restaurant would you like?",
-                    "Which dish would you like?",
-                    "Which item would you like to change?",
-                    "Which order would you like to track?",
-                }
-                final_text = (
-                    resp.text
-                    if resp.text in safe_questions
-                    else "What cuisine or dish would you like me to search for?"
-                )
+                final_text = sanitize_ungrounded_prose(resp.text)
                 break
 
             messages.append(
@@ -615,6 +707,13 @@ class AgentOrchestrator:
                 tool_calls_used += 1
                 yield ("event", _ev("tool_call_started", {"tool_name": tc.name}).model_dump())
                 args = tc.parsed_arguments if tc.parsed_arguments is not None else {}
+                if tc.name == "search_restaurants":
+                    req_cat = extract_requested_category_from_text(user_text)
+                    if req_cat is not None:
+                        raw_params = args.get("params")
+                        params = raw_params if isinstance(raw_params, dict) else args
+                        if isinstance(params, dict) and not params.get("dish_name"):
+                            params["dish_name"] = req_cat
                 if tc.name == "set_order_constraints" and extracted.constraints:
                     proposed = args.get("params", args)
                     if not isinstance(proposed, dict) or any(
@@ -741,11 +840,7 @@ class AgentOrchestrator:
                         "event",
                         _ev("recommendations_updated", verified.model_dump()).model_dump(),
                     )
-                    final_text = (
-                        "I found eligible options in the recommendation cards."
-                        if verified.results
-                        else "I couldn't find a matching dish. Try changing your search."
-                    )
+                    final_text = render_recommendations_response(verified)
                 except (PydanticValidationError, ValueError):
                     final_text = "I couldn't verify recommendations. Please try your search again."
             else:

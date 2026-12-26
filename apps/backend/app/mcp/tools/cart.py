@@ -91,6 +91,7 @@ def register_cart_tools(mcp: MCPServer, ctx: MCPServiceContext) -> None:
             req = SetOrderConstraintsRequest(
                 required_diet=params.diet,
                 additional_allergens=params.additional_allergens,
+                unsupported_allergens=params.unsupported_allergens,
                 max_budget_paise=max_paise,
                 price_comparison=params.price_comparison,
                 max_eta_minutes=params.max_eta_minutes,

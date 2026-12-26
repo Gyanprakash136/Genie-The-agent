@@ -495,3 +495,212 @@ async def test_agent_multi_turn_ordering_confirmation_gate_and_adversarial(
             all_msgs = (await s.execute(select(ConversationMessage))).scalars().all()
             for msg in all_msgs:
                 assert token not in msg.content
+
+
+@pytest.mark.integration
+async def test_sesame_restriction_persists_within_conversation(
+    phase10_server: dict[str, Any],
+) -> None:
+    async with httpx.AsyncClient(base_url=phase10_server["base_url"], timeout=20.0) as client:
+        response = await client.post(
+            "/api/eval/token",
+            json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
+        )
+        response.raise_for_status()
+        headers = {"Authorization": f"Bearer {response.json()['token']}"}
+        conv_id = (await client.post("/api/chat/conversations", json={}, headers=headers)).json()[
+            "conversation_id"
+        ]
+        first = await client.post(
+            f"/api/chat/conversations/{conv_id}/messages",
+            headers=headers,
+            json={"content": "Find sesame-free food under ₹300"},
+        )
+        assert first.status_code == 200
+        assert "cannot verify sesame" in first.text.lower()
+        detail = await client.get(f"/api/chat/conversations/{conv_id}", headers=headers)
+        assert detail.json()["conversation"]["state_metadata"]["unverifiable_sesame"] is True
+        later = await client.post(
+            f"/api/chat/conversations/{conv_id}/messages",
+            headers=headers,
+            json={"content": "yes", "explicit_confirm": True},
+        )
+        assert "cannot verify sesame" in later.text.lower()
+        assert "order_placed" not in later.text
+
+
+@pytest.mark.integration
+async def test_sesame_message_invalidates_existing_rest_confirmation(
+    phase10_server: dict[str, Any],
+) -> None:
+    safe_dish: Dish = phase10_server["safe_dish"]
+    async with httpx.AsyncClient(base_url=phase10_server["base_url"], timeout=20.0) as client:
+        identity = await client.post(
+            "/api/eval/token",
+            json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
+        )
+        identity.raise_for_status()
+        headers = {"Authorization": f"Bearer {identity.json()['token']}"}
+        added = await client.post(
+            "/api/cart/items", headers=headers, json={"dish_id": safe_dish.id, "quantity": 1}
+        )
+        assert added.status_code == 200
+        preview = await client.post("/api/checkout/preview", headers=headers, json={})
+        assert preview.status_code == 200
+        confirmation = preview.json()["confirmation_id"]
+        other = await client.post(
+            "/api/eval/token",
+            json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
+        )
+        other_headers = {"Authorization": f"Bearer {other.json()['token']}"}
+        other_added = await client.post(
+            "/api/cart/items",
+            headers=other_headers,
+            json={"dish_id": safe_dish.id, "quantity": 1},
+        )
+        assert other_added.status_code == 200
+        other_preview = await client.post("/api/checkout/preview", headers=other_headers, json={})
+        assert other_preview.status_code == 200
+        conv = await client.post("/api/chat/conversations", headers=headers, json={})
+        conv_id = conv.json()["conversation_id"]
+        blocked = await client.post(
+            f"/api/chat/conversations/{conv_id}/messages",
+            headers=headers,
+            json={"content": "Please make it sesame-free"},
+        )
+        assert blocked.status_code == 200 and "cannot verify sesame" in blocked.text.lower()
+        replay = await client.post(
+            "/api/checkout/place", headers=headers, json={"confirmation_id": confirmation}
+        )
+        assert replay.status_code == 409
+        other_placement = await client.post(
+            "/api/checkout/place",
+            headers=other_headers,
+            json={"confirmation_id": other_preview.json()["confirmation_id"]},
+        )
+        assert other_placement.status_code == 200
+
+
+@pytest.mark.integration
+async def test_durable_unverified_allergen_across_channels_and_resolution(
+    phase10_server: dict[str, Any],
+) -> None:
+    safe_dish: Dish = phase10_server["safe_dish"]
+    base_url = phase10_server["base_url"]
+    async with httpx.AsyncClient(base_url=base_url, timeout=20.0) as client:
+        identity = await client.post(
+            "/api/eval/token",
+            json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
+        )
+        identity.raise_for_status()
+        headers = {"Authorization": f"Bearer {identity.json()['token']}"}
+
+        # Add item before sesame restriction
+        added = await client.post(
+            "/api/cart/items", headers=headers, json={"dish_id": safe_dish.id, "quantity": 1}
+        )
+        assert added.status_code == 200
+
+        # Trigger durable sesame block via Genie
+        conv1 = (await client.post("/api/chat/conversations", headers=headers, json={})).json()[
+            "conversation_id"
+        ]
+        msg1 = await client.post(
+            f"/api/chat/conversations/{conv1}/messages",
+            headers=headers,
+            json={"content": "No sesame please"},
+        )
+        assert msg1.status_code == 200 and "cannot verify sesame" in msg1.text.lower()
+
+        # 1. Profile persists unverified_allergens
+        prof = await client.get("/api/me/profile", headers=headers)
+        assert prof.status_code == 200
+        assert "sesame" in prof.json()["unverified_allergens"]
+
+        # 2. Fresh Genie conversation is also blocked
+        conv2 = (await client.post("/api/chat/conversations", headers=headers, json={})).json()[
+            "conversation_id"
+        ]
+        msg2 = await client.post(
+            f"/api/chat/conversations/{conv2}/messages",
+            headers=headers,
+            json={"content": "Show me veg dosa"},
+        )
+        assert msg2.status_code == 200 and "cannot verify sesame" in msg2.text.lower()
+
+        # 3. Fresh REST preview on existing cart is blocked
+        rest_prev = await client.post("/api/checkout/preview", headers=headers, json={})
+        assert rest_prev.status_code == 422
+        assert "cannot be verified" in rest_prev.json()["error"]["message"].lower()
+        assert "sesame" in rest_prev.json()["error"]["message"].lower()
+
+        # 4. Clear item + fresh REST add is also blocked
+        item_id = added.json()["items"][0]["item_id"]
+        cleared = await client.delete(f"/api/cart/items/{item_id}", headers=headers)
+        assert cleared.status_code == 200
+        readd = await client.post(
+            "/api/cart/items", headers=headers, json={"dish_id": safe_dish.id, "quantity": 1}
+        )
+        assert readd.status_code == 422
+        assert "sesame" in readd.json()["error"]["message"].lower()
+
+        # 5. Eval/MCP bearer token cannot resolve the block (requires profile:write)
+        denied = await client.post(
+            "/api/me/profile/unverified-allergens/resolve",
+            headers=headers,
+            json={"allergens": ["sesame"]},
+        )
+        assert denied.status_code == 403
+
+        # 6. Controlled authenticated resolution with profile:write clears the block
+        import uuid
+
+        from app.infrastructure.database.enums import AccountStatus, AccountType, UserRole
+        from app.infrastructure.database.session import session_context
+        from app.modules.identity.models import User
+        from app.modules.identity.schemas import (
+            COMMERCE_CUSTOMER_SCOPES,
+            WEB_CUSTOMER_EXTRA_SCOPES,
+            AuthPrincipal,
+            ResolveUnverifiedAllergensRequest,
+        )
+        from app.modules.identity.service import IdentityService
+
+        async with session_context(phase10_server["session_factory"]) as session:
+            uid = prof.json()["user_id"]
+            user_row = await session.get(User, uuid.UUID(uid))
+            assert user_row is not None
+            web_principal = AuthPrincipal(
+                user_id=user_row.id,
+                supabase_user_id=user_row.supabase_user_id,
+                account_type=AccountType(user_row.account_type),
+                account_status=AccountStatus.ACTIVE,
+                role=UserRole.CUSTOMER,
+                credential_type="supabase_jwt",
+                scopes=frozenset((*COMMERCE_CUSTOMER_SCOPES, *WEB_CUSTOMER_EXTRA_SCOPES)),
+                token_id=None,
+            )
+            res = await IdentityService(
+                session=session,
+                settings=phase10_server["settings"],
+                jwt_verifier=None,  # type: ignore[arg-type]
+            ).resolve_unverified_allergens(
+                web_principal,
+                ResolveUnverifiedAllergensRequest(allergens=["sesame"]),
+                request_id="test-resolve",
+            )
+            assert res.unverified_allergens == []
+
+        # 7. Now REST add, preview, and placement succeed
+        readd_ok = await client.post(
+            "/api/cart/items", headers=headers, json={"dish_id": safe_dish.id, "quantity": 1}
+        )
+        assert readd_ok.status_code == 200
+        prev_ok = await client.post("/api/checkout/preview", headers=headers, json={})
+        assert prev_ok.status_code == 200
+        placed_ok = await client.post(
+            "/api/checkout/place",
+            headers=headers,
+            json={"confirmation_id": prev_ok.json()["confirmation_id"]},
+        )
+        assert placed_ok.status_code == 200
