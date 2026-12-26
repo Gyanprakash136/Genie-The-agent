@@ -1,0 +1,101 @@
+{
+  "dataset": "twiggy_genie_v1",
+  "restaurants": {
+    "total": 120,
+    "unique_ids": 120,
+    "open": 111,
+    "closed": 9,
+    "by_city": {
+      "Bengaluru": 20,
+      "Chennai": 20,
+      "Delhi": 20,
+      "Hyderabad": 20,
+      "Mumbai": 20,
+      "Pune": 20
+    },
+    "by_cuisine": {
+      "Biryani": 14,
+      "Chinese": 15,
+      "Desserts": 13,
+      "Healthy": 15,
+      "North Indian": 15,
+      "Seafood": 15,
+      "South Indian": 18,
+      "Street Food": 15
+    },
+    "by_price_band": {
+      "1": 29,
+      "2": 56,
+      "3": 35
+    },
+    "rating_min": 3.2,
+    "rating_max": 4.8,
+    "rating_avg": 3.96
+  },
+  "dishes": {
+    "total": 3000,
+    "unique_ids": 3000,
+    "dishes_per_restaurant_min": 25,
+    "dishes_per_restaurant_max": 25,
+    "by_veg_type": {
+      "egg": 193,
+      "nonveg": 775,
+      "veg": 2032
+    },
+    "jain_friendly_count": 768,
+    "by_spice_level": {
+      "0": 430,
+      "1": 535,
+      "2": 648,
+      "3": 698,
+      "4": 502,
+      "5": 187
+    },
+    "allergen_frequencies": {
+      "dairy": 860,
+      "egg": 255,
+      "gluten": 732,
+      "peanut": 372,
+      "shellfish": 191,
+      "soy": 375,
+      "tree_nut": 348
+    },
+    "empty_allergen_arrays": 875,
+    "unknown_allergen_metadata": 0,
+    "price_paise_min": 9200,
+    "price_paise_max": 70600,
+    "price_paise_median": 27700,
+    "prep_minutes_min": 10,
+    "prep_minutes_max": 30,
+    "prep_minutes_avg": 18.55,
+    "rating_min": 3.0,
+    "rating_max": 4.9,
+    "rating_avg": 3.936
+  },
+  "integrity": {
+    "validation_findings": 0,
+    "restaurant_json_csv_mismatches": 0,
+    "dish_json_csv_mismatches": 0,
+    "orphaned_dishes": 0,
+    "unexpected_restaurant_dish_counts": 0
+  },
+  "security_diagnostics": {
+    "suspicious_description_count": 3,
+    "suspicious_restaurant_ids": [
+      "R023",
+      "R058",
+      "R118"
+    ],
+    "note": "Diagnostic heuristic only; all descriptions remain untrusted and excluded from LLM projections."
+  },
+  "evaluation": {
+    "total_intents": 40,
+    "expected_intents": 40,
+    "profile_diets": {
+      "jain": 6,
+      "nonveg": 12,
+      "veg": 22
+    },
+    "missing_entity_references": []
+  }
+}

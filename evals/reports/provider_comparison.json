@@ -1,0 +1,68 @@
+{
+  "status": "blocked",
+  "live_comparison_run": false,
+  "cases_planned": [
+    "multiple_diet_allergen_constraints",
+    "sesame_free",
+    "regional_allergen_synonym",
+    "strict_budget",
+    "clarification",
+    "menu_exploration",
+    "multi_turn_cart_editing",
+    "dessert_hallucination",
+    "empty_results",
+    "high_value_and_decline"
+  ],
+  "providers": {
+    "groq": {
+      "status": "not_run",
+      "reason": "A comparable free-tier quota and all three providers were not verified.",
+      "metrics": {
+        "constraint_extraction_accuracy": null,
+        "tool_selection_correctness": null,
+        "grounded_recommendation_accuracy": null,
+        "clarification_quality": null,
+        "multi_turn_task_success": null,
+        "latency_ms": null,
+        "token_consumption": null,
+        "rate_limit_failures": null
+      }
+    },
+    "gemini": {
+      "status": "not_run",
+      "reason": "Read-only discovery returned HTTP 400 API_KEY_INVALID; model availability and free tier unverified.",
+      "metrics": {
+        "constraint_extraction_accuracy": null,
+        "tool_selection_correctness": null,
+        "grounded_recommendation_accuracy": null,
+        "clarification_quality": null,
+        "multi_turn_task_success": null,
+        "latency_ms": null,
+        "token_consumption": null,
+        "rate_limit_failures": null
+      }
+    },
+    "numes": {
+      "status": "not_run",
+      "reason": "Catalogue discovery, streaming and one tool-call parse succeeded, but rate limits blocked function-result and multi-turn verification; Genie scenarios not run.",
+      "metrics": {
+        "constraint_extraction_accuracy": null,
+        "tool_selection_correctness": null,
+        "grounded_recommendation_accuracy": null,
+        "clarification_quality": null,
+        "multi_turn_task_success": null,
+        "latency_ms": null,
+        "token_consumption": null,
+        "rate_limit_failures": null
+      },
+      "capability_reports": [
+        "numes_capability.json",
+        "numes_capability_tool_retry.json",
+        "numes_capability_tool_paced.json",
+        "numes_capability_tool_final.json",
+        "numes_direct_completion.json"
+      ]
+    }
+  },
+  "historical_evaluation_modified": false
+}

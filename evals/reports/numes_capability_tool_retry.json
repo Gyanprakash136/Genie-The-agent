@@ -1,0 +1,23 @@
+{
+  "provider": "numes",
+  "model": "deepseek/deepseek-v4.1-flash:free",
+  "checks": {
+    "structured_arguments": {
+      "status": "passed"
+    },
+    "structured_function_call": {
+      "status": "failed",
+      "error_type": "LLMRateLimitError",
+      "latency_ms": 4383
+    },
+    "function_result_submission": {
+      "status": "not_verified"
+    },
+    "multi_turn_tool_call": {
+      "status": "not_verified"
+    },
+    "rate_limit_behavior": {
+      "status": "not_tested"
+    }
+  }
+}

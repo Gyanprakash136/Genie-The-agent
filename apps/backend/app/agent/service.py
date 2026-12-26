@@ -1,0 +1,460 @@
+"""Conversation persistence, user-scoped MCP credential binding, and streaming turn execution."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from collections.abc import AsyncGenerator
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.agent.confirmation_gate import ConfirmationSecretStore, is_unambiguous_decline
+from app.agent.orchestrator import AgentOrchestrator
+from app.agent.schemas import (
+    ConversationDetailResponse,
+    ConversationMessageResponse,
+    ConversationResponse,
+    SendMessageRequest,
+)
+from app.agent.tool_registry import MCPToolRegistry
+from app.core.config import Settings
+from app.core.exceptions import ResourceNotFoundError
+from app.infrastructure.database.enums import ConversationStatus, MessageRole, TokenType
+from app.infrastructure.database.session import session_context
+from app.infrastructure.llm.base import LLMProvider
+from app.infrastructure.mcp.client import GenieMCPClient
+from app.modules.checkout.confirmation import hash_confirmation_secret
+from app.modules.checkout.exceptions import ApprovalDeclinedError, ConfirmationInvalidError
+from app.modules.checkout.models import AuthorizationChallenge, CheckoutConfirmation
+from app.modules.checkout.service import CheckoutService
+from app.modules.conversations.models import Conversation, ConversationMessage, InferenceUsage
+from app.modules.identity.models import AccessToken
+from app.modules.identity.repository import IdentityRepository
+from app.modules.identity.schemas import AuthPrincipal
+from app.modules.identity.token_service import generate_opaque_token, hash_token
+from app.modules.orders.models import Order
+
+
+class ConversationNotFoundError(ResourceNotFoundError):
+    error_code = "CONVERSATION_NOT_FOUND"
+    default_message = "The requested conversation was not found."
+
+
+class AgentConversationService:
+    """Manages durable Genie conversations without holding DB transactions during inference."""
+
+    def __init__(
+        self,
+        *,
+        settings: Settings,
+        session_factory: async_sessionmaker[AsyncSession],
+        llm_provider: LLMProvider | None,
+        mcp_client: GenieMCPClient,
+        tool_registry: MCPToolRegistry,
+        secret_store: ConfirmationSecretStore,
+    ) -> None:
+        self._settings = settings
+        self._session_factory = session_factory
+        self._secret_store = secret_store
+        self._orchestrator = AgentOrchestrator(
+            settings=settings,
+            llm_provider=llm_provider,
+            mcp_client=mcp_client,
+            tool_registry=tool_registry,
+            secret_store=secret_store,
+        )
+
+    async def _reconcile_placed_order(self, session: AsyncSession, conv: Conversation) -> bool:
+        """Resolve a pending conversation only against an order for its recorded cart."""
+        if conv.agent_state not in ("AWAITING_CONFIRMATION", "AWAITING_SECOND_APPROVAL"):
+            return False
+        raw_cart_id = (conv.state_metadata or {}).get("cart_id")
+        try:
+            cart_id = uuid.UUID(str(raw_cart_id))
+        except (ValueError, TypeError):
+            # Older conversation metadata did not include the cart identifier.
+            stored = self._secret_store.get(user_id=conv.user_id, conversation_id=conv.id)
+            secret = (stored.second_confirmation_id or stored.confirmation_id) if stored else None
+            if not secret:
+                return False
+            found_cart_id = (
+                await session.execute(
+                    select(CheckoutConfirmation.cart_id).where(
+                        CheckoutConfirmation.user_id == conv.user_id,
+                        CheckoutConfirmation.confirmation_digest
+                        == hash_confirmation_secret(secret),
+                    )
+                )
+            ).scalar_one_or_none()
+            if found_cart_id is None:
+                return False
+            cart_id = found_cart_id
+        order = (
+            await session.execute(
+                select(Order).where(Order.cart_id == cart_id, Order.user_id == conv.user_id)
+            )
+        ).scalar_one_or_none()
+        if order is None:
+            return False
+        conv.agent_state = "ORDER_PLACED"
+        conv.state_metadata = {
+            "last_order_id": str(order.id),
+            "order_number": order.order_number,
+            "order_status": order.status,
+            "reconciled_order": True,
+        }
+        self._secret_store.clear(user_id=conv.user_id, conversation_id=conv.id)
+        return True
+
+    def _recover_missing_confirmation(self, conv: Conversation) -> bool:
+        if conv.agent_state not in ("AWAITING_CONFIRMATION", "AWAITING_SECOND_APPROVAL"):
+            return False
+        if self._secret_store.get(user_id=conv.user_id, conversation_id=conv.id) is not None:
+            return False
+        conv.agent_state = "CART_EDITING"
+        conv.state_metadata = {"confirmation_recovery_required": True}
+        return True
+
+    @staticmethod
+    def _to_conv_resp(conv: Conversation) -> ConversationResponse:
+        return ConversationResponse(
+            conversation_id=conv.id,
+            title=conv.title,
+            status=conv.status,
+            agent_state=conv.agent_state,
+            state_metadata=conv.state_metadata,
+            created_at=conv.created_at,
+            updated_at=conv.updated_at,
+        )
+
+    async def create_conversation(
+        self,
+        *,
+        principal: AuthPrincipal,
+        title: str | None = None,
+    ) -> ConversationResponse:
+        async with session_context(self._session_factory) as session:
+            conv = Conversation(
+                id=uuid.uuid4(),
+                user_id=principal.user_id,
+                title=title.strip() if title else None,
+                status=ConversationStatus.ACTIVE.value,
+                agent_state="IDLE",
+            )
+            session.add(conv)
+            await session.commit()
+            await session.refresh(conv)
+            return self._to_conv_resp(conv)
+
+    async def list_conversations(self, *, principal: AuthPrincipal) -> list[ConversationResponse]:
+        async with session_context(self._session_factory) as session:
+            rows = (
+                (
+                    await session.execute(
+                        select(Conversation)
+                        .where(Conversation.user_id == principal.user_id)
+                        .order_by(Conversation.updated_at.desc())
+                        .limit(50)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            return [self._to_conv_resp(c) for c in rows]
+
+    async def get_conversation_detail(
+        self,
+        *,
+        principal: AuthPrincipal,
+        conversation_id: uuid.UUID,
+    ) -> ConversationDetailResponse:
+        async with session_context(self._session_factory) as session:
+            conv = (
+                await session.execute(
+                    select(Conversation).where(
+                        Conversation.id == conversation_id,
+                        Conversation.user_id == principal.user_id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if conv is None:
+                raise ConversationNotFoundError()
+            reconciled = await self._reconcile_placed_order(session, conv)
+            recovered = self._recover_missing_confirmation(conv)
+            if reconciled or recovered:
+                await session.commit()
+            msgs = (
+                (
+                    await session.execute(
+                        select(ConversationMessage)
+                        .where(ConversationMessage.conversation_id == conv.id)
+                        .order_by(ConversationMessage.sequence_number.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            return ConversationDetailResponse(
+                conversation=self._to_conv_resp(conv),
+                messages=[
+                    ConversationMessageResponse(
+                        message_id=m.id,
+                        role=m.role,
+                        content=m.content,
+                        sequence_number=m.sequence_number,
+                        created_at=m.created_at,
+                    )
+                    for m in msgs
+                ],
+            )
+
+    async def _mint_short_lived_mcp_token(
+        self,
+        *,
+        session: AsyncSession,
+        principal: AuthPrincipal,
+    ) -> str:
+        raw_token = generate_opaque_token(TokenType.MCP_BEARER)
+        session.add(
+            AccessToken(
+                id=uuid.uuid4(),
+                user_id=principal.user_id,
+                token_digest=hash_token(raw_token),
+                token_type=TokenType.MCP_BEARER.value,
+                label="genie-agent-turn",
+                scopes=sorted(principal.scopes),
+                expires_at=datetime.now(UTC) + timedelta(hours=1),
+            )
+        )
+        await session.flush()
+        return raw_token
+
+    async def stream_turn(
+        self,
+        *,
+        principal: AuthPrincipal,
+        conversation_id: uuid.UUID,
+        payload: SendMessageRequest,
+        caller_bearer_token: str | None,
+    ) -> AsyncGenerator[str, None]:
+        # Phase A: Short DB transaction to load state, persist user message, and bind MCP token
+        mcp_token: str
+        async with session_context(self._session_factory) as session:
+            conv = (
+                await session.execute(
+                    select(Conversation)
+                    .where(
+                        Conversation.id == conversation_id,
+                        Conversation.user_id == principal.user_id,
+                    )
+                    .with_for_update()
+                )
+            ).scalar_one_or_none()
+            if conv is None:
+                raise ConversationNotFoundError()
+
+            await self._reconcile_placed_order(session, conv)
+            if conv.agent_state == "AWAITING_CONFIRMATION" and (
+                payload.explicit_decline or is_unambiguous_decline(payload.content)
+            ):
+                stored = self._secret_store.get(user_id=principal.user_id, conversation_id=conv.id)
+                try:
+                    cart_id = uuid.UUID(str((conv.state_metadata or {}).get("cart_id")))
+                except (ValueError, TypeError) as exc:
+                    raise ConfirmationInvalidError() from exc
+                if stored is None or not stored.confirmation_id:
+                    raise ConfirmationInvalidError()
+                await CheckoutService(session=session, settings=self._settings).revoke_confirmation(
+                    principal=principal, confirmation_id=stored.confirmation_id, cart_id=cart_id
+                )
+                conv.agent_state = "CART_EDITING"
+                conv.state_metadata = {"checkout_declined": True}
+            if conv.agent_state == "AWAITING_SECOND_APPROVAL" and (
+                payload.explicit_decline or is_unambiguous_decline(payload.content)
+            ):
+                try:
+                    decline_challenge_id = uuid.UUID(
+                        str((conv.state_metadata or {}).get("challenge_id"))
+                    )
+                except (ValueError, TypeError):
+                    decline_challenge_id = None
+                if decline_challenge_id is not None:
+                    try:
+                        await CheckoutService(
+                            session=session, settings=self._settings
+                        ).decline_challenge(
+                            principal=principal,
+                            challenge_id=decline_challenge_id,
+                        )
+                    except ApprovalDeclinedError:
+                        await session.rollback()
+                        conv = (
+                            await session.execute(
+                                select(Conversation)
+                                .where(
+                                    Conversation.id == conversation_id,
+                                    Conversation.user_id == principal.user_id,
+                                )
+                                .with_for_update()
+                            )
+                        ).scalar_one()
+
+            native_approval_granted = False
+            if (
+                conv.agent_state == "AWAITING_SECOND_APPROVAL"
+                and principal.credential_type == "supabase_jwt"
+            ):
+                try:
+                    challenge_id = uuid.UUID(str((conv.state_metadata or {}).get("challenge_id")))
+                except (ValueError, TypeError):
+                    challenge_id = None
+                if challenge_id is not None:
+                    challenge = (
+                        await session.execute(
+                            select(AuthorizationChallenge).where(
+                                AuthorizationChallenge.id == challenge_id,
+                                AuthorizationChallenge.user_id == principal.user_id,
+                            )
+                        )
+                    ).scalar_one_or_none()
+                    stored = self._secret_store.get(
+                        user_id=principal.user_id, conversation_id=conv.id
+                    )
+                    native_approval_granted = bool(
+                        challenge
+                        and stored
+                        and stored.challenge_id == str(challenge_id)
+                        and challenge.status == "approved"
+                        and challenge.expires_at > datetime.now(UTC)
+                    )
+            self._recover_missing_confirmation(conv)
+            profile = await IdentityRepository(session).get_profile(principal.user_id)
+            history = list(
+                (
+                    await session.execute(
+                        select(ConversationMessage)
+                        .where(ConversationMessage.conversation_id == conv.id)
+                        .order_by(ConversationMessage.sequence_number.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            next_seq = (
+                int(
+                    (
+                        await session.execute(
+                            select(
+                                func.coalesce(func.max(ConversationMessage.sequence_number), 0)
+                            ).where(ConversationMessage.conversation_id == conv.id)
+                        )
+                    ).scalar_one()
+                )
+                + 1
+            )
+            session.add(
+                ConversationMessage(
+                    id=uuid.uuid4(),
+                    conversation_id=conv.id,
+                    role=MessageRole.USER.value,
+                    content=payload.content,
+                    sequence_number=next_seq,
+                )
+            )
+            if (
+                principal.credential_type in ("mcp_bearer", "eval_bearer")
+                and caller_bearer_token is not None
+            ):
+                mcp_token = caller_bearer_token
+            else:
+                mcp_token = await self._mint_short_lived_mcp_token(
+                    session=session,
+                    principal=principal,
+                )
+            await session.commit()
+
+            if (conv.state_metadata or {}).get("checkout_declined"):
+                self._secret_store.clear(user_id=principal.user_id, conversation_id=conv.id)
+
+        # Phase B: Execute turn outside DB transaction, streaming sanitized SSE events
+        usage_sink: list[InferenceUsage] = []
+        final_outcome: dict[str, Any] | None = None
+
+        async def _emit() -> AsyncGenerator[str, None]:
+            nonlocal final_outcome
+            try:
+                async for kind, body in self._orchestrator.run_turn(
+                    principal=principal,
+                    conversation=conv,
+                    profile=profile,
+                    history=history,
+                    user_text=payload.content,
+                    explicit_confirm=payload.explicit_confirm,
+                    explicit_decline=payload.explicit_decline,
+                    mcp_bearer_token=mcp_token,
+                    usage_sink=usage_sink,
+                    native_approval_granted=native_approval_granted,
+                ):
+                    if kind == "final":
+                        final_outcome = body
+                    else:
+                        ev_type = str(body.get("event_type", "message"))
+                        ev_id = str(body.get("event_id", ""))
+                        data_json = json.dumps(body, separators=(",", ":"), default=str)
+                        yield f"id: {ev_id}\nevent: {ev_type}\ndata: {data_json}\n\n"
+            except Exception as exc:
+                err_code = getattr(exc, "error_code", "STREAM_ERROR")
+                err_msg = (
+                    getattr(exc, "message", None)
+                    or getattr(exc, "default_message", None)
+                    or "Unable to complete assistant turn."
+                )
+                fail_body = {
+                    "event_type": "turn_failed",
+                    "payload": {"error_code": err_code, "message": err_msg},
+                }
+                fail_json = json.dumps(fail_body, separators=(",", ":"), default=str)
+                yield f"event: turn_failed\ndata: {fail_json}\n\n"
+            finally:
+                # Phase C: Persist assistant reply, updated agent state, and inference usage
+                if final_outcome is not None or usage_sink:
+                    async with session_context(self._session_factory) as save_session:
+                        conv_row = (
+                            await save_session.execute(
+                                select(Conversation)
+                                .where(Conversation.id == conv.id)
+                                .with_for_update()
+                            )
+                        ).scalar_one_or_none()
+                        if conv_row is not None and final_outcome is not None:
+                            conv_row.agent_state = str(final_outcome["agent_state"])
+                            conv_row.state_metadata = final_outcome.get("state_metadata")
+                            conv_row.turn_version += 1
+                            max_seq = int(
+                                (
+                                    await save_session.execute(
+                                        select(
+                                            func.coalesce(
+                                                func.max(ConversationMessage.sequence_number), 0
+                                            )
+                                        ).where(ConversationMessage.conversation_id == conv.id)
+                                    )
+                                ).scalar_one()
+                            )
+                            save_session.add(
+                                ConversationMessage(
+                                    id=uuid.uuid4(),
+                                    conversation_id=conv.id,
+                                    role=MessageRole.ASSISTANT.value,
+                                    content=str(final_outcome["assistant_text"]),
+                                    sequence_number=max_seq + 1,
+                                )
+                            )
+                        for u in usage_sink:
+                            save_session.add(u)
+                        await save_session.commit()
+
+        return _emit()

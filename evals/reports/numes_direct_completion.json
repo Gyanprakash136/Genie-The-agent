@@ -1,0 +1,9 @@
+{
+  "provider": "numes",
+  "model": "deepseek/deepseek-v4.1-flash:free",
+  "zero_price_routing": true,
+  "http_status": 200,
+  "nonempty_text": true,
+  "latency_ms": null,
+  "token_usage": null
+}

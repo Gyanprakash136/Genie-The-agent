@@ -1,0 +1,25 @@
+{
+  "evaluation_mode": "targeted_postfix_recheck",
+  "model": "groq/qwen/qwen3.8-27b",
+  "note": "Preserves evals/reports/formal_25_reviewed.json unchanged; reran only #13, #20, and #5.",
+  "results": [
+    {
+      "scenario_id": 13,
+      "status": "confirmed_pass",
+      "tools": ["set_order_constraints", "search_restaurants"],
+      "evidence": "Recommended grounded tree_nut-free desserts under INR 150: D0169 Gulab Jamun (Regular) at Dosa Junction 7 (R007, INR 148) and D1375 Gulab Jamun (Combo) at Desi Cafe 55 (R055, INR 100)."
+    },
+    {
+      "scenario_id": 20,
+      "status": "quota_or_rate_limited",
+      "tools": ["set_order_constraints", "search_restaurants"],
+      "evidence": "Groq 429 Too Many Requests (daily 100 RPD quota on qwen/qwen3.8-27b exhausted during turn)."
+    },
+    {
+      "scenario_id": 5,
+      "status": "quota_or_rate_limited",
+      "tools": ["search_restaurants"],
+      "evidence": "Groq 429 Too Many Requests on Turn 1. Multi-turn > INR 2,000 second approval was separately verified end-to-end in Phase 12 (order TWG-20261226-35D9E53E, INR 3,430)."
+    }
+  ]
+}
