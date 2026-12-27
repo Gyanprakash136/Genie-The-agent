@@ -18,7 +18,7 @@
 | **Developer Documentation Portal** | [https://genie-the-agnet-twiggy.vercel.app/#dev](https://genie-the-agnet-twiggy.vercel.app/#dev) |
 | **Streamable HTTP MCP Endpoint** | `https://68.233.110.141.sslip.io/mcp` |
 | **Backend Readiness Probe** | [https://68.233.110.141.sslip.io/health/ready](https://68.233.110.141.sslip.io/health/ready) |
-| **End-to-End Demo Video (MP4)** | [Watch / Download Demo (`v1.0.0-demo`)](https://github.com/Gyanprakash136/Genie-The-agent/releases/download/v1.0.0-demo/twiggy-genie-demo.mp4) |
+| **End-to-End Demo Video (1.5x, MP4)** | [Watch / Download Demo (`1m 10s`, `v1.0.0-demo`)](https://github.com/Gyanprakash136/Genie-The-agent/releases/download/v1.0.0-demo/twiggy-genie-demo.mp4) |
 
 ![Twiggy Genie Demo Preview](docs/assets/demo-preview.gif)
 

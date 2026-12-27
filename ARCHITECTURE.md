@@ -1,81 +1,152 @@
-# Twiggy Genie — Architecture
+# Twiggy Genie — System Architecture
 
-> **Status:** Modular Monolith (Phases 01–11 implemented). Commerce Backend, Streamable HTTP `/mcp` (11 tools), Genie AI Agent, Workers, and React Frontend are implemented and verified against isolated PostgreSQL and Redis.
+> **Architecture Model:** Modular Monolith (`FastAPI` + `SQLAlchemy 2` Async + `Official MCP Python SDK` + `React 19`). All REST endpoints, Streamable HTTP `/mcp` tools, Genie AI orchestration, and background lifecycle workers share one authoritative commerce and policy core backed by PostgreSQL and Redis.
 
-## 1. Modular Monolith Overview
+---
 
-> **Phase 10–11 Update:** Streamable HTTP `/mcp` server (`app/mcp/`), Genie AI Agent orchestration (`app/agent/`), provider-independent LLM adapter (`app/infrastructure/llm/`), official `GenieMCPClient` (`app/infrastructure/mcp/client.py`), deterministic confirmation & high-value challenge gate, streaming chat endpoints (`/api/chat/conversations`), and React Genie UI (`apps/frontend/`) are implemented. See [docs/agent/AGENT_ARCHITECTURE.md](docs/agent/AGENT_ARCHITECTURE.md) and [docs/agent/CONFIRMATION_GATE.md](docs/agent/CONFIRMATION_GATE.md).
+## 1. Architectural Principles
 
+1. **Separation of Reasoning and Authority:** The LLM interprets natural-language intent, asks focused clarifying questions, and invokes typed tools. It never computes authoritative totals, overrides dietary/allergen policies, generates valid confirmation secrets, or mutates database state directly.
+2. **Single Source of Truth:** REST routes (`/api/*`) and Streamable HTTP MCP tools (`/mcp`) delegate to the exact same application services (`Identity`, `Catalogue`, `Search`, `Policy`, `Cart`, `Checkout`, `Orders`, `Tracking`). Business logic is never duplicated in MCP adapters or frontend code.
+3. **Fail-Closed Food Safety:** Dietary categories (`veg`, `jain`, `eggetarian`, `nonveg`), canonical allergens, durable `unverified_allergens` (e.g., `sesame`), cross-city delivery serviceability, and integer-paise budgets are enforced deterministically at search, menu retrieval, cart mutation, checkout preview, and order placement.
+4. **Provider Independence:** Inference uses an abstract `LLMProvider` protocol with canonical JSON conversation memory (`CanonicalContext` v1) reconstructed from PostgreSQL on every turn, allowing seamless failover between Gemini 2.5 Flash and NVIDIA Nemotron 3.5 Super VL without model-specific lock-in.
+
+---
+
+## 2. High-Level System Topology
+
+```mermaid
+flowchart TB
+    subgraph Clients["Client Layer"]
+        UI["React 19 + TypeScript SPA<br/>(Vercel)"]
+        EXT["External MCP Clients<br/>(MCP Inspector / Python SDK)"]
+    end
+
+    subgraph Edge["Oracle Cloud (ap-hyderabad-1 · E2 Micro)"]
+        CADDY["Caddy Reverse Proxy<br/>HTTPS TLS + Unbuffered SSE"]
+        FASTAPI["FastAPI Application (app/main.py)<br/>ASGI Middleware + Global Error Envelope"]
+        REST["REST API (/api/*)"]
+        MCP["MCP Server (/mcp)<br/>Streamable HTTP · 11 Typed Tools"]
+        AGENT["Genie Agent Layer<br/>Orchestrator + CanonicalContext + FailoverLLMProvider"]
+        SERVICES["Shared Domain Services<br/>Identity · Search · Policy · Cart · Checkout · Orders"]
+        WORKERS["Async Workers<br/>OrderSimulatorWorker · OutboxWorker"]
+        REDIS["Redis 7<br/>Catalogue Cache · Ephemeral Rate/State"]
+    end
+
+    subgraph ManagedData["Supabase (eu-west-1)"]
+        AUTH["Supabase Auth<br/>JWT / JWKS Verification"]
+        PG["PostgreSQL 17 (twiggy schema)<br/>Alembic Migrations 0001–0016"]
+    end
+
+    subgraph Inference["Hosted LLM Providers"]
+        GEMINI["Primary: Gemini 2.5 Flash"]
+        NVIDIA["Fallback: NVIDIA Nemotron 3.5 Super VL"]
+    end
+
+    UI -->|HTTPS + SSE| CADDY
+    EXT -->|Bearer + Streamable HTTP| CADDY
+    CADDY --> FASTAPI
+    FASTAPI --> REST
+    FASTAPI --> MCP
+    REST --> AUTH
+    MCP --> AUTH
+    REST --> AGENT
+    AGENT -->|MCP Tool Calls| MCP
+    REST --> SERVICES
+    MCP --> SERVICES
+    AGENT -->|Primary| GEMINI
+    AGENT -->|Circuit-Breaker Fallback| NVIDIA
+    SERVICES --> REDIS
+    SERVICES --> PG
+    WORKERS --> PG
 ```
-+-------------------------------------------------------------------+
-|                     Customer & AI Interfaces                      |
-|  [Implemented] Genie React UI & Dev   |  [Implemented] MCP Clients |
-+-------------------------------------------------------------------+
-                                 |
-                                 v
-+-------------------------------------------------------------------+
-|                   FastAPI Application (app/main.py)               |
-|  - RequestContextMiddleware (ASGI, streaming-safe, X-Request-ID)  |
-|  - CORSMiddleware (explicit origins)                              |
-|  - Global Exception Handlers (structured REST JSON errors)        |
-+-------------------------------------------------------------------+
-          |                                          |
-          v (Implemented)                            v (Planned)
-+------------------------+             +----------------------------+
-|  [Implemented] API Routes             |  [Implemented] MCP Server (/mcp)   |
-|  - /health/*, /api/eval/token, /api/* |  - Streamable HTTP                 |
-|  - /api/chat/conversations (SSE)      |  - 11 Typed Commerce Tools         |
-+------------------------+             +----------------------------+
-          |                                          |
-          +--------------------+---------------------+
-                               |
-                               v
-+-------------------------------------------------------------------+
-|                  Shared Application Services                      |
-|  [Implemented] Identity, Catalogue, Search, Policy, Cart,         |
-|                Checkout, Orders, Tracking, Agent, Workers         |
-+-------------------------------------------------------------------+
-          |                                          |
-          v                                          v
-+------------------------+             +----------------------------+
-|  PostgreSQL (Supabase) |             |  Redis (Optional Cache)    |
-|  - SQLAlchemy 2 Async  |             |  - redis.asyncio Pool      |
-|  - Alembic (twiggy)    |             |  - Graceful Degradation    |
-+------------------------+             +----------------------------+
-```
 
-## 2. Layer Responsibilities
+---
+
+## 3. Layer Responsibilities
 
 | Layer | Location | Responsibility |
 | --- | --- | --- |
-| **Core** | `apps/backend/app/core/` | Typed Pydantic `Settings`, `structlog` with secret redaction, pure-ASGI `RequestContextMiddleware`, exception hierarchy, lifespan resource management. |
-| **API** | `apps/backend/app/api/` | HTTP transport, dependency injection (`app/api/dependencies.py`), and health/readiness routes (`app/api/routes/health.py`). |
-| **Infrastructure** | `apps/backend/app/infrastructure/` | Shared async SQLAlchemy engine/session (`database/`), shared async Redis pool (`redis/`), and reserved `events/` and `llm/` packages. |
-| **Migrations** | `apps/backend/migrations/` | Async Alembic environment scoped exclusively to the `twiggy` schema via `include_name`. |
-| **Frontend** | `apps/frontend/src/` | React + TypeScript + Vite SPA using TanStack Query for server state and typed `fetch` API client. |
+| **Core & Lifespan** | `apps/backend/app/core/` | Typed Pydantic `Settings`, `structlog` JSON/console logging with secret redaction, pure-ASGI `RequestContextMiddleware` (`X-Request-ID`), structured exception hierarchy, and lifespan management. |
+| **API Transport** | `apps/backend/app/api/` | FastAPI routers, dependency injection (`app/api/dependencies.py`), health/readiness probes (`/health/live`, `/health/ready`), and `/api/eval/token`. |
+| **Domain Modules** | `apps/backend/app/modules/` | Modular business domains: `identity`, `catalogue`, `search`, `cart`, `checkout`, `orders`, `tracking`, `conversations`, and `notifications`. |
+| **MCP Server** | `apps/backend/app/mcp/` | Official MCP Python SDK Streamable HTTP server mounted at `/mcp`, exposing 11 typed commerce tools with bearer authentication and ownership checks. |
+| **Genie Agent** | `apps/backend/app/agent/` | Bounded `AgentOrchestrator`, `AgentConversationService`, `CanonicalContext` builder, deterministic `references.py`, `constraint_guard.py`, `confirmation_gate.py`, and grounded response renderers. |
+| **Infrastructure** | `apps/backend/app/infrastructure/` | Async SQLAlchemy engine/sessions (`database/`), `RedisClientManager` (`redis/`), `GenieMCPClient` (`mcp/`), and `LLMProvider` adapters + `FailoverLLMProvider` (`llm/`). |
+| **Migrations** | `apps/backend/migrations/` | Async Alembic environment (`0001`–`0016`) scoped strictly to the `twiggy` schema via `include_name`. |
+| **Frontend** | `apps/frontend/src/` | React 19 + TypeScript + Vite SPA using TanStack Query, SSE streaming client, confirmation-bound checkout review, and integrated Developer Portal (`#dev`). |
 
-## 3. Application Lifecycle & Dependency Injection
+---
 
-`create_app(settings)` constructs an isolated FastAPI instance without opening network connections at import time. During ASGI startup, `create_lifespan(settings)` initializes:
-1. One shared `AsyncEngine` (`create_db_engine`) and `async_sessionmaker` if `DATABASE_URL` is configured.
-2. One shared `RedisClientManager` (`redis.asyncio`) with lazy pool initialization.
+## 4. Deterministic Retrieval, Policy & Confirmation Flow
 
-On shutdown, Redis connections are closed via `aclose()` and the SQLAlchemy engine is disposed via `engine.dispose()`.
+### 4.1 Four-Stage Search & Ranking Pipeline
+1. **Candidate Retrieval (PostgreSQL):** Filters by city, restaurant `is_open`, dish `is_available`, dietary compatibility, `NOT (allergens && restricted_allergens)`, durable `unverified_allergens`, and budget ceiling.
+2. **Delivery Feasibility:** Computes Haversine distance (`eta_route_multiplier = 1.25`, `eta_average_speed_kmh = 25.0`) + preparation time, rejecting cross-city or `> 360` minute deliveries (`DELIVERY_LOCATION_UNSERVICEABLE`, HTTP `422`).
+3. **Category-Aware Hybrid Ranking:** Combines lexical/taxonomy relevance, taste/spice match, dish & restaurant ratings, price suitability, and ETA with deterministic tie-breaking.
+4. **Grounded Reference Binding:** Caps recommendations to the top 3 results and binds them to a conversation-scoped `reference_id` (10-minute TTL) so ordinals (*"the first one"*) and card actions resolve deterministically without re-searching.
 
-Per-request dependencies (`get_app_settings`, `get_db_engine`, `get_redis_manager`, `get_db_session`) read from `app.state`. `session_scope` guarantees rollback on unhandled exceptions and session closure in `finally`.
+### 4.2 Confirmation & High-Value Approval Gate
+- `preview_order` atomically evaluates cart eligibility, delivery serviceability, and integer-paise totals, issuing a single-use `CheckoutConfirmation` bound to `(user_id, cart_id, cart_version, delivery_snapshot, effective_constraints, total_paise, expires_at)`.
+- Any cart mutation, address edit, or dietary/allergen change (including durable `unverified_allergens`) transactionally invalidates unconsumed confirmations.
+- Orders strictly above ₹2,000 (`total_paise > 200000`) trigger an `AuthorizationChallenge` requiring an explicit second approval before `place_order` can commit.
+- `place_order` uses idempotency keys and row-level locking to guarantee at-most-once order creation.
 
-## 4. Database Connection Management & Supabase Compatibility
+---
 
-- **Conservative Pooling:** Default `DB_POOL_SIZE=5` + `DB_MAX_OVERFLOW=2` (max 7 connections per worker) for free-tier limits.
-- **Pooler Support:** For Supabase Session Pooler (port 5432) or Direct connections, SQLAlchemy's async queue pool is used. For Supabase Transaction Pooler (port 6543), `DB_USE_NULL_POOL=true` and `DB_STATEMENT_CACHE_SIZE=0` disable client-side pooling and prepared statements.
-- **Schema Isolation:** `Base.metadata` sets `schema="twiggy"`, and Alembic's `include_name` restricts schema inspection to `twiggy` so Supabase-managed schemas (`auth`, `storage`, `realtime`) are never altered.
+## 5. Genie Agent, Canonical Memory & LLM Failover
 
-## 5. Redis Responsibilities & Graceful Degradation
+```mermaid
+sequenceDiagram
+    participant User as Customer / Browser
+    participant API as AgentConversationService
+    participant DB as PostgreSQL (twiggy)
+    participant Orch as AgentOrchestrator
+    participant Failover as FailoverLLMProvider
+    participant MCP as Twiggy MCP (/mcp)
 
-Redis is strictly an optimization/ephemeral layer. `RedisClientManager.ping()` enforces bounded timeouts (`HEALTH_CHECK_TIMEOUT`). If PostgreSQL is healthy and Redis is unavailable or unconfigured, `/health/ready` returns HTTP `200` with `"status": "degraded"`.
+    User->>API: POST /api/chat/conversations/{id}/messages
+    API->>DB: Phase A: Load profile, cart, OrderConstraint, history; commit user msg
+    API->>Orch: Phase B: run_turn() (no DB transaction held during LLM I/O)
+    Orch->>Orch: Build CanonicalContext v1 JSON + normalized messages
+    Orch->>Failover: generate(messages, state-filtered tools)
+    alt Primary Gemini succeeds
+        Failover-->>Orch: LLMResponse (gemini-2.5-flash)
+    else Eligible 429 / Timeout / 5xx (not 400/422)
+        Failover->>Failover: Strip provider_metadata & update CircuitBreakerState
+        Failover-->>Orch: Single-shot fallback (nvidia/nemotron-3.5-super-vl-120b-a12b)
+    end
+    Orch->>MCP: Execute authorized tool call (Bearer token)
+    MCP-->>Orch: Typed, sanitized result
+    Orch-->>User: Stream SSE (recommendations_updated, cart_updated, assistant_text_delta)
+    API->>DB: Phase C: Persist assistant message, state_metadata, InferenceUsage
+```
 
-## 6. Observability & Error Handling
+- **No Long Transactions During Inference:** `AgentConversationService.stream_turn` separates DB reads (Phase A), streaming MCP + LLM execution (Phase B), and final persistence (Phase C) so database connections are never held idle across LLM network calls.
+- **Mutation Replay Protection:** If a mutating tool (`add_to_cart`, `update_cart_item`, `remove_from_cart`, `place_order`, `cancel_order`) succeeds in a turn and a subsequent inference step fails across both providers, `AgentOrchestrator` returns the authoritative grounded result rather than failing or replaying the mutation.
 
-- **Tracing:** `RequestContextMiddleware` is a pure ASGI middleware (never buffers streaming bodies, preserving future SSE and MCP Streamable HTTP compatibility). It validates incoming `X-Request-ID` / `X-Correlation-ID` headers, generates a UUIDv4 hex ID when absent/invalid, binds them to `contextvars`, and returns `X-Request-ID` on every response.
-- **Logging:** `structlog` outputs console logs in development and JSON logs in production, scrubbing sensitive keys (`password`, `token`, `secret`, `authorization`, `database_url`, `redis_url`) and URL credentials.
-- **Errors:** `AppError` subclasses, validation errors, HTTP exceptions, and unexpected exceptions map to a consistent REST JSON envelope (`success`, `error.code`, `error.message`, `error.retryable`, `request_id`) without leaking internals.
+---
+
+## 6. Database, Redis & Production Resource Design
+
+- **Conservative PostgreSQL Pooling:** Default `DB_POOL_SIZE=5` and `DB_MAX_OVERFLOW=2` (max 7 connections per Uvicorn worker). Supports Supabase Session Pooler (port `5432`) and Transaction Pooler (port `6543` with `DB_USE_NULL_POOL=true`, `DB_STATEMENT_CACHE_SIZE=0`).
+- **Schema Isolation:** All application tables live in the private `twiggy` schema; Alembic's `include_name` prevents touching Supabase-managed `auth`, `storage`, or `realtime` schemas.
+- **Redis Graceful Degradation:** Redis (`maxmemory 64mb` on Oracle E2 Micro) serves catalogue caching and rate-limiting state with bounded timeouts (`HEALTH_CHECK_TIMEOUT`). If PostgreSQL is healthy and Redis is unreachable, `/health/ready` returns HTTP `200` with `"status": "degraded"` rather than blocking core commerce.
+- **Background Workers:** `OrderSimulatorWorker` and `OutboxWorker` advance simulated order states (`PLACED` → `ACCEPTED` → `PREPARING` → `OUT_FOR_DELIVERY` → `DELIVERED`) and emit notifications consumed by the frontend over SSE.
+
+---
+
+## 7. Observability, Security & Error Envelope
+
+- **Streaming-Safe ASGI Tracing:** `RequestContextMiddleware` is a pure ASGI middleware (never buffers SSE or Streamable HTTP bodies). It validates or generates `X-Request-ID` / `X-Correlation-ID`, binds it to `structlog` contextvars, and echoes `X-Request-ID` on every response.
+- **Secret Redaction:** `structlog` processors scrub `password`, `token`, `secret`, `authorization`, `database_url`, `redis_url`, and embedded URL credentials.
+- **Structured Errors:** All `AppError`, validation, and unhandled exceptions serialize into `{ "success": false, "error": { "code", "message", "retryable" }, "request_id" }` with explicit CORS headers for trusted frontend origins.
+
+---
+
+## 8. Related Documentation
+
+- [Agent Orchestration Details](docs/agent/AGENT_ARCHITECTURE.md)
+- [Confirmation Gate & Security](docs/agent/CONFIRMATION_GATE.md)
+- [MCP Client Integration](docs/mcp/CLIENT_INTEGRATION.md) & [Tool Contracts](docs/mcp/TOOL_CONTRACTS.md)
+- [Free-Tier Deployment Guide](docs/deployment/FREE_TIER_DEPLOYMENT.md) & [Oracle Cloud Setup](infra/oracle/README.md)
