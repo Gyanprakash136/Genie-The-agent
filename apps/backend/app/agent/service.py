@@ -505,9 +505,24 @@ class AgentConversationService:
             self._recover_missing_confirmation(conv)
             profile = await IdentityRepository(session).get_profile(principal.user_id)
             cart_summary: dict[str, Any] | None = None
+            effective_constraints: dict[str, Any] | None = None
             cart_repo_for_summary = CartRepository(session)
             active_cart = await cart_repo_for_summary.get_active_cart(principal.user_id)
             if active_cart is not None:
+                order_constraint = await cart_repo_for_summary.get_order_constraint(
+                    user_id=principal.user_id, cart_id=active_cart.id
+                )
+                if order_constraint is not None:
+                    effective_constraints = {
+                        "required_diet": order_constraint.required_diet,
+                        "additional_allergens": list(order_constraint.additional_allergens or []),
+                        "max_budget_paise": order_constraint.max_budget_paise,
+                        "price_comparison": order_constraint.price_comparison,
+                        "max_eta_minutes": order_constraint.max_eta_minutes,
+                        "mandatory_restaurant_id": order_constraint.mandatory_restaurant_id,
+                        "spice_preference": order_constraint.spice_preference,
+                        "cuisine_preferences": list(order_constraint.cuisine_preferences or []),
+                    }
                 cart_items_with_cat = await cart_repo_for_summary.get_cart_items_with_catalogue(
                     active_cart.id
                 )
@@ -593,6 +608,7 @@ class AgentConversationService:
                     usage_sink=usage_sink,
                     native_approval_granted=native_approval_granted,
                     cart_summary=cart_summary,
+                    effective_constraints=effective_constraints,
                 ):
                     if kind == "final":
                         final_outcome = body

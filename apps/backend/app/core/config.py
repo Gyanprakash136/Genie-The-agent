@@ -161,6 +161,11 @@ class Settings(BaseSettings):
     # AI Layer & Genie Agent
     llm_provider: str | None = "groq"
     llm_model: str | None = "openai/gpt-oss-20b"
+    llm_failover_enabled: bool = False
+    llm_fallback_provider: str | None = "nvidia"
+    llm_fallback_model: str | None = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    llm_circuit_breaker_failure_threshold: int = Field(default=2, ge=1, le=20)
+    llm_circuit_breaker_cooldown_seconds: float = Field(default=60.0, ge=1.0, le=600.0)
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     gemini_free_tier_confirmed: bool = False
@@ -189,6 +194,8 @@ class Settings(BaseSettings):
         "supabase_jwt_secret",
         "llm_provider",
         "llm_model",
+        "llm_fallback_provider",
+        "llm_fallback_model",
         "groq_api_key",
         "gemini_api_key",
         "nvidia_api_key",

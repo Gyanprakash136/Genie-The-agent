@@ -261,3 +261,16 @@ The Oracle HTTPS live and ready endpoints returned 200 with valid TLS, and `eval
   - `apps/backend/tests/unit/test_policy_distance_eta_ranking.py`, `apps/frontend/src/features/Checkout.test.tsx`: Added serviceability and lost-response reconciliation regression tests.
 - **Verification (Local):** `make check` (**143** backend unit tests, **27** frontend Vitest tests, Ruff, ESLint, Prettier, `mypy`, `tsc`), `pnpm build` (`608ms`), and isolated PostgreSQL + Redis cart/checkout integration tests (**9 passed** in `8.58s`) all passed.
 - **Oracle E2 Micro Measurements & Limitations:** `952 MiB` RAM (`403 MiB` used, `548 MiB` available), `2.0 GiB` swap (`28 MiB` used), `0` container restarts, `0` OOM kills (`backend` `126.5 MiB / 512 MiB`, `caddy` `16.38 MiB / 128 MiB`, `redis` `10.07 MiB / 96 MiB`). Cross-region `ap-hyderabad-1` ↔ Supabase `eu-west-1` DB round-trips add `~2–5s` per multi-query API call. Hosted hotfix deployment awaits developer authorization.
+
+## Recommendation Continuity, Provider Failover & Final Release · 27 December 2026
+
+- **Frontend Recommendation Hydration & Bound Card Actions:**
+  - `apps/frontend/src/services/commerce.ts` & `App.tsx`: Hydrates recommendations via `GET /api/chat/conversations/{id}?include_recommendations=true` on reload/thread switch, preserves user-edited portion quantities when `reference_id` matches, binds `Add to cart` / `View menu` card buttons to `reference_id` (handling HTTP `409` supersession), normalizes CRLF SSE boundaries on the accumulated stream buffer, and isolates thread switches via `AbortController`.
+- **Safe LLM Provider Failover & Provider-Independent Conversation Memory:**
+  - `apps/backend/app/infrastructure/llm/failover_provider.py`, `factory.py`, `schemas.py`, `groq_provider.py`, `compatible_provider.py`, `core/config.py`: Added optional config-controlled failover (`llm_failover_enabled=False` by default) from primary (`gemini` `gemini-2.5-flash`) to fallback (`nvidia` `nvidia/nemotron-3.5-super-vl-120b-a12b`) with single-shot fallback on eligible `429`/quota/outage/timeout errors, bounded cooldown circuit breaker, `400`/`422` client/policy rejection exclusion, and cross-provider message normalization.
+  - `apps/backend/app/agent/context_builder.py`, `orchestrator.py`, `service.py`: Constructs a bounded provider-independent `CanonicalContext` JSON snapshot (`schema_version=1`, deterministic `compact_summary`, recent messages, effective constraints including `OrderConstraint` and `unverifiable_sesame`, non-expired `valid_recommendation_refs`, authoritative `active_cart`, sanitized `completed_tool_results`, and `pending_action`) without extra LLM calls or schema migrations, and guards against replaying completed cart/order mutations on failover.
+- **Consolidated Verification (Latest Working Tree):**
+  - `make check`: Ruff (`179` files), ESLint, Prettier, `mypy app` (`123` files, `0` issues), `tsc -b --noEmit`, **157** backend unit tests passed (`0.66s`), **28** frontend Vitest tests passed (`3.23s`).
+  - `pnpm build`: Production bundle built in `825ms`.
+  - Isolated PostgreSQL + Redis (`test_phase10_agent_integration.py`): **11 passed** in `16.87s`.
+- **Hosted Targets:** Frontend `https://genie-the-agnet-twiggy.vercel.app/` · Backend & MCP `https://68.233.110.141.sslip.io`.

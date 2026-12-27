@@ -12,6 +12,7 @@ import httpx
 
 from app.infrastructure.llm.groq_provider import GroqProvider
 from app.infrastructure.llm.schemas import (
+    LLMClientRequestError,
     LLMConfigurationError,
     LLMMessage,
     LLMOptions,
@@ -262,9 +263,27 @@ class CompatibleProvider(GroqProvider):
         except httpx.HTTPError as exc:
             raise LLMProviderError("Gemini transport error.") from exc
         if resp.status_code == 429:
-            raise LLMRateLimitError("Gemini rate limit or quota reached.")
+            try:
+                retry_after = min(max(float(resp.headers.get("retry-after", "2")), 1.0), 30.0)
+            except ValueError:
+                retry_after = None
+            raise LLMRateLimitError(
+                "Gemini rate limit or quota reached.",
+                http_status=429,
+                retry_after_seconds=retry_after,
+            )
+        if resp.status_code >= 500:
+            raise LLMProviderError(
+                f"gemini inference service returned a server error ({resp.status_code}).",
+                http_status=resp.status_code,
+                retryable=True,
+            )
         if resp.status_code >= 400:
-            raise LLMProviderError(f"gemini inference rejected the request ({resp.status_code}).")
+            raise LLMClientRequestError(
+                f"gemini inference rejected the request ({resp.status_code}).",
+                http_status=resp.status_code,
+                retryable=False,
+            )
         payload = resp.json()
         candidates = payload.get("candidates") or []
         if not candidates:

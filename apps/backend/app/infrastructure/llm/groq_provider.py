@@ -12,6 +12,7 @@ import httpx
 import structlog
 
 from app.infrastructure.llm.schemas import (
+    LLMClientRequestError,
     LLMConfigurationError,
     LLMMessage,
     LLMOptions,
@@ -173,17 +174,21 @@ class GroqProvider:
                 if attempt < self._max_retries:
                     await asyncio.sleep(retry_after)
                     continue
-                raise LLMRateLimitError()
+                raise LLMRateLimitError(http_status=429, retry_after_seconds=retry_after)
             if resp.status_code >= 500:
                 if attempt < self._max_retries:
                     await asyncio.sleep(0.5)
                     continue
                 raise LLMProviderError(
-                    f"{self.provider_name} inference service returned a server error."
+                    f"{self.provider_name} inference service returned a server error.",
+                    http_status=resp.status_code,
+                    retryable=True,
                 )
             if resp.status_code >= 400:
-                raise LLMProviderError(
-                    f"{self.provider_name} inference rejected the request ({resp.status_code})."
+                raise LLMClientRequestError(
+                    f"{self.provider_name} inference rejected the request ({resp.status_code}).",
+                    http_status=resp.status_code,
+                    retryable=False,
                 )
 
             try:
@@ -232,10 +237,24 @@ class GroqProvider:
                 timeout=options.timeout_seconds,
             ) as resp:
                 if resp.status_code == 429:
-                    raise LLMRateLimitError()
-                if resp.status_code >= 400:
+                    try:
+                        retry_after = min(
+                            max(float(resp.headers.get("retry-after", "2")), 1.0), 30.0
+                        )
+                    except ValueError:
+                        retry_after = None
+                    raise LLMRateLimitError(http_status=429, retry_after_seconds=retry_after)
+                if resp.status_code >= 500:
                     raise LLMProviderError(
-                        f"{self.provider_name} streaming request failed ({resp.status_code})."
+                        f"{self.provider_name} streaming request failed ({resp.status_code}).",
+                        http_status=resp.status_code,
+                        retryable=True,
+                    )
+                if resp.status_code >= 400:
+                    raise LLMClientRequestError(
+                        f"{self.provider_name} streaming request failed ({resp.status_code}).",
+                        http_status=resp.status_code,
+                        retryable=False,
                     )
 
                 async for line in resp.aiter_lines():

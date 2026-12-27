@@ -17,6 +17,27 @@ class LLMProviderError(AppError):
     default_message = "The AI inference provider encountered an error."
     retryable = True
 
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        http_status: int | None = None,
+        retry_after_seconds: float | None = None,
+        retryable: bool | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.http_status = http_status
+        self.retry_after_seconds = retry_after_seconds
+        if retryable is not None:
+            self.retryable = retryable
+
+
+class LLMClientRequestError(LLMProviderError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "LLM_CLIENT_ERROR"
+    default_message = "The AI inference request was rejected by the provider."
+    retryable = False
+
 
 class LLMRateLimitError(LLMProviderError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
@@ -90,6 +111,8 @@ class LLMResponse:
     provider: str
     model: str
     duration_ms: int
+    failover_used: bool = False
+    failover_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

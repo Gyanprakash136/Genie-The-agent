@@ -1,5 +1,5 @@
 import { env } from '../lib/env';
-import { apiRequest } from './apiClient';
+import { ApiClientError, apiRequest } from './apiClient';
 
 export interface Conversation {
   conversation_id: string;
@@ -61,6 +61,7 @@ export async function streamTurn(
   confirm: boolean,
   onEvent: (event: StreamEvent) => void,
   signal: AbortSignal,
+  referenceId?: string,
 ) {
   const response = await fetch(`${env.apiBaseUrl}/api/chat/conversations/${id}/messages`, {
     method: 'POST',
@@ -69,18 +70,25 @@ export async function streamTurn(
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
     },
-    body: JSON.stringify({ content, explicit_confirm: confirm }),
+    body: JSON.stringify({
+      content,
+      explicit_confirm: confirm,
+      ...(referenceId ? { reference_id: referenceId } : {}),
+    }),
     signal,
   });
-  if (!response.ok || !response.body) throw new Error(`Chat request failed (${response.status}).`);
+  if (!response.ok || !response.body) {
+    throw new ApiClientError(`Chat request failed (${response.status}).`, response.status);
+  }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
   let complete = false;
   while (true) {
     const { value, done } = await reader.read();
-    buffer += decoder.decode(value, { stream: !done }).replace(/\r\n/g, '\n');
-    const frames = buffer.split('\n\n');
+    buffer += decoder.decode(value, { stream: !done });
+    const normalized = buffer.replace(/\r\n/g, '\n');
+    const frames = normalized.split('\n\n');
     buffer = frames.pop() ?? '';
     for (const frame of frames) {
       const data = frame

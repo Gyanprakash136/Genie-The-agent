@@ -3,21 +3,28 @@
 from __future__ import annotations
 
 import httpx
+import structlog
 
 from app.core.config import Settings
 from app.infrastructure.llm.base import LLMProvider
 from app.infrastructure.llm.compatible_provider import CompatibleProvider
+from app.infrastructure.llm.failover_provider import (
+    FailoverLLMProvider,
+    get_shared_breaker_state,
+)
 from app.infrastructure.llm.groq_provider import GroqProvider
 from app.infrastructure.llm.schemas import LLMConfigurationError
 
+logger = structlog.get_logger(__name__)
 
-def create_llm_provider(
+
+def _create_single_provider(
+    provider_name: str,
     settings: Settings,
     *,
     http_client: httpx.AsyncClient,
 ) -> LLMProvider:
-    """Instantiate the configured LLM provider without exposing raw credentials."""
-    provider = (settings.llm_provider or "groq").strip().lower()
+    provider = provider_name.strip().lower()
     if provider == "groq":
         if settings.groq_api_key is None:
             raise LLMConfigurationError("GROQ_API_KEY is not configured.")
@@ -45,3 +52,41 @@ def create_llm_provider(
             provider=provider, api_key=key.get_secret_value(), http_client=http_client
         )
     raise LLMConfigurationError(f"Unsupported LLM provider: {provider}")
+
+
+def create_llm_provider(
+    settings: Settings,
+    *,
+    http_client: httpx.AsyncClient,
+) -> LLMProvider:
+    """Instantiate the configured LLM provider (with optional failover) without exposing secrets."""
+    primary_name = (settings.llm_provider or "groq").strip().lower()
+    primary = _create_single_provider(primary_name, settings, http_client=http_client)
+
+    if not settings.llm_failover_enabled or not settings.llm_fallback_provider:
+        return primary
+
+    fallback_name = settings.llm_fallback_provider.strip().lower()
+    if fallback_name == primary_name:
+        return primary
+
+    try:
+        fallback = _create_single_provider(fallback_name, settings, http_client=http_client)
+    except LLMConfigurationError as exc:
+        logger.warning(
+            "llm_fallback_not_configured",
+            primary_provider=primary_name,
+            fallback_provider=fallback_name,
+            reason=str(exc),
+        )
+        return primary
+
+    breaker = get_shared_breaker_state(primary_name, fallback_name)
+    return FailoverLLMProvider(
+        primary=primary,
+        fallback=fallback,
+        fallback_model=settings.llm_fallback_model,
+        failure_threshold=settings.llm_circuit_breaker_failure_threshold,
+        cooldown_seconds=settings.llm_circuit_breaker_cooldown_seconds,
+        breaker_state=breaker,
+    )

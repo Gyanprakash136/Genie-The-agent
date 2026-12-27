@@ -46,7 +46,7 @@ from app.agent.tool_executor import AgentToolExecutor
 from app.agent.tool_registry import AgentState, MCPToolRegistry
 from app.core.config import Settings
 from app.infrastructure.llm.base import LLMProvider
-from app.infrastructure.llm.schemas import LLMMessage, LLMOptions
+from app.infrastructure.llm.schemas import LLMMessage, LLMOptions, LLMProviderError
 from app.infrastructure.mcp.client import GenieMCPClient
 from app.mcp.schemas import GetMenuOutput, SearchRestaurantsInput, SearchRestaurantsOutput
 from app.modules.conversations.models import Conversation, ConversationMessage, InferenceUsage
@@ -88,6 +88,7 @@ class AgentOrchestrator:
         usage_sink: list[InferenceUsage],
         native_approval_granted: bool = False,
         cart_summary: dict[str, Any] | None = None,
+        effective_constraints: dict[str, Any] | None = None,
     ) -> AsyncIterator[tuple[str, dict[str, Any]]]:
         """Yield (event_type, payload) tuples; final state & text are emitted at turn end."""
         turn_id = uuid.uuid4()
@@ -993,13 +994,17 @@ class AgentOrchestrator:
             )
             return
 
+        completed_tool_results: list[dict[str, Any]] = []
         messages = build_llm_messages(
+            conversation_id=conversation.id,
             profile=profile,
             agent_state=current_state,
             state_metadata=state_meta,
             history=history,
             user_message=user_text,
             cart_summary=cart_summary,
+            effective_constraints=effective_constraints,
+            completed_tool_results=completed_tool_results,
         )
         options = LLMOptions(
             model=(
@@ -1017,6 +1022,7 @@ class AgentOrchestrator:
         search_args: dict[str, Any] | None = None
         search_attempted = False
         tool_succeeded = False
+        mutating_tool_succeeded = False
         grounded_response: str | None = None
         replacing = bool(re.search(r"\b(?:replace|swap)\b", user_text, re.IGNORECASE))
         original_items = (
@@ -1037,11 +1043,21 @@ class AgentOrchestrator:
                 bearer_token=mcp_bearer_token,
                 state=current_state,
             )
-            resp = await self._llm.generate(
-                messages=messages,
-                tools=permitted_tools,
-                options=options,
-            )
+            try:
+                resp = await self._llm.generate(
+                    messages=messages,
+                    tools=permitted_tools,
+                    options=options,
+                )
+            except LLMProviderError:
+                if mutating_tool_succeeded:
+                    final_text = (
+                        grounded_response
+                        or "Your cart or order update succeeded, though the assistant response "
+                        "was interrupted. Please check your cart or orders before retrying."
+                    )
+                    break
+                raise
 
             usage_row = InferenceUsage(
                 id=uuid.uuid4(),
@@ -1056,17 +1072,18 @@ class AgentOrchestrator:
                 currency="INR",
             )
             usage_sink.append(usage_row)
+            usage_payload: dict[str, Any] = {
+                "provider": resp.provider,
+                "model": resp.model,
+                "input_tokens": resp.usage.input_tokens,
+                "output_tokens": resp.usage.output_tokens,
+            }
+            if getattr(resp, "failover_used", False):
+                usage_payload["failover_used"] = True
+                usage_payload["failover_reason"] = getattr(resp, "failover_reason", None)
             yield (
                 "event",
-                _ev(
-                    "usage_updated",
-                    {
-                        "provider": resp.provider,
-                        "model": resp.model,
-                        "input_tokens": resp.usage.input_tokens,
-                        "output_tokens": resp.usage.output_tokens,
-                    },
-                ).model_dump(),
+                _ev("usage_updated", usage_payload).model_dump(),
             )
 
             if not resp.tool_calls:
@@ -1189,6 +1206,22 @@ class AgentOrchestrator:
                         break
                 else:
                     tool_succeeded = True
+                    if tc.name in (
+                        "add_to_cart",
+                        "update_cart_item",
+                        "remove_from_cart",
+                        "place_order",
+                        "cancel_order",
+                    ):
+                        mutating_tool_succeeded = True
+                    completed_tool_results.append(
+                        {
+                            "tool_name": tc.name,
+                            "cart_version": sanitized_data.get("cart_version"),
+                            "order_id": sanitized_data.get("order_id"),
+                            "status": sanitized_data.get("status"),
+                        }
+                    )
                     yield (
                         "event",
                         _ev(

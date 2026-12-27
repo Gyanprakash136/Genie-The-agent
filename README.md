@@ -4,7 +4,7 @@
 
 **An MCP-native food commerce platform that turns natural language into safe, authenticated ordering workflows.**
 
-[Try Genie](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/) · [Developer Portal](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/#dev) · [MCP endpoint](https://68.233.110.141.sslip.io/mcp) · [API readiness](https://68.233.110.141.sslip.io/health/ready)
+[Try Genie](https://genie-the-agnet-twiggy.vercel.app/) · [Developer Portal](https://genie-the-agnet-twiggy.vercel.app/#dev) · [MCP endpoint](https://68.233.110.141.sslip.io/mcp) · [API readiness](https://68.233.110.141.sslip.io/health/ready)
 
 [![CI on main](https://github.com/Gyanprakash136/Genie-The-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gyanprakash136/Genie-The-agent/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)
@@ -32,7 +32,7 @@ Ordering dinner means comparing menus, checking dietary restrictions, calculatin
 
 ### A. Try the hosted application
 
-1. Open [Genie](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/), sign in and set your delivery address and dietary preferences.
+1. Open [Genie](https://genie-the-agnet-twiggy.vercel.app/), sign in and set your delivery address and dietary preferences.
 2. Ask **“Find three portions of vegetarian food under ₹500, without peanuts.”**
 3. Compare the returned dishes, explore a menu or say **“Add the first one.”** Check the quantity and total in the cart.
 4. Request **“Review my order.”** Verify the delivery location, items and total before approving. A total above ₹2,000 requires a separate second approval.

@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthPanel } from './components/AuthPanel';
 import { Checkout } from './features/Checkout';
 import { DeveloperPortal } from './features/developer-portal/DeveloperPortal';
-import { errorMessage } from './services/apiClient';
+import { ApiClientError, errorMessage } from './services/apiClient';
 import { Tracking } from './features/Tracking';
 import { Addresses, Notifications, Integrations } from './features/Account';
 import { useSupabaseAuth } from './hooks/useSupabaseAuth';
@@ -35,6 +35,11 @@ type Recommendation = {
   dietary_category: string;
   declared_allergens: string[] | null;
   reasons: string[];
+};
+type RecommendationSet = {
+  results: Recommendation[];
+  quantity?: number | null;
+  reference_id: string;
 };
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const money = (value: number) =>
@@ -290,32 +295,21 @@ function Chat({ token }: { token: string }) {
   const [cartError, setCartError] = useState('');
   const [cartBusy, setCartBusy] = useState(false);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const [reviewEpoch, setReviewEpoch] = useState(0);
   const [quantities, setQuantities] = useState<Record<string, number | undefined>>({});
+  const streamAbortRef = useRef<AbortController | null>(null);
+  const activeThreadRef = useRef<string | null>(id);
   useEffect(() => {
-    if (!id) {
-      setRecommendations([]);
-      setQuantities({});
-      return;
-    }
-    try {
-      const saved = sessionStorage.getItem(`twiggyRecs:${id}`);
-      if (!saved) {
-        setRecommendations([]);
-        setQuantities({});
-        return;
-      }
-      const parsed = JSON.parse(saved) as {
-        results?: Recommendation[];
-        quantity?: unknown;
-      };
-      const results = Array.isArray(parsed.results) ? parsed.results : [];
-      setRecommendations(results);
-      setQuantities(initialPortions(results, parsed.quantity));
-    } catch {
-      setRecommendations([]);
-      setQuantities({});
-    }
+    activeThreadRef.current = id;
+    streamAbortRef.current?.abort();
+    streamAbortRef.current = null;
+    setRecommendations([]);
+    setReferenceId(null);
+    setQuantities({});
+    setLive('');
+    setActivity([]);
+    setError('');
   }, [id]);
   const conversations = useQuery({
     queryKey: ['conversations'],
@@ -324,17 +318,33 @@ function Chat({ token }: { token: string }) {
   const history = useQuery({
     queryKey: ['conversation', id],
     queryFn: () =>
-      request<{ messages: Message[]; conversation: Conversation }>(
-        token,
-        `/api/chat/conversations/${id}`,
-      ),
+      request<{
+        messages: Message[];
+        conversation: Conversation;
+        recommendations?: RecommendationSet | null;
+      }>(token, `/api/chat/conversations/${id}?include_recommendations=true`),
     enabled: !!id,
   });
+  useEffect(() => {
+    if (pending || !history.data) return;
+    const recs = history.data.recommendations;
+    if (!recs) {
+      setRecommendations([]);
+      setReferenceId(null);
+      setQuantities({});
+      return;
+    }
+    if (recs.reference_id !== referenceId) {
+      setRecommendations(recs.results);
+      setReferenceId(recs.reference_id);
+      setQuantities(initialPortions(recs.results, recs.quantity));
+    }
+  }, [pending, history.data, referenceId]);
   const cart = useQuery({
     queryKey: ['cart'],
     queryFn: () => request<Cart>(token, '/api/cart'),
   });
-  async function send(content: string, confirm = false) {
+  async function send(content: string, confirm = false, refId?: string) {
     if (!content.trim() || pending) return;
     const normalized = content
       .toLowerCase()
@@ -377,17 +387,21 @@ function Chat({ token }: { token: string }) {
           body: '{}',
         });
         current = created.conversation_id;
+        activeThreadRef.current = current;
         setId(current);
         void qc.invalidateQueries({ queryKey: ['conversations'] });
       }
       setInput('');
       sessionStorage.removeItem('twiggyDraft');
+      const controller = new AbortController();
+      streamAbortRef.current = controller;
       await streamTurn(
         token,
         current,
         content,
         confirm,
         (event: StreamEvent) => {
+          if (activeThreadRef.current !== current) return;
           if (
             event.event_type === 'assistant_text_delta' &&
             typeof event.payload.delta === 'string'
@@ -404,15 +418,10 @@ function Chat({ token }: { token: string }) {
           ) {
             const results = event.payload.results as Recommendation[];
             setRecommendations(results);
+            setReferenceId(
+              typeof event.payload.reference_id === 'string' ? event.payload.reference_id : null,
+            );
             setQuantities(initialPortions(results, event.payload.quantity));
-            try {
-              sessionStorage.setItem(
-                `twiggyRecs:${current}`,
-                JSON.stringify({ results, quantity: event.payload.quantity }),
-              );
-            } catch {
-              // Ignore storage quota errors
-            }
           }
 
           if (event.event_type === 'checkout_preview' || event.event_type === 'approval_required') {
@@ -428,26 +437,33 @@ function Chat({ token }: { token: string }) {
             setError(
               `Genie could not complete this turn (${String(event.payload.error_code || 'unknown error')}).`,
             );
+          if (event.event_type === 'cart_updated' || event.event_type === 'order_placed') {
+            setRecommendations([]);
+            setReferenceId(null);
+            setQuantities({});
+          }
           if (event.event_type === 'order_placed') {
             setApproval(false);
             setChallengeId(null);
             setCheckout(false);
-            setRecommendations([]);
-            setQuantities({});
-            try {
-              sessionStorage.removeItem(`twiggyRecs:${current}`);
-            } catch {
-              // Ignore storage errors
-            }
             void qc.invalidateQueries({ queryKey: ['orders'] });
           }
           if (['cart_updated', 'order_placed'].includes(event.event_type))
             void qc.invalidateQueries({ queryKey: ['cart'] });
         },
-        new AbortController().signal,
+        controller.signal,
+        refId,
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to send message.');
+      if (e instanceof DOMException && e.name === 'AbortError') return;
+      if (e instanceof ApiClientError && e.status === 409) {
+        setRecommendations([]);
+        setReferenceId(null);
+        setQuantities({});
+        setError('These options have changed. Please search again.');
+      } else {
+        setError(e instanceof Error ? e.message : 'Unable to send message.');
+      }
     } finally {
       setPending(false);
       void qc.invalidateQueries({ queryKey: ['conversations'] });
@@ -566,69 +582,86 @@ function Chat({ token }: { token: string }) {
           )}
           {recommendations.length > 0 && (
             <div className="recommendations">
-              {recommendations.map((dish) => (
-                <article className="glass panel" key={dish.dish_id}>
-                  <img src="/food/food1.webp" alt="Illustrative food photograph" loading="lazy" />
-                  <h3>{dish.dish_name}</h3>
-                  <p>
-                    {dish.restaurant_name} · {money(dish.price_paise)} ·{' '}
-                    {dish.estimated_eta_minutes} min estimated
-                  </p>
-                  <p>
-                    {dish.dietary_category} · Allergens:{' '}
-                    {dish.declared_allergens === null
-                      ? 'unknown'
-                      : dish.declared_allergens.join(', ') || 'none listed'}
-                  </p>
-                  <p>
-                    {dish.cuisine} · Rating {dish.dish_rating}/5 ·{' '}
-                    {dish.is_open ? 'Open' : 'Closed'}
-                  </p>
-                  <small>{dish.reasons.join(' · ')}</small>
-                  <label>
-                    Portions
-                    <input
-                      aria-label={`Portions of ${dish.dish_name}`}
-                      type="number"
-                      min={1}
-                      max={50}
-                      value={quantities[dish.dish_id] ?? ''}
-                      placeholder="Choose portions"
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        setQuantities((current) => ({
-                          ...current,
-                          [dish.dish_id]:
-                            Number.isInteger(value) && value >= 1 && value <= 50
-                              ? value
-                              : undefined,
-                        }));
+              {recommendations.map((dish, index) => {
+                const ordinals = ['first', 'second', 'third', 'fourth', 'fifth'];
+                const uniqueRestaurants = Array.from(
+                  new Set(recommendations.map((r) => r.restaurant_id)),
+                );
+                const restOrdinal =
+                  ordinals[uniqueRestaurants.indexOf(dish.restaurant_id)] ?? 'first';
+                const dishOrdinal = ordinals[index] ?? 'first';
+                return (
+                  <article className="glass panel" key={dish.dish_id}>
+                    <img src="/food/food1.webp" alt="Illustrative food photograph" loading="lazy" />
+                    <h3>{dish.dish_name}</h3>
+                    <p>
+                      {dish.restaurant_name} · {money(dish.price_paise)} ·{' '}
+                      {dish.estimated_eta_minutes} min estimated
+                    </p>
+                    <p>
+                      {dish.dietary_category} · Allergens:{' '}
+                      {dish.declared_allergens === null
+                        ? 'unknown'
+                        : dish.declared_allergens.join(', ') || 'none listed'}
+                    </p>
+                    <p>
+                      {dish.cuisine} · Rating {dish.dish_rating}/5 ·{' '}
+                      {dish.is_open ? 'Open' : 'Closed'}
+                    </p>
+                    <small>{dish.reasons.join(' · ')}</small>
+                    <label>
+                      Portions
+                      <input
+                        aria-label={`Portions of ${dish.dish_name}`}
+                        type="number"
+                        min={1}
+                        max={50}
+                        value={quantities[dish.dish_id] ?? ''}
+                        placeholder="Choose portions"
+                        onChange={(event) => {
+                          const value = Number(event.target.value);
+                          setQuantities((current) => ({
+                            ...current,
+                            [dish.dish_id]:
+                              Number.isInteger(value) && value >= 1 && value <= 50
+                                ? value
+                                : undefined,
+                          }));
+                        }}
+                      />
+                    </label>
+                    <button
+                      className="action ghost"
+                      disabled={pending || cartBusy || !quantities[dish.dish_id]}
+                      onClick={() => {
+                        const quantity = quantities[dish.dish_id];
+                        if (quantity) {
+                          void send(
+                            `Add ${quantity} portion${quantity === 1 ? '' : 's'} of the ${dishOrdinal} one`,
+                            false,
+                            referenceId ?? undefined,
+                          );
+                        }
                       }}
-                    />
-                  </label>
-                  <button
-                    className="action ghost"
-                    disabled={cartBusy || !quantities[dish.dish_id]}
-                    onClick={() => {
-                      const quantity = quantities[dish.dish_id];
-                      if (quantity)
-                        void changeCart('/api/cart/items', 'POST', {
-                          dish_id: dish.dish_id,
-                          quantity,
-                        });
-                    }}
-                  >
-                    Add to cart
-                  </button>
-                  <button
-                    className="action ghost"
-                    disabled={pending}
-                    onClick={() => void send(`Show me the menu at ${dish.restaurant_name}.`)}
-                  >
-                    View menu
-                  </button>
-                </article>
-              ))}
+                    >
+                      Add to cart
+                    </button>
+                    <button
+                      className="action ghost"
+                      disabled={pending || cartBusy}
+                      onClick={() =>
+                        void send(
+                          `Show the ${restOrdinal} restaurant's menu`,
+                          false,
+                          referenceId ?? undefined,
+                        )
+                      }
+                    >
+                      View menu
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           )}
           {awaiting && !pending && (

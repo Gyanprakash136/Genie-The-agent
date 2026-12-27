@@ -50,4 +50,39 @@ describe('streamTurn', () => {
     ).rejects.toThrow('connection ended');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  it('handles fragmented CRLF boundaries and sends optional reference_id', async () => {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"event_type":"turn_started","payload":{}}\r'));
+        controller.enqueue(
+          encoder.encode('\n\r\ndata: {"event_type":"turn_completed","payload":{}}\r\n\r\n'),
+        );
+        controller.close();
+      },
+    });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(body, { status: 200 }));
+    const onEvent = vi.fn();
+    await streamTurn(
+      'credential',
+      'conversation',
+      'Add 1 portion of the first one',
+      false,
+      onEvent,
+      new AbortController().signal,
+      '2026-12-27T12:00:00+00:00',
+    );
+    expect(onEvent).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/api/chat/conversations/conversation/messages'),
+      expect.objectContaining({
+        body: JSON.stringify({
+          content: 'Add 1 portion of the first one',
+          explicit_confirm: false,
+          reference_id: '2026-12-27T12:00:00+00:00',
+        }),
+      }),
+    );
+  });
 });
