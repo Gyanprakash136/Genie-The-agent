@@ -3,11 +3,11 @@
 ## Release & Submission Summary
 - **Submission Deadline (Confirmed):** 27 December 2026, 11:59 PM IST
 - **GitHub Repository:** `https://github.com/Gyanprakash136/Genie-The-agent`
-- **Intended Release Commit:** Pending final push authorization (current remote HEAD: `e291d13`)
-- **Live Frontend URL (once deployed):** `<FRONTEND_URL>` (Vercel)
-- **Public HTTPS MCP Endpoint (once deployed):** `<BACKEND_URL>/mcp` (Oracle Always Free ARM64 + Caddy, or Render fallback)
-- **Health Endpoints:** `<BACKEND_URL>/health/ready` and `<BACKEND_URL>/health/live`
-- **Developer Portal URL:** `<FRONTEND_URL>/#dev`
+- **Release Branch:** `main`
+- **Live Frontend URL:** `https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app` (Vercel)
+- **Public HTTPS MCP Endpoint:** `https://68.233.110.141.sslip.io/mcp` (Oracle Cloud E2 Micro + Caddy)
+- **Health Endpoints:** `https://68.233.110.141.sslip.io/health/ready` and `https://68.233.110.141.sslip.io/health/live`
+- **Developer Portal URL:** `https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app/#dev`
 - **Demo Instructions:** [`docs/demo/DEMO_SCRIPT.md`](../demo/DEMO_SCRIPT.md)
 - **Latest Gemini 2.5 Flash Evaluation Summary:** `19/25` confirmed passes (`76%` overall planned-intent success, `86.4%` success among decidable cases, `0` observed constraint violations, `3` failed `#5/#11/#15`, `2` unresolved `#20` and rate-limited `#24`, `#25` not run).
 - **Known Limitations:** Simulated payments & order lifecycle (`OrderSimulatorWorker`/`OutboxWorker`), Haversine ETA estimates, non-atomic 2-step dish replacement, and pending organizer clearance for dataset redistribution / hosted seeding.

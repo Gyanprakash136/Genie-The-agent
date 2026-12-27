@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { env as appEnv } from '../../lib/env';
 import { mcpInputSchemas, modelSchemas, toolSchemas, type ToolName } from './toolSchemas';
 import './developer-portal.css';
@@ -261,6 +261,35 @@ export function DeveloperPortal() {
   const hostedBase = hasHostedConfig ? appEnv.apiBaseUrl : 'https://<your-backend-host>';
   const [query, setQuery] = useState('');
   const [mobile, setMobile] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobile || !drawer.current) return;
+    const panel = drawer.current;
+    const opener = trigger.current;
+    const media = window.matchMedia?.('(max-width: 800px)');
+    const reset = () => setMobile(false);
+    media?.addEventListener('change', reset);
+    const background = document.querySelectorAll<HTMLElement>(
+      '#root > header, .dp-main, .dp-toc, .dp-mobile-menu',
+    );
+    background.forEach((element) => {
+      element.inert = true;
+    });
+    document.body.classList.add('dp-drawer-open');
+    panel.scrollTop = 0;
+    close.current?.focus({ preventScroll: true });
+    return () => {
+      media?.removeEventListener('change', reset);
+      background.forEach((element) => {
+        element.inert = false;
+      });
+      document.body.classList.remove('dp-drawer-open');
+      if (media?.matches !== false) opener?.focus({ preventScroll: true });
+    };
+  }, [mobile]);
+  const [active, setActive] = useState('introduction');
   const [environment, setEnvironment] = useState<'local' | 'hosted'>(
     hasHostedConfig ? 'hosted' : 'local',
   );
@@ -276,6 +305,7 @@ export function DeveloperPortal() {
   useEffect(() => {
     const scrollToDeepLink = () => {
       const targetId = location.hash.startsWith('#dev/') ? location.hash.slice(5) : '';
+      setActive(targetId.replace(/^doc-/, '') || 'introduction');
       const target = targetId ? document.getElementById(targetId) : null;
       if (target && typeof target.scrollIntoView === 'function') {
         target.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -283,24 +313,83 @@ export function DeveloperPortal() {
     };
     scrollToDeepLink();
     window.addEventListener('hashchange', scrollToDeepLink);
-    return () => window.removeEventListener('hashchange', scrollToDeepLink);
+    const updateSection = () => {
+      const sections = document.querySelectorAll<HTMLElement>('.dp-main > section[id]');
+      let current = 'introduction';
+      for (const section of sections) {
+        if (
+          section.getBoundingClientRect().top >
+          parseFloat(getComputedStyle(section).scrollMarginTop) + 1
+        )
+          break;
+        current = section.id.slice(4);
+      }
+      setActive(current);
+    };
+    window.addEventListener('scroll', updateSection, { passive: true });
+    return () => {
+      window.removeEventListener('hashchange', scrollToDeepLink);
+      window.removeEventListener('scroll', updateSection);
+    };
   }, []);
+  useEffect(() => {
+    const sidebar = document.getElementById('dp-sidebar');
+    const link = sidebar?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (mobile || !sidebar || !link || getComputedStyle(sidebar).visibility === 'hidden') return;
+    const bounds = sidebar.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top) sidebar.scrollTop += item.top - bounds.top;
+    if (item.bottom > bounds.bottom) sidebar.scrollTop += item.bottom - bounds.bottom;
+  }, [active, mobile]);
   return (
     <div className="dp-shell">
       <button
+        ref={trigger}
         className="dp-mobile-menu"
+        aria-haspopup="dialog"
         aria-expanded={mobile}
         aria-controls="dp-sidebar"
         onClick={() => setMobile(!mobile)}
       >
-        {mobile ? 'Close docs navigation' : 'Browse docs'}
+        <span aria-hidden="true">☰</span> Browse docs
       </button>
+      {mobile && (
+        <div className="dp-backdrop" aria-hidden="true" onClick={() => setMobile(false)} />
+      )}
       <aside
         className={'dp-sidebar ' + (mobile ? 'dp-sidebar-open' : '')}
         id="dp-sidebar"
+        ref={drawer}
+        role={mobile ? 'dialog' : undefined}
+        aria-modal={mobile || undefined}
+        onKeyDown={(event) => {
+          if (!mobile) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            setMobile(false);
+          } else if (event.key === 'Tab') {
+            const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+              'button, a[href], input, select',
+            );
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey ? event.target === first : event.target === last) {
+              event.preventDefault();
+              (event.shiftKey ? last : first)?.focus();
+            }
+          }
+        }}
         aria-label="Developer documentation"
       >
-        <a className="dp-brand" href="#dev">
+        <button
+          ref={close}
+          className="dp-close"
+          aria-label="Close documentation"
+          onClick={() => setMobile(false)}
+        >
+          ×
+        </button>
+        <a className="dp-brand" href="#dev" onClick={() => setMobile(false)}>
           Twiggy <span>Developer portal</span>
         </a>
         <label htmlFor="dp-search">Search documentation</label>
@@ -311,21 +400,6 @@ export function DeveloperPortal() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <nav>
-          {groups.map((group) => (
-            <div className="dp-nav-group" key={group}>
-              <p>{group}</p>
-              {visible
-                .filter(([g]) => g === group)
-                .map(([, id, title]) => (
-                  <a key={id} href={'#dev/doc-' + id} onClick={() => setMobile(false)}>
-                    {title}
-                  </a>
-                ))}
-            </div>
-          ))}
-        </nav>
-        {!visible.length && <p className="dp-muted">No matching sections.</p>}
         <div className="dp-env">
           <label htmlFor="dp-env">Environment</label>
           <select
@@ -344,6 +418,31 @@ export function DeveloperPortal() {
                 : 'Replace with your URL; Twiggy has no verified public MCP endpoint.'}
           </small>
         </div>
+        <nav className="dp-nav" aria-label="Documentation sections">
+          {groups.map((group) => (
+            <div className="dp-nav-group" key={group}>
+              <p>{group}</p>
+              {visible
+                .filter(([g]) => g === group)
+                .map(([, id, title]) => (
+                  <a
+                    key={id}
+                    href={'#dev/doc-' + id}
+                    aria-current={active === id ? 'location' : undefined}
+                    onClick={() => {
+                      setMobile(false);
+                      if (location.hash === '#dev/doc-' + id) {
+                        document.getElementById('doc-' + id)?.scrollIntoView({ block: 'start' });
+                      }
+                    }}
+                  >
+                    {title}
+                  </a>
+                ))}
+            </div>
+          ))}
+        </nav>
+        {!visible.length && <p className="dp-muted">No matching sections.</p>}
       </aside>
       <div className="dp-main">
         <div className="dp-topline">
@@ -875,13 +974,25 @@ export function DeveloperPortal() {
       <aside className="dp-toc" aria-label="On this page">
         <p>ON THIS PAGE</p>
         {sections.slice(0, 5).map(([, id, title]) => (
-          <a key={id} href={'#dev/doc-' + id}>
+          <a key={id} href={'#dev/doc-' + id} aria-current={active === id ? 'location' : undefined}>
             {title}
           </a>
         ))}
-        <a href="#dev/doc-tools">Tool reference</a>
-        <a href="#dev/doc-architecture">Security</a>
-        <a href="#dev/doc-deployment">Limitations</a>
+        <a href="#dev/doc-tools" aria-current={active === 'tools' ? 'location' : undefined}>
+          Tool reference
+        </a>
+        <a
+          href="#dev/doc-architecture"
+          aria-current={active === 'architecture' ? 'location' : undefined}
+        >
+          Security
+        </a>
+        <a
+          href="#dev/doc-deployment"
+          aria-current={active === 'deployment' ? 'location' : undefined}
+        >
+          Limitations
+        </a>
       </aside>
     </div>
   );

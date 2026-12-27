@@ -122,8 +122,8 @@ header {
 .right,
 .row,
 .brand,
-nav,
-nav a,
+.bar nav,
+.bar nav a,
 .city,
 .round,
 .prompt,
@@ -145,7 +145,7 @@ nav a,
   justify-content: space-between;
 }
 .bar {
-  height: 104px;
+  height: var(--header-height, 104px);
 }
 .brand {
   font-weight: 660;
@@ -156,7 +156,7 @@ nav a,
 .brand svg {
   width: 36px;
 }
-nav {
+.bar nav {
   border-radius: 40px;
   padding: 5px;
   position: absolute;
@@ -164,7 +164,7 @@ nav {
   transform: translateX(-50%);
   font-weight: 500;
 }
-nav a {
+.bar nav a {
   border-radius: 30px;
   height: 42px;
   padding: 0 23px;
@@ -175,15 +175,15 @@ nav a {
   position: relative;
   transition: color 0.25s;
 }
-nav a i {
+.bar nav a i {
   margin-right: 7px;
   color: var(--accent);
 }
 .wide {
   white-space: pre;
 }
-nav a:hover,
-nav a[aria-current] {
+.bar nav a:hover,
+.bar nav a[aria-current] {
   color: white;
 }
 .lens {
@@ -1105,7 +1105,7 @@ summary {
     --pad: 5vw;
   }
   .bar {
-    height: 74px;
+    height: var(--header-height, 74px);
   }
   .brand {
     font-size: 1.49rem;

@@ -55,12 +55,27 @@ describe('DeveloperPortal', () => {
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     await user.click(
-      within(screen.getByRole('complementary', { name: 'Developer documentation' })).getByRole(
-        'link',
-        { name: 'Quickstart' },
-      ),
+      within(screen.getByRole('dialog', { name: 'Developer documentation' })).getByRole('link', {
+        name: 'Quickstart',
+      }),
     );
     expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('traps keyboard focus and restores it when the drawer closes', async () => {
+    render(<DeveloperPortal />);
+    const user = userEvent.setup();
+    const trigger = screen.getByRole('button', { name: 'Browse docs' });
+    await user.click(trigger);
+    const close = screen.getByRole('button', { name: 'Close documentation' });
+    expect(close).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(within(screen.getByRole('dialog')).getAllByRole('link').at(-1)).toHaveFocus();
+    await user.tab();
+    expect(close).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+    expect(document.body).not.toHaveClass('dp-drawer-open');
   });
 
   it('copies a command to the clipboard and confirms completion', async () => {
@@ -85,7 +100,13 @@ describe('DeveloperPortal', () => {
       search.focus();
       await user.type(search, 'Python');
       await user.tab();
+      expect(screen.getByLabelText('Environment')).toHaveFocus();
+      await user.tab();
       expect(screen.getByRole('link', { name: 'Python MCP SDK' })).toHaveFocus();
+      expect(screen.getByRole('link', { name: 'Python MCP SDK' })).toHaveAttribute(
+        'aria-current',
+        'location',
+      );
     } finally {
       Element.prototype.scrollIntoView = previous;
       window.history.replaceState(null, '', '#dev');

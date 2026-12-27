@@ -2,13 +2,18 @@
 
 AI-native food ordering platform built as a modular monolith with a FastAPI commerce backend, a Streamable HTTP MCP server (`/mcp` with 11 typed tools), and a React/TypeScript Genie web application.
 
-> **Current status:** Release-candidate preparation complete (confirmed submission deadline: **27 December 2026, 11:59 PM IST**). Hosted deployment and final push await explicit developer authorization.
+> **Current status:** Release candidate deployed and verified (submission deadline: **27 December 2026, 11:59 PM IST**).
+> - **Live Application URL:** https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app
+> - **Developer Portal URL:** https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app/#dev
+> - **Hosted MCP Endpoint:** `https://68.233.110.141.sslip.io/mcp` (Oracle Cloud E2 Micro + Caddy HTTPS)
+> - **Backend Health Endpoints:** `https://68.233.110.141.sslip.io/health/ready` · `https://68.233.110.141.sslip.io/health/live`
+>
 > See [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [docs/agent/AGENT_ARCHITECTURE.md](docs/agent/AGENT_ARCHITECTURE.md), [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md), and [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md).
 > **Dataset Note:** `twiggy_genie_v1/` and `evals/scenarios/intents_v1.json` are excluded from Git by `.gitignore` pending redistribution permission. On a clean checkout, provision the authorized archive with `uv run --project apps/backend python scripts/provision_dataset.py --archive-path /path/to/twiggy_genie_v1.zip` (or set `TWIGGY_DATASET_ARCHIVE_URL` + optional `TWIGGY_DATASET_ARCHIVE_SHA256` and run `make dataset-provision`), then run `make dataset-seed` (`120` restaurants, `3,000` dishes).
 
 ### Developer portal
 
-Open **Developers** in the public app navigation (`#dev`) for the MCP quickstart, authentication, official Inspector/Python client instructions, ordering guide, and all 11 generated tool schemas. Hosted MCP is explicitly marked pending; integrations that have not been tested are labelled as such. The schemas are generated from backend Pydantic models with `uv run --project apps/backend python scripts/generate_mcp_tool_docs.py`.
+Open **Developers** in the public app navigation (`#dev`, live at https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app/#dev) for the MCP quickstart, authentication, official Inspector/Python client instructions, ordering guide, and all 11 generated tool schemas. The schemas are generated from backend Pydantic models with `uv run --project apps/backend python scripts/generate_mcp_tool_docs.py`.
 
 ### Evaluation Token Endpoint
 ```http
@@ -165,4 +170,4 @@ docker compose --profile test up -d test-postgres test-redis
 - **Latest Gemini 2.5 Flash Run (`evals/reports/final_gemini_formal_current_reviewed.json`):** `24` of `25` planned intents attempted (`#25` did not run): **19 confirmed passes out of 25 planned intents** (`76%` overall planned-intent success, `86.4%` success among decidable cases), `0` observed constraint violations, `3` failed (`#5`, `#11`, `#15`), and `2` unresolved (`#20` and rate-limited `#24`). Not all scenarios passed. **Recommended default deployment provider:** `gemini` (`gemini-2.5-flash`).
 - **Consolidated Verification:** `make check` (`142` backend unit tests, `25` frontend Vitest tests across 7 files, Ruff, ESLint, Prettier, `mypy`, `tsc`), `pnpm build` (`592ms`), and the isolated PostgreSQL + Redis dataset-backed integration suite (**46 passed, 0 failed, 0 skipped** in `39.40s`) passed locally.
 - **Release & Submission Checklist:** See [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md) and [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md).
-- **Authenticated Browser Acceptance:** Completed locally against Supabase Auth & PostgreSQL (confirmed Supabase test account) across desktop (`1280x800`) and mobile (`390x844`), Liquid Glass `#login`/`#signup`, onboarding, profile/address management, live Gemini recommendations, `View menu`, cart mutations, full delivery-address checkout, standard & high-value (`> ₹2,000`) orders, SSE order tracking, cancellation, notifications, MCP token lifecycle, and logout. Hosted deployment acceptance awaits push/deploy authorization.
+- **Authenticated Browser Acceptance:** Completed locally against Supabase Auth & PostgreSQL (confirmed Supabase test account) across desktop (`1280x800`) and mobile (`390x844`), Liquid Glass `#login`/`#signup`, onboarding, profile/address management, live Gemini recommendations, `View menu`, cart mutations, full delivery-address checkout, standard & high-value (`> ₹2,000`) orders, SSE order tracking, cancellation, notifications, MCP token lifecycle, and logout. Hosted backend HTTPS (`/health/live`, `/health/ready`, `/mcp` 11-tool discovery + `view_cart`) is verified live on Oracle Cloud E2 Micro (`https://68.233.110.141.sslip.io`).
