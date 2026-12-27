@@ -34,8 +34,19 @@ def test_recommendations_do_not_expose_catalogue_identifiers() -> None:
         }
     )
     text = render_recommendations_response(result)
-    assert "Dish" in text and "Kitchen" in text and "₹123.00" in text
+    assert "matching options" in text and "₹123.00" not in text
     assert "D0001" not in text and "R001" not in text
+
+
+def test_ordinal_and_menu_reference_phrases() -> None:
+    from app.agent.references import explicit_add_reference, explicit_menu_reference
+
+    assert explicit_add_reference("i want to order 1st one") == 0
+    assert explicit_add_reference("order the 2nd one") == 1
+    assert explicit_add_reference("Add the first one") == 0
+    assert explicit_add_reference("please add 2 portions of the 3rd option") == 2
+    assert explicit_menu_reference("show me the menu") == -1
+    assert explicit_menu_reference("show me the 1st restaurant's menu") == 0
 
 
 def test_ordinal_reference_is_bounded_and_expires() -> None:

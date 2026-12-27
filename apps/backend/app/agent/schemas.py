@@ -9,6 +9,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.mcp.schemas import SearchRestaurantsOutput
+
 
 class ConversationCreateRequest(BaseModel):
     title: str | None = Field(default=None, max_length=200)
@@ -32,9 +34,15 @@ class ConversationMessageResponse(BaseModel):
     created_at: datetime
 
 
+class RecommendationSet(SearchRestaurantsOutput):
+    reference_id: str
+    quantity: int | None = Field(ge=1, le=50)
+
+
 class ConversationDetailResponse(BaseModel):
     conversation: ConversationResponse
     messages: list[ConversationMessageResponse]
+    recommendations: RecommendationSet | None = None
 
 
 class DeliveryReviewResponse(BaseModel):
@@ -50,6 +58,7 @@ class DeliveryReviewResponse(BaseModel):
 
 class SendMessageRequest(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
+    reference_id: str | None = Field(default=None, max_length=64)
     explicit_confirm: bool = False
     explicit_decline: bool = False
 

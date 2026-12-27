@@ -25,13 +25,13 @@ from app.agent.constraint_guard import (
 from app.agent.context_builder import build_llm_messages
 from app.agent.intent import Intent, direct_dish_name, resolve_intent
 from app.agent.references import (
-    build_menu_references,
     build_references,
     explicit_add_reference,
     explicit_menu_reference,
     explicit_portion_count,
     explicit_search_portions,
     has_group_request,
+    recommendation_set,
     resolve_reference,
     resolve_restaurant_reference,
 )
@@ -636,6 +636,50 @@ class AgentOrchestrator:
             [m.content for m in history if m.role == "user"] + [user_text]
         )
         intent = resolve_intent(user_text)
+        menu_index = explicit_menu_reference(user_text)
+
+        def cards(result: SearchRestaurantsOutput, query: SearchRestaurantsInput) -> dict[str, Any]:
+            refs = build_references(
+                result,
+                quantity=requested_quantity if group_request else requested_quantity or 1,
+                search=query,
+            )
+            state_meta["recommendation_refs"] = refs
+            state_meta.pop("pending_portion_reference", None)
+            return recommendation_set(result, refs).model_dump()
+
+        async def eligible_menu(
+            menu: GetMenuOutput,
+        ) -> tuple[SearchRestaurantsOutput, SearchRestaurantsInput]:
+            # Menu alone has no delivery ETA. Only offer items also eligible in the current search.
+            query = SearchRestaurantsInput(
+                restaurant_name=menu.restaurant_name,
+                limit=25,
+                quantity=requested_quantity or 1,
+            )
+            result, raw = await self._executor.execute(
+                user_id=principal.user_id,
+                conversation_id=conversation.id,
+                bearer_token=mcp_bearer_token,
+                agent_state=current_state,
+                tool_name="search_restaurants",
+                arguments=query.model_dump(exclude_none=True),
+                seen_failures=set(),
+            )
+            if result.is_error:
+                raise ValueError("Menu eligibility unavailable")
+            verified = SearchRestaurantsOutput.model_validate(raw)
+            eligible = {item.dish_id for item in menu.items if item.is_available}
+            matches = [
+                item
+                for item in verified.results
+                if menu.is_open
+                and item.restaurant_id == menu.restaurant_id
+                and item.dish_id in eligible
+                and item.is_open
+            ][:3]
+            return verified.model_copy(update={"results": matches}), query
+
         if intent in (Intent.FOOD_DISCOVERY, Intent.CHECKOUT_PREVIEW):
             tool_name = "search_restaurants" if intent == Intent.FOOD_DISCOVERY else "preview_order"
             arguments: dict[str, Any] = {}
@@ -674,10 +718,6 @@ class AgentOrchestrator:
                 try:
                     verified = SearchRestaurantsOutput.model_validate(data)
                     verified = verified.model_copy(update={"results": verified.results[:3]})
-                    state_meta["recommendation_refs"] = build_references(
-                        verified, quantity=requested_quantity
-                    )
-                    state_meta.pop("pending_portion_reference", None)
                     current_state = AgentState.RECOMMENDING
                     reply = render_recommendations_response(verified)
                     yield (
@@ -690,12 +730,7 @@ class AgentOrchestrator:
                         "event",
                         _ev(
                             "recommendations_updated",
-                            {
-                                **verified.model_dump(),
-                                "quantity": requested_quantity
-                                if group_request
-                                else requested_quantity or 1,
-                            },
+                            cards(verified, request),
                         ).model_dump(),
                     )
                 except PydanticValidationError:
@@ -733,7 +768,6 @@ class AgentOrchestrator:
             )
             return
 
-        menu_index = explicit_menu_reference(user_text)
         if menu_index is not None:
             restaurant_id = resolve_restaurant_reference(
                 state_meta.get("recommendation_refs"), menu_index
@@ -754,15 +788,23 @@ class AgentOrchestrator:
                     reply = "I couldn't check that menu. Please try again."
                     yield ("event", _ev("tool_call_failed", {"tool_name": "get_menu"}).model_dump())
                 else:
-                    rendered = render_tool_response("get_menu", data)
-                    reply = rendered.text if rendered else "I couldn't verify that menu."
+                    state_meta.pop("recommendation_refs", None)
+                    state_meta.pop("pending_portion_reference", None)
                     try:
-                        state_meta["recommendation_refs"] = build_menu_references(
-                            GetMenuOutput.model_validate(data)
+                        menu = GetMenuOutput.model_validate(data)
+                        verified, query = await eligible_menu(menu)
+                        current_state = AgentState.RECOMMENDING
+                        reply = (
+                            f"Menu for {menu.restaurant_name} in {menu.city}."
+                            if verified.results
+                            else "No eligible menu items are available for your delivery location."
                         )
-                        state_meta.pop("pending_portion_reference", None)
-                    except PydanticValidationError:
-                        state_meta.pop("recommendation_refs", None)
+                        yield (
+                            "event",
+                            _ev("recommendations_updated", cards(verified, query)).model_dump(),
+                        )
+                    except ValueError:
+                        reply = "I couldn't verify that menu. Please try again."
                     yield (
                         "event",
                         _ev(
@@ -861,14 +903,14 @@ class AgentOrchestrator:
                     seen_failures=set(),
                 )
                 try:
-                    menu = (
+                    ref_menu: GetMenuOutput | None = (
                         GetMenuOutput.model_validate(menu_data)
                         if not menu_result.is_error
                         else None
                     )
                 except PydanticValidationError:
-                    menu = None
-                if menu is None:
+                    ref_menu = None
+                if ref_menu is None:
                     yield (
                         "event",
                         _ev("tool_call_failed", {"tool_name": "get_menu"}).model_dump(),
@@ -884,15 +926,17 @@ class AgentOrchestrator:
                     next(
                         (
                             item
-                            for item in menu.items
+                            for item in ref_menu.items
                             if item.dish_id == reference["dish_id"] and item.is_available
                         ),
                         None,
                     )
-                    if menu and menu.is_open and menu.restaurant_id == reference["restaurant_id"]
+                    if ref_menu
+                    and ref_menu.is_open
+                    and ref_menu.restaurant_id == reference["restaurant_id"]
                     else None
                 )
-                if selected is not None and menu is not None:
+                if selected is not None and ref_menu is not None:
                     yield (
                         "event",
                         _ev("tool_call_started", {"tool_name": "add_to_cart"}).model_dump(),
@@ -920,7 +964,7 @@ class AgentOrchestrator:
                         current_state = AgentState.CART_EDITING
                         reply = (
                             f"Added {portion_count or 1} portion(s) of {selected.name} "
-                            f"from {menu.restaurant_name} to your cart."
+                            f"from {ref_menu.restaurant_name} to your cart."
                         )
                         yield (
                             "event",
@@ -932,6 +976,8 @@ class AgentOrchestrator:
                         yield ("event", _ev("cart_updated", cart_data).model_dump())
             if added:
                 state_meta.pop("confirmation_recovery_required", None)
+                state_meta.pop("recommendation_refs", None)
+                state_meta.pop("pending_portion_reference", None)
             yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
             yield (
                 "final",
@@ -1163,20 +1209,37 @@ class AgentOrchestrator:
                         search_attempted = True
                     elif tc.name == "set_order_constraints":
                         search_args = None
+                        state_meta.pop("recommendation_refs", None)
                     elif tc.name == "get_menu":
                         search_args = None
                         search_attempted = False
-                        rendered = render_tool_response(tc.name, sanitized_data)
-                        grounded_response = rendered.text if rendered else None
+                        state_meta.pop("recommendation_refs", None)
+                        state_meta.pop("pending_portion_reference", None)
                         try:
-                            state_meta["recommendation_refs"] = build_menu_references(
-                                GetMenuOutput.model_validate(sanitized_data)
+                            menu = GetMenuOutput.model_validate(sanitized_data)
+                            verified, query = await eligible_menu(menu)
+                            current_state = AgentState.RECOMMENDING
+                            grounded_response = (
+                                f"Menu for {menu.restaurant_name} in {menu.city}."
+                                if verified.results
+                                else (
+                                    "No eligible menu items are available for your "
+                                    "delivery location."
+                                )
                             )
-                            state_meta.pop("pending_portion_reference", None)
-                        except PydanticValidationError:
-                            state_meta.pop("recommendation_refs", None)
+                            yield (
+                                "event",
+                                _ev(
+                                    "recommendations_updated",
+                                    cards(verified, query),
+                                ).model_dump(),
+                            )
+                        except ValueError:
+                            grounded_response = "I couldn't verify that menu. Please try again."
                     elif tc.name in ("add_to_cart", "update_cart_item", "remove_from_cart"):
                         current_state = AgentState.CART_EDITING
+                        state_meta.pop("recommendation_refs", None)
+                        state_meta.pop("pending_portion_reference", None)
                         yield ("event", _ev("cart_updated", sanitized_data).model_dump())
                         rendered = render_tool_response(tc.name, sanitized_data)
                         grounded_response = rendered.text if rendered else None
@@ -1257,22 +1320,14 @@ class AgentOrchestrator:
                     if len(verified.results) > 25:
                         raise ValueError("Unbounded search response")
                     verified = verified.model_copy(update={"results": verified.results[:3]})
+                    raw_search = search_args.get("params", search_args)
                     yield (
                         "event",
                         _ev(
                             "recommendations_updated",
-                            {
-                                **verified.model_dump(),
-                                "quantity": requested_quantity
-                                if group_request
-                                else requested_quantity or 1,
-                            },
+                            cards(verified, SearchRestaurantsInput.model_validate(raw_search)),
                         ).model_dump(),
                     )
-                    state_meta["recommendation_refs"] = build_references(
-                        verified, quantity=requested_quantity
-                    )
-                    state_meta.pop("pending_portion_reference", None)
                     final_text = render_recommendations_response(verified)
                 except (PydanticValidationError, ValueError):
                     final_text = "I couldn't verify recommendations. Please try your search again."

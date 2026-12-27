@@ -292,6 +292,31 @@ function Chat({ token }: { token: string }) {
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [reviewEpoch, setReviewEpoch] = useState(0);
   const [quantities, setQuantities] = useState<Record<string, number | undefined>>({});
+  useEffect(() => {
+    if (!id) {
+      setRecommendations([]);
+      setQuantities({});
+      return;
+    }
+    try {
+      const saved = sessionStorage.getItem(`twiggyRecs:${id}`);
+      if (!saved) {
+        setRecommendations([]);
+        setQuantities({});
+        return;
+      }
+      const parsed = JSON.parse(saved) as {
+        results?: Recommendation[];
+        quantity?: unknown;
+      };
+      const results = Array.isArray(parsed.results) ? parsed.results : [];
+      setRecommendations(results);
+      setQuantities(initialPortions(results, parsed.quantity));
+    } catch {
+      setRecommendations([]);
+      setQuantities({});
+    }
+  }, [id]);
   const conversations = useQuery({
     queryKey: ['conversations'],
     queryFn: () => request<Conversation[]>(token, '/api/chat/conversations'),
@@ -343,7 +368,6 @@ function Chat({ token }: { token: string }) {
     setLive('');
     setActivity([]);
     setApproval(false);
-    setRecommendations([]);
 
     try {
       let current = id;
@@ -381,6 +405,14 @@ function Chat({ token }: { token: string }) {
             const results = event.payload.results as Recommendation[];
             setRecommendations(results);
             setQuantities(initialPortions(results, event.payload.quantity));
+            try {
+              sessionStorage.setItem(
+                `twiggyRecs:${current}`,
+                JSON.stringify({ results, quantity: event.payload.quantity }),
+              );
+            } catch {
+              // Ignore storage quota errors
+            }
           }
 
           if (event.event_type === 'checkout_preview' || event.event_type === 'approval_required') {
@@ -400,6 +432,13 @@ function Chat({ token }: { token: string }) {
             setApproval(false);
             setChallengeId(null);
             setCheckout(false);
+            setRecommendations([]);
+            setQuantities({});
+            try {
+              sessionStorage.removeItem(`twiggyRecs:${current}`);
+            } catch {
+              // Ignore storage errors
+            }
             void qc.invalidateQueries({ queryKey: ['orders'] });
           }
           if (['cart_updated', 'order_placed'].includes(event.event_type))

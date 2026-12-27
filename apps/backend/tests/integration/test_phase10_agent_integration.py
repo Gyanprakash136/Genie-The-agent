@@ -549,12 +549,13 @@ async def test_recommendation_reference_is_scoped_and_adds_verified_item(
         menu_events = [
             json.loads(line[6:]) for line in menu.text.splitlines() if line.startswith("data: {")
         ]
-        menu_reply = next(
-            event["payload"]["delta"]
+        menu_cards = next(
+            event["payload"]["results"]
             for event in menu_events
-            if event.get("event_type") == "assistant_text_delta"
+            if event.get("event_type") == "recommendations_updated"
         )
-        shown_first_name = menu_reply.splitlines()[1].split(": ₹", 1)[0]
+        shown_first_name = menu_cards[0]["dish_name"]
+        assert menu_cards[0]["dish_id"] == first_dish
         async with phase10_server["session_factory"]() as session:
             dish = await session.get(Dish, first_dish)
             assert dish is not None and dish.name == shown_first_name
@@ -846,3 +847,63 @@ async def test_search_portions_reach_cart_and_preview(
             == cart["total_paise"]
             == expected * cards["results"][0]["price_paise"]
         )
+
+
+@pytest.mark.integration
+async def test_recommendations_reload_and_reject_superseded_card(
+    phase10_server: dict[str, Any],
+) -> None:
+    async with httpx.AsyncClient(base_url=phase10_server["base_url"], timeout=25) as client:
+        identity = await client.post(
+            "/api/eval/token", json={"diet": "veg", "city": "Bengaluru", "allergens": ["peanut"]}
+        )
+        headers = {"Authorization": f"Bearer {identity.json()['token']}"}
+        cid = (await client.post("/api/chat/conversations", headers=headers, json={})).json()[
+            "conversation_id"
+        ]
+        url = f"/api/chat/conversations/{cid}"
+
+        async def send(content: str) -> dict[str, Any]:
+            resp = await client.post(url + "/messages", headers=headers, json={"content": content})
+            resp.raise_for_status()
+            events = [
+                json.loads(line[6:])
+                for line in resp.text.splitlines()
+                if line.startswith("data: {")
+            ]
+            return next(
+                e["payload"] for e in events if e["event_type"] == "recommendations_updated"
+            )
+
+        first = await send("Find three portions of vegetarian rasmalai under 500")
+        assert first["quantity"] == 3 and len(first["results"]) == 3
+        detail = (await client.get(url + "?include_recommendations=true", headers=headers)).json()
+        assert detail["recommendations"] == first
+        newer = await send("Find vegetarian food under 500")
+        assert newer["reference_id"] != first["reference_id"]
+        old = await client.post(
+            url + "/messages",
+            headers=headers,
+            json={"content": "Add the first one", "reference_id": first["reference_id"]},
+        )
+        assert old.status_code == 409
+        assert not (await client.get("/api/cart", headers=headers)).json()["items"]
+        menu = await send("Show the first restaurant's menu")
+        assert menu["results"] and len(menu["results"]) <= 3
+        rest_id = newer["results"][0]["restaurant_id"]
+        assert all(d["restaurant_id"] == rest_id for d in menu["results"])
+        assert all(d["estimated_eta_minutes"] > 0 for d in menu["results"])
+        reloaded = (await client.get(url + "?include_recommendations=true", headers=headers)).json()
+        assert reloaded["recommendations"] == menu
+        selected = await client.post(
+            url + "/messages",
+            headers=headers,
+            json={
+                "content": "Add two portions of the first one",
+                "reference_id": menu["reference_id"],
+            },
+        )
+        assert "cart_updated" in selected.text
+        cart = (await client.get("/api/cart", headers=headers)).json()
+        assert cart["items"][0]["dish_id"] == menu["results"][0]["dish_id"]
+        assert cart["items"][0]["quantity"] == 2

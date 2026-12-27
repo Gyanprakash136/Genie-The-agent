@@ -107,10 +107,14 @@ async def list_conversations(
 )
 async def get_conversation(
     conversation_id: uuid.UUID,
+    request: Request,
+    include_recommendations: bool = False,
     principal: AuthPrincipal = Depends(require_authenticated_principal),
     service: AgentConversationService = Depends(get_agent_service),
 ) -> ConversationDetailResponse:
     return await service.get_conversation_detail(
+        include_recommendations=include_recommendations,
+        caller_bearer_token=extract_bearer_token(request),
         principal=principal,
         conversation_id=conversation_id,
     )

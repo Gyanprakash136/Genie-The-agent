@@ -154,22 +154,7 @@ def render_recommendations_response(verified: SearchRestaurantsOutput) -> str:
     """Render factual dish, restaurant, price, and ETA lines from verified search results."""
     if not verified.results:
         return "I couldn't find a matching dish. Try changing your search."
-    lines = []
-    for index, item in enumerate(verified.results[:5], start=1):
-        allergens = (
-            ", ".join(item.declared_allergens) or "none listed"
-            if item.declared_allergens is not None
-            else "unknown"
-        )
-        lines.append(
-            f"{index}. {item.dish_name} — {item.restaurant_name}, "
-            f"₹{item.price_paise // 100}.{item.price_paise % 100:02d}, "
-            f"ETA ~{item.estimated_eta_minutes} min; {item.dietary_category}; "
-            f"rating {item.dish_rating}/5; "
-            f"listed allergens: {allergens}"
-        )
     return (
-        "Here are the top matching options:\n"
-        + "\n".join(lines)
-        + "\nListed allergens do not guarantee the absence of cross-contact."
+        "Here are the top matching options. Choose a dish or ask me to compare them. "
+        "Listed allergens do not guarantee the absence of cross-contact."
     )

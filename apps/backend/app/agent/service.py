@@ -9,12 +9,19 @@ from collections.abc import AsyncGenerator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from pydantic import ValidationError as SchemaError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.confirmation_gate import ConfirmationSecretStore, is_unambiguous_decline
 from app.agent.constraint_guard import extract_explicit_constraints
 from app.agent.orchestrator import AgentOrchestrator
+from app.agent.references import (
+    explicit_add_reference,
+    explicit_menu_reference,
+    resolve_reference,
+    revalidate_references,
+)
 from app.agent.schemas import (
     ConversationDetailResponse,
     ConversationMessageResponse,
@@ -24,11 +31,12 @@ from app.agent.schemas import (
 )
 from app.agent.tool_registry import MCPToolRegistry
 from app.core.config import Settings
-from app.core.exceptions import ResourceNotFoundError
+from app.core.exceptions import ConflictError, ResourceNotFoundError
 from app.infrastructure.database.enums import ConversationStatus, MessageRole, TokenType
 from app.infrastructure.database.session import session_context
 from app.infrastructure.llm.base import LLMProvider
-from app.infrastructure.mcp.client import GenieMCPClient
+from app.infrastructure.mcp.client import GenieMCPClient, MCPTransportError
+from app.mcp.schemas import SearchRestaurantsInput, SearchRestaurantsOutput
 from app.modules.cart.repository import CartRepository
 from app.modules.checkout.confirmation import hash_confirmation_secret
 from app.modules.checkout.exceptions import ApprovalDeclinedError, ConfirmationInvalidError
@@ -69,6 +77,7 @@ class AgentConversationService:
         secret_store: ConfirmationSecretStore,
     ) -> None:
         self._settings = settings
+        self._mcp_client = mcp_client
         self._session_factory = session_factory
         self._secret_store = secret_store
         self._orchestrator = AgentOrchestrator(
@@ -261,6 +270,8 @@ class AgentConversationService:
         *,
         principal: AuthPrincipal,
         conversation_id: uuid.UUID,
+        include_recommendations: bool = False,
+        caller_bearer_token: str | None = None,
     ) -> ConversationDetailResponse:
         async with session_context(self._session_factory) as session:
             conv = (
@@ -288,7 +299,7 @@ class AgentConversationService:
                 .scalars()
                 .all()
             )
-            return ConversationDetailResponse(
+            detail = ConversationDetailResponse(
                 conversation=self._to_conv_resp(conv),
                 messages=[
                     ConversationMessageResponse(
@@ -301,6 +312,35 @@ class AgentConversationService:
                     for m in msgs
                 ],
             )
+
+            refs = (conv.state_metadata or {}).get("recommendation_refs")
+            if (
+                not include_recommendations
+                or conv.agent_state != "RECOMMENDING"
+                or not isinstance(refs, dict)
+                or not resolve_reference(refs, 0)
+                or not refs.get("search")
+            ):
+                return detail
+            if principal.credential_type in ("mcp_bearer", "eval_bearer") and caller_bearer_token:
+                token = caller_bearer_token
+            else:
+                token = await self._mint_short_lived_mcp_token(session=session, principal=principal)
+                await session.commit()
+        # Recheck through the same authenticated MCP search, outside the database transaction.
+        try:
+            query = SearchRestaurantsInput.model_validate(refs["search"])
+            result = await self._mcp_client.call_tool(
+                bearer_token=token,
+                tool_name="search_restaurants",
+                arguments={"params": query.model_dump(mode="json", exclude_none=True)},
+            )
+            if not result.is_error:
+                validated = SearchRestaurantsOutput.model_validate(result.data)
+                detail.recommendations = revalidate_references(refs, validated)
+        except (SchemaError, MCPTransportError):
+            pass
+        return detail
 
     async def _mint_short_lived_mcp_token(
         self,
@@ -347,6 +387,21 @@ class AgentConversationService:
             if conv is None:
                 raise ConversationNotFoundError()
 
+            if payload.reference_id is not None:
+                refs = (conv.state_metadata or {}).get("recommendation_refs")
+                if (
+                    not isinstance(refs, dict)
+                    or refs.get("created_at") != payload.reference_id
+                    or not resolve_reference(refs, 0)
+                    or conv.agent_state != "RECOMMENDING"
+                    or payload.explicit_confirm
+                    or payload.explicit_decline
+                    or (
+                        explicit_add_reference(payload.content) is None
+                        and explicit_menu_reference(payload.content) is None
+                    )
+                ):
+                    raise ConflictError("These options have changed. Please search again.")
             await self._reconcile_placed_order(session, conv)
             extracted = extract_explicit_constraints(payload.content)
             if (
