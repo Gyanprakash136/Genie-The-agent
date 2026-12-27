@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { env as appEnv } from '../../lib/env';
 import { mcpInputSchemas, modelSchemas, toolSchemas, type ToolName } from './toolSchemas';
 import './developer-portal.css';
 import { orderingTutorial } from './orderingTutorial';
@@ -253,10 +254,17 @@ const inspector = [
 ].join('\n');
 
 export function DeveloperPortal() {
+  const hasHostedConfig =
+    Boolean(appEnv.apiBaseUrl) &&
+    !appEnv.apiBaseUrl.includes('localhost') &&
+    !appEnv.apiBaseUrl.includes('127.0.0.1');
+  const hostedBase = hasHostedConfig ? appEnv.apiBaseUrl : 'https://<your-backend-host>';
   const [query, setQuery] = useState('');
   const [mobile, setMobile] = useState(false);
-  const [environment, setEnvironment] = useState<'local' | 'hosted'>('local');
-  const base = environment === 'local' ? 'http://localhost:8000' : 'https://<your-backend-host>';
+  const [environment, setEnvironment] = useState<'local' | 'hosted'>(
+    hasHostedConfig ? 'hosted' : 'local',
+  );
+  const base = environment === 'local' ? 'http://localhost:8000' : hostedBase;
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q
@@ -326,12 +334,14 @@ export function DeveloperPortal() {
             onChange={(e) => setEnvironment(e.target.value as 'local' | 'hosted')}
           >
             <option value="local">Local development</option>
-            <option value="hosted">Hosted · pending</option>
+            <option value="hosted">{hasHostedConfig ? 'Hosted · live' : 'Hosted · pending'}</option>
           </select>
           <small>
             {environment === 'local'
               ? base
-              : 'Replace with your URL; Twiggy has no verified public MCP endpoint.'}
+              : hasHostedConfig
+                ? `${hostedBase}/mcp`
+                : 'Replace with your URL; Twiggy has no verified public MCP endpoint.'}
           </small>
         </div>
       </aside>
@@ -340,12 +350,15 @@ export function DeveloperPortal() {
           <span>DEVELOPER DOCUMENTATION</span>
           <span>Streamable HTTP · 11 typed tools</span>
         </div>
-        <header className="dp-hero" id="doc-introduction">
+        <section className="dp-hero" id="doc-introduction">
           <p className="dp-kicker">TWIGGY MCP</p>
           <h1>Build on food commerce.</h1>
           <p>
             Connect an MCP client to authenticated commerce tools. Inspect live schemas and begin
-            with a read-only cart call. Hosted endpoint is not verified.
+            with a read-only cart call.{' '}
+            {hasHostedConfig
+              ? `Live hosted MCP endpoint is active at ${hostedBase}/mcp.`
+              : 'Hosted endpoint is not verified.'}
           </p>
           <div className="dp-meta">
             <span>
@@ -355,7 +368,7 @@ export function DeveloperPortal() {
               Endpoint <code>{base}/mcp</code>
             </span>
           </div>
-        </header>
+        </section>
 
         <section className="dp-section" id="doc-quickstart">
           <p className="dp-kicker">GET STARTED · 01</p>

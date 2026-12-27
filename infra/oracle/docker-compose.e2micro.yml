@@ -1,0 +1,92 @@
+services:
+  redis:
+    image: redis:7-alpine
+    platform: linux/amd64
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - twiggy_internal
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  backend:
+    image: twiggy-backend:amd64
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file:
+      - path: .env.oracle
+        required: false
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      REDIS_URL: redis://redis:6379/0
+      GENIE_MCP_URL: http://127.0.0.1:8000/mcp
+      ORDER_SIMULATOR_ENABLED: "true"
+      OUTBOX_WORKER_ENABLED: "true"
+      DB_POOL_SIZE: "3"
+      DB_MAX_OVERFLOW: "2"
+      TWIGGY_CITY_CENTROIDS_PATH: /app/city_centroids.json
+    volumes:
+      - ./city_centroids.json:/app/city_centroids.json:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - twiggy_internal
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    platform: linux/amd64
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env.oracle or environment}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - twiggy_internal
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+networks:
+  twiggy_internal:
+    driver: bridge
+
+volumes:
+  redis_data:
+  caddy_data:
+  caddy_config:
