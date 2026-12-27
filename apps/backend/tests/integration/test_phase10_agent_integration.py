@@ -40,6 +40,15 @@ from sqlalchemy import func, select, text, update
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 DATASET_DIR = REPO_ROOT / "twiggy_genie_v1"
 
+pytestmark = pytest.mark.skipif(
+    not (DATASET_DIR / "restaurants.json").is_file()
+    and os.environ.get("REQUIRE_DATASET_TESTS") != "1",
+    reason=(
+        "Private challenge dataset twiggy_genie_v1/ is not present; "
+        "provision authorized dataset or set REQUIRE_DATASET_TESTS=1."
+    ),
+)
+
 
 class ScriptedLLMProvider:
     """Deterministic test LLM provider that drives real MCP tool calls."""
@@ -326,6 +335,9 @@ async def test_agent_multi_turn_ordering_confirmation_gate_and_adversarial(
         assert (
             await client.get(f"/api/chat/conversations/{conv_id}", headers=other_headers)
         ).status_code == 404
+        assert (
+            await client.get(f"/api/chat/conversations/{conv_id}/delivery-review", headers=headers)
+        ).status_code == 403
 
         # 2. Turn 1: Search with constraints
         t1 = await client.post(
@@ -495,6 +507,72 @@ async def test_agent_multi_turn_ordering_confirmation_gate_and_adversarial(
             all_msgs = (await s.execute(select(ConversationMessage))).scalars().all()
             for msg in all_msgs:
                 assert token not in msg.content
+
+
+@pytest.mark.integration
+async def test_recommendation_reference_is_scoped_and_adds_verified_item(
+    phase10_server: dict[str, Any],
+) -> None:
+    async with httpx.AsyncClient(base_url=phase10_server["base_url"], timeout=20.0) as client:
+        token_response = await client.post(
+            "/api/eval/token",
+            json={"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500},
+        )
+        token_response.raise_for_status()
+        headers = {"Authorization": f"Bearer {token_response.json()['token']}"}
+        conv_id = (await client.post("/api/chat/conversations", json={}, headers=headers)).json()[
+            "conversation_id"
+        ]
+        other_id = (await client.post("/api/chat/conversations", json={}, headers=headers)).json()[
+            "conversation_id"
+        ]
+        search = await client.post(
+            f"/api/chat/conversations/{conv_id}/messages",
+            json={"content": "Order something spicy under 300"},
+            headers=headers,
+        )
+        assert "recommendations_updated" in search.text
+        detail = (await client.get(f"/api/chat/conversations/{conv_id}", headers=headers)).json()
+        assert detail["conversation"]["title"] == "Order something spicy under 300"
+        menu = await client.post(
+            f"/api/chat/conversations/{conv_id}/messages",
+            json={"content": "Show the first restaurant's menu"},
+            headers=headers,
+        )
+        assert "Menu for" in menu.text
+        menu_detail = (
+            await client.get(f"/api/chat/conversations/{conv_id}", headers=headers)
+        ).json()
+        first_dish = menu_detail["conversation"]["state_metadata"]["recommendation_refs"]["items"][
+            0
+        ]["dish_id"]
+        menu_events = [
+            json.loads(line[6:]) for line in menu.text.splitlines() if line.startswith("data: {")
+        ]
+        menu_reply = next(
+            event["payload"]["delta"]
+            for event in menu_events
+            if event.get("event_type") == "assistant_text_delta"
+        )
+        shown_first_name = menu_reply.splitlines()[1].split(": ₹", 1)[0]
+        async with phase10_server["session_factory"]() as session:
+            dish = await session.get(Dish, first_dish)
+            assert dish is not None and dish.name == shown_first_name
+        unrelated = await client.post(
+            f"/api/chat/conversations/{other_id}/messages",
+            json={"content": "Add the first one"},
+            headers=headers,
+        )
+        assert "identify that option safely" in unrelated.text
+        selected = await client.post(
+            f"/api/chat/conversations/{conv_id}/messages",
+            json={"content": "Add the first one"},
+            headers=headers,
+        )
+        assert "cart_updated" in selected.text
+        cart = await client.get("/api/cart", headers=headers)
+        assert cart.status_code == 200
+        assert cart.json()["items"][0]["dish_id"] == first_dish
 
 
 @pytest.mark.integration
@@ -704,3 +782,67 @@ async def test_durable_unverified_allergen_across_channels_and_resolution(
             json={"confirmation_id": prev_ok.json()["confirmation_id"]},
         )
         assert placed_ok.status_code == 200
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("search_count", "selection", "expected"),
+    [
+        ("three", "Add the first one", 3),
+        ("three", "Add one portion of the first one", 1),
+        ("one", "Add three portions of the first one", 3),
+        ("one", "Add 50 portions of the first one", 0),
+        ("three", "Add the first one", -1),
+    ],
+)
+async def test_search_portions_reach_cart_and_preview(
+    phase10_server: dict[str, Any], search_count: str, selection: str, expected: int
+) -> None:
+    async with httpx.AsyncClient(base_url=phase10_server["base_url"], timeout=20) as client:
+        identity = await client.post(
+            "/api/eval/token",
+            json={"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500},
+        )
+        headers = {"Authorization": f"Bearer {identity.json()['token']}"}
+        cid = (await client.post("/api/chat/conversations", headers=headers, json={})).json()[
+            "conversation_id"
+        ]
+
+        async def send(text: str) -> list[dict[str, Any]]:
+            response = await client.post(
+                f"/api/chat/conversations/{cid}/messages", headers=headers, json={"content": text}
+            )
+            response.raise_for_status()
+            return [
+                json.loads(line[6:])
+                for line in response.text.splitlines()
+                if line.startswith("data: {")
+            ]
+
+        events = await send(f"Find {search_count} portions of vegetarian rasmalai under 500")
+        cards = next(e["payload"] for e in events if e["event_type"] == "recommendations_updated")
+        assert cards["quantity"] == (3 if search_count == "three" else 1)
+        assert not (await client.get("/api/cart", headers=headers)).json()["items"]
+        if expected == -1:
+            await send("Find vegetarian food under 1")
+            stale = await send("Add the first one")
+            assert not any(e["event_type"] == "tool_call_started" for e in stale)
+            assert not (await client.get("/api/cart", headers=headers)).json()["items"]
+            return
+        await send(selection)
+        cart = (await client.get("/api/cart", headers=headers)).json()
+        if not expected:
+            assert not cart["items"]
+            return
+        assert cart["items"][0]["dish_id"] == cards["results"][0]["dish_id"]
+        assert cart["items"][0]["quantity"] == expected
+        preview = next(
+            e["payload"]
+            for e in await send("Review my order")
+            if e["event_type"] == "checkout_preview"
+        )
+        assert (
+            preview["total_paise"]
+            == cart["total_paise"]
+            == expected * cards["results"][0]["price_paise"]
+        )

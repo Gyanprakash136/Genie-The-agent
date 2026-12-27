@@ -234,7 +234,9 @@ class GroqProvider:
                 if resp.status_code == 429:
                     raise LLMRateLimitError()
                 if resp.status_code >= 400:
-                    raise LLMProviderError(f"Groq streaming request failed ({resp.status_code}).")
+                    raise LLMProviderError(
+                        f"{self.provider_name} streaming request failed ({resp.status_code})."
+                    )
 
                 async for line in resp.aiter_lines():
                     if not line or not line.startswith("data: "):
@@ -306,4 +308,4 @@ class GroqProvider:
         except httpx.TimeoutException as exc:
             raise LLMTimeoutError() from exc
         except httpx.HTTPError as exc:
-            raise LLMProviderError("Groq streaming connection error.") from exc
+            raise LLMProviderError(f"{self.provider_name} streaming connection error.") from exc

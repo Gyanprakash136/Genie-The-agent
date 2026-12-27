@@ -40,6 +40,15 @@ from mcp import ClientSession
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 DATASET_DIR = REPO_ROOT / "twiggy_genie_v1"
 
+pytestmark = pytest.mark.skipif(
+    not (DATASET_DIR / "restaurants.json").is_file()
+    and os.environ.get("REQUIRE_DATASET_TESTS") != "1",
+    reason=(
+        "Private challenge dataset twiggy_genie_v1/ is not present; "
+        "provision authorized dataset or set REQUIRE_DATASET_TESTS=1."
+    ),
+)
+
 EXPECTED_MCP_TOOLS = {
     "search_restaurants",
     "get_menu",
@@ -228,6 +237,25 @@ async def test_mcp_official_sdk_full_ordering_high_value_and_cancellation(
         assert not search_res.is_error
         search_data = _extract_json(search_res)
         assert search_data["total_matches"] > 0
+        group_search = await mcp_session.call_tool(
+            "search_restaurants",
+            {
+                "params": {
+                    "city": "Bengaluru",
+                    "quantity": 3,
+                    "max_price_inr": 300,
+                    "price_comparison": "lt",
+                    "sort_by": "price_asc",
+                }
+            },
+        )
+        assert not group_search.is_error
+        group_items = _extract_json(group_search)["results"]
+        assert group_items and len(group_items) <= 3
+        assert all(item["price_paise"] * 3 < 30000 for item in group_items)
+        assert [item["price_paise"] for item in group_items] == sorted(
+            item["price_paise"] for item in group_items
+        )
         # Ensure raw restaurant descriptions are never exposed
         assert "description" not in json.dumps(search_data)
         first_dish = search_data["results"][0]

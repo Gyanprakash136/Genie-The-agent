@@ -14,7 +14,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 AppEnvironment = Literal["development", "testing", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+_CONFIG_PATH = Path(__file__).resolve()
+REPO_ROOT = _CONFIG_PATH.parents[4] if len(_CONFIG_PATH.parents) > 4 else _CONFIG_PATH.parents[2]
 DEFAULT_ENV_FILE = REPO_ROOT / ".env"
 
 _VALID_PG_SCHEMES = {"postgresql+asyncpg", "postgresql", "postgres"}
@@ -163,6 +164,8 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     gemini_free_tier_confirmed: bool = False
+    nvidia_api_key: SecretStr | None = None
+    nvidia_free_tier_confirmed: bool = False
     numes_api_key: SecretStr | None = None
     lume_api_key: SecretStr | None = None
     lume_llm_model: str | None = None
@@ -188,6 +191,7 @@ class Settings(BaseSettings):
         "llm_model",
         "groq_api_key",
         "gemini_api_key",
+        "nvidia_api_key",
         "numes_api_key",
         "lume_api_key",
         "lume_llm_model",

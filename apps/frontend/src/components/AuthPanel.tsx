@@ -9,16 +9,33 @@ const DIET_OPTIONS: DietType[] = ['veg', 'jain', 'eggetarian', 'nonveg'];
 const CITY_OPTIONS = ['Bengaluru', 'Chennai', 'Delhi', 'Hyderabad', 'Mumbai', 'Pune'];
 const ALLERGEN_OPTIONS = ['dairy', 'gluten', 'soy', 'peanut', 'tree_nut', 'egg', 'shellfish'];
 
-export function AuthPanel() {
+export interface AuthPanelProps {
+  initialMode?: 'login' | 'signup';
+  standalone?: boolean;
+  embedded?: boolean;
+}
+
+export function AuthPanel({
+  initialMode = 'login',
+  standalone = false,
+  embedded = false,
+}: AuthPanelProps) {
   const { configured, session, loading, client } = useSupabaseAuth();
   const queryClient = useQueryClient();
 
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setAuthError(null);
+    setAuthNotice(null);
+  }, [initialMode]);
 
   const accessToken = session?.access_token ?? null;
 
@@ -92,18 +109,29 @@ export function AuthPanel() {
     if (!client) return;
     setAuthError(null);
     setAuthNotice(null);
+    if (!email.trim()) {
+      setAuthError('Please enter your email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setAuthError('Password must be at least 6 characters.');
+      return;
+    }
     setSubmitting(true);
 
     try {
       if (mode === 'signup') {
-        const { data, error } = await client.auth.signUp({ email, password });
+        const { data, error } = await client.auth.signUp({ email: email.trim(), password });
         if (error) {
           setAuthError(error.message);
         } else if (!data.session) {
           setAuthNotice('Check your email to verify your account before signing in.');
         }
       } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
+        const { error } = await client.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
         if (error) {
           setAuthError(error.message);
         }
@@ -125,136 +153,210 @@ export function AuthPanel() {
     );
   };
 
-  if (!configured) {
+  const wrapStandalone = (card: React.ReactNode) => {
+    if (!standalone) return card;
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <h2 className="text-base font-semibold text-white">Customer Authentication</h2>
-        <p className="mt-2 text-xs text-slate-400">
-          Supabase Auth is not configured in this environment. Set{' '}
-          <code className="text-slate-200">VITE_SUPABASE_URL</code> and{' '}
-          <code className="text-slate-200">VITE_SUPABASE_PUBLISHABLE_KEY</code> to enable sign-up
-          and login.
-        </p>
+      <section className="authstage">
+        <div className="authback" />
+        <div className="authshell">
+          <div className="authphoto glass">
+            <img src="/food/paneer.webp" alt="Fresh Indian cuisine prepared to order" />
+            <div className="authphoto-caption">
+              <strong>Curated Indian kitchens, ordered by conversation.</strong>
+              <span>
+                Dietary guardrails, allergen checks, and transparent checkout in one workspace.
+              </span>
+            </div>
+          </div>
+          {card}
+        </div>
       </section>
+    );
+  };
+
+  if (!configured) {
+    return wrapStandalone(
+      <div className="authcard glass">
+        <span className="orb" aria-hidden="true" />
+        <h1>Authentication unavailable.</h1>
+        <p>
+          Supabase Auth is not configured in this environment. Set <code>VITE_SUPABASE_URL</code>{' '}
+          and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to enable sign-up and login.
+        </p>
+        <a className="backlink" href="#home">
+          ← Back to overview
+        </a>
+      </div>,
     );
   }
 
   if (loading) {
-    return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <p className="text-sm text-slate-300">Restoring authentication session...</p>
-      </section>
+    return wrapStandalone(
+      <div className="authcard glass" role="status">
+        <span className="orb" aria-hidden="true" />
+        <h1>Restoring session…</h1>
+        <p>Checking your saved authentication state.</p>
+      </div>,
     );
   }
 
   if (!session) {
-    return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">
-            {mode === 'login' ? 'Customer Sign In' : 'Customer Sign Up'}
-          </h2>
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === 'login' ? 'signup' : 'login');
-              setAuthError(null);
-              setAuthNotice(null);
-            }}
-            className="text-xs font-medium text-amber-400 hover:text-amber-300"
-          >
-            {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Sign in'}
-          </button>
-        </div>
+    return wrapStandalone(
+      <div className="authcard glass">
+        <span className="orb" aria-hidden="true" />
+        {authNotice ? (
+          <>
+            <h1>Check your inbox.</h1>
+            <p className="auth-notice" role="status">
+              {authNotice}
+            </p>
+            <button
+              type="button"
+              className="action accent authsubmit"
+              onClick={() => {
+                setMode('login');
+                setAuthNotice(null);
+                setAuthError(null);
+              }}
+            >
+              Return to Sign In
+            </button>
+          </>
+        ) : (
+          <>
+            <h1>{mode === 'login' ? 'Welcome back.' : 'Your table awaits.'}</h1>
+            <p>
+              {mode === 'login'
+                ? 'Sign in to continue with Genie.'
+                : 'Create your Twiggy Genie account.'}
+            </p>
 
-        <form onSubmit={(e) => void handleAuthSubmit(e)} className="mt-4 space-y-3">
-          <input
-            id="auth-email"
-            name="email"
-            type="email"
-            aria-label="Email address"
-            autoComplete="email"
-            required
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
-          <input
-            id="auth-password"
-            name="password"
-            type="password"
-            aria-label="Password"
-            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-            required
-            minLength={6}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
-          >
-            {submitting ? 'Submitting...' : mode === 'login' ? 'Sign In' : 'Create Account'}
-          </button>
-        </form>
+            <form onSubmit={(e) => void handleAuthSubmit(e)} className="stack">
+              <label htmlFor="auth-email">
+                Email address
+                <input
+                  id="auth-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
 
-        {authNotice ? <p className="mt-3 text-xs text-emerald-300">{authNotice}</p> : null}
-        {authError ? (
-          <p role="alert" className="mt-3 text-xs text-rose-300">
-            {authError}
-          </p>
-        ) : null}
-      </section>
+              <label htmlFor="auth-password">
+                Password
+                <div className="password-field">
+                  <input
+                    id="auth-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    required
+                    minLength={6}
+                    placeholder="At least 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="pw-toggle"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </label>
+
+              {authError ? (
+                <p role="alert" className="auth-error">
+                  {authError}
+                </p>
+              ) : null}
+
+              <button type="submit" disabled={submitting} className="action accent authsubmit">
+                {submitting
+                  ? mode === 'login'
+                    ? 'Signing in...'
+                    : 'Creating account...'
+                  : mode === 'login'
+                    ? 'Sign In'
+                    : 'Create Account'}
+              </button>
+            </form>
+
+            <div className="authswitch">
+              {mode === 'login' ? 'New to Twiggy? ' : 'Already have an account? '}
+              <button
+                type="button"
+                className="authswitch-btn"
+                onClick={() => {
+                  setMode(mode === 'login' ? 'signup' : 'login');
+                  setAuthError(null);
+                  setAuthNotice(null);
+                }}
+              >
+                {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Sign in'}
+              </button>
+            </div>
+          </>
+        )}
+
+        <a className="backlink" href="#home">
+          ← Back to overview
+        </a>
+      </div>,
     );
   }
 
-  return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-      <div className="flex items-center justify-between">
+  const containerClass = standalone
+    ? 'authcard glass profileform stack'
+    : embedded
+      ? 'glass panel account profileform stack'
+      : 'glass panel account profileform stack';
+
+  return wrapStandalone(
+    <section className={containerClass}>
+      <div className="profile-head">
         <div>
-          <h2 className="text-base font-semibold text-white">Authenticated Customer</h2>
-          <p className="text-xs text-slate-400">{session.user.email}</p>
+          <h2>Dietary profile</h2>
+          <p>{session.user.email}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-        >
+        <button type="button" className="action ghost" onClick={() => void handleLogout()}>
           Log Out
         </button>
       </div>
 
       {meQuery.isLoading ? (
-        <p className="text-xs text-slate-300">Synchronizing customer profile...</p>
+        <p>Synchronizing customer profile…</p>
       ) : meQuery.isError ? (
-        <p role="alert" className="text-xs text-rose-300">
+        <p role="alert" className="auth-error">
           Failed to load backend profile.
         </p>
       ) : (
-        <div className="space-y-3 border-t border-slate-800 pt-4">
-          <div className="flex items-center justify-between text-xs text-slate-300">
+        <div className="stack">
+          <div className="profile-status">
             <span>
               Profile status:{' '}
-              <strong className="text-white">
+              <strong>
                 {meQuery.data?.profile_completed ? 'Complete' : 'Onboarding Required'}
               </strong>
             </span>
             {meQuery.data?.profile ? <span>v{meQuery.data.profile.version}</span> : null}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <label className="text-xs text-slate-300">
+          <div className="profile-grid">
+            <label htmlFor="profile-diet">
               Diet
               <select
                 id="profile-diet"
                 name="diet"
                 value={diet}
                 onChange={(e) => setDiet(e.target.value as DietType)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white"
               >
                 {DIET_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -263,14 +365,13 @@ export function AuthPanel() {
                 ))}
               </select>
             </label>
-            <label className="text-xs text-slate-300">
+            <label htmlFor="profile-city">
               City
               <select
                 id="profile-city"
                 name="city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white"
               >
                 {CITY_OPTIONS.map((c) => (
                   <option key={c} value={c}>
@@ -281,7 +382,7 @@ export function AuthPanel() {
             </label>
           </div>
 
-          <label className="block text-xs text-slate-300">
+          <label htmlFor="profile-budget-inr">
             Default Budget (INR, optional)
             <input
               id="profile-budget-inr"
@@ -289,15 +390,15 @@ export function AuthPanel() {
               type="number"
               min="0"
               step="1"
+              placeholder="e.g. 500"
               value={budgetInr}
               onChange={(e) => setBudgetInr(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white"
             />
           </label>
 
-          <div className="space-y-1">
-            <span className="text-xs text-slate-300">Restricted Allergens</span>
-            <div className="flex flex-wrap gap-2">
+          <fieldset>
+            <legend>Restricted Allergens</legend>
+            <div className="checks">
               {ALLERGEN_OPTIONS.map((item) => {
                 const active = allergens.includes(item);
                 return (
@@ -306,34 +407,28 @@ export function AuthPanel() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleAllergen(item)}
-                    className={`rounded-full px-2.5 py-1 text-xs ${
-                      active
-                        ? 'bg-amber-500 text-slate-950 font-semibold'
-                        : 'border border-slate-700 text-slate-300'
-                    }`}
+                    className={active ? 'action accent' : 'action ghost'}
                   >
-                    {item}
+                    {item.replace('_', ' ')}
                   </button>
                 );
               })}
             </div>
-          </div>
+          </fieldset>
 
           {(meQuery.data?.profile?.unverified_allergens ?? []).length > 0 && (
-            <section
-              aria-labelledby="unverified-title"
-              className="space-y-3 rounded-lg border border-amber-600 p-4"
-            >
+            <section aria-labelledby="unverified-title" className="auth-error stack">
               <h3 id="unverified-title">Restrictions we cannot verify</h3>
               <p>
                 Our catalogue cannot verify these ingredients. Ordering is blocked while these
                 restrictions are active.
               </p>
               {meQuery.data?.profile?.unverified_allergens.map((item) => (
-                <div key={item}>
-                  <strong>{item}</strong>{' '}
+                <div key={item} className="row">
+                  <strong>{item}</strong>
                   <button
                     type="button"
+                    className="action ghost"
                     onClick={() => {
                       setResolution(item);
                       setConfirmed(false);
@@ -345,12 +440,12 @@ export function AuthPanel() {
                 </div>
               ))}
               {resolution && (
-                <div className="space-y-2">
+                <div className="stack">
                   <p>
                     Removing this restriction permits ordering even though the catalogue cannot
                     verify whether dishes contain {resolution}.
                   </p>
-                  <label>
+                  <label htmlFor="unverified-allergen-confirm">
                     <input
                       id="unverified-allergen-confirm"
                       name="confirm_unverified_allergen"
@@ -361,16 +456,18 @@ export function AuthPanel() {
                     I no longer need to avoid {resolution} and understand this restriction will be
                     removed.
                   </label>
-                  <div>
+                  <div className="row">
                     <button
                       type="button"
+                      className="action accent"
                       disabled={!confirmed || resolutionMutation.isPending}
                       onClick={() => resolutionMutation.mutate(resolution)}
                     >
                       Remove {resolution} restriction
-                    </button>{' '}
+                    </button>
                     <button
                       type="button"
+                      className="action ghost"
                       onClick={() => {
                         setResolution(null);
                         setConfirmed(false);
@@ -379,30 +476,37 @@ export function AuthPanel() {
                       Keep restriction
                     </button>
                   </div>
+                  {resolutionMutation.isError && (
+                    <p role="alert" className="auth-error">
+                      Could not update restriction.
+                    </p>
+                  )}
                 </div>
-              )}
-              {resolutionMutation.isError && (
-                <p role="alert">Could not update this restriction. Please try again.</p>
               )}
             </section>
           )}
 
-          {profileMutation.isError && (
-            <p role="alert" className="text-rose-300">
-              Could not save your profile. Check your entries and try again.
-            </p>
-          )}
-          {profileMutation.isSuccess && <p role="status">Profile saved.</p>}
           <button
             type="button"
             disabled={profileMutation.isPending}
             onClick={() => profileMutation.mutate()}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
+            className="action accent"
           >
             {profileMutation.isPending ? 'Saving...' : 'Save Profile'}
           </button>
+
+          {profileMutation.isSuccess ? (
+            <p className="auth-notice" role="status">
+              Profile saved.
+            </p>
+          ) : null}
+          {profileMutation.isError ? (
+            <p role="alert" className="auth-error">
+              {(profileMutation.error as Error).message}
+            </p>
+          ) : null}
         </div>
       )}
-    </section>
+    </section>,
   );
 }

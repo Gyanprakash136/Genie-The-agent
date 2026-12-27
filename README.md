@@ -2,9 +2,13 @@
 
 AI-native food ordering platform built as a modular monolith with a FastAPI commerce backend, a Streamable HTTP MCP server (`/mcp` with 11 typed tools), and a React/TypeScript Genie web application.
 
-> **Current status:** Final acceptance in progress; hosted and authenticated browser acceptance remain outstanding.
-> See [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [docs/agent/AGENT_ARCHITECTURE.md](docs/agent/AGENT_ARCHITECTURE.md), and [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md).
-> **Dataset Note:** `twiggy_genie_v1/` is excluded from Git by `.gitignore` pending redistribution permission. Place the official `twiggy_genie_v1/` files in the repository root and run `uv run --project apps/backend python scripts/seed_dataset.py` to seed `120` restaurants and `3,000` dishes idempotently.
+> **Current status:** Release-candidate preparation complete (confirmed submission deadline: **27 December 2026, 11:59 PM IST**). Hosted deployment and final push await explicit developer authorization.
+> See [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [docs/agent/AGENT_ARCHITECTURE.md](docs/agent/AGENT_ARCHITECTURE.md), [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md), and [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md).
+> **Dataset Note:** `twiggy_genie_v1/` and `evals/scenarios/intents_v1.json` are excluded from Git by `.gitignore` pending redistribution permission. On a clean checkout, provision the authorized archive with `uv run --project apps/backend python scripts/provision_dataset.py --archive-path /path/to/twiggy_genie_v1.zip` (or set `TWIGGY_DATASET_ARCHIVE_URL` + optional `TWIGGY_DATASET_ARCHIVE_SHA256` and run `make dataset-provision`), then run `make dataset-seed` (`120` restaurants, `3,000` dishes).
+
+### Developer portal
+
+Open **Developers** in the public app navigation (`#dev`) for the MCP quickstart, authentication, official Inspector/Python client instructions, ordering guide, and all 11 generated tool schemas. Hosted MCP is explicitly marked pending; integrations that have not been tested are labelled as such. The schemas are generated from backend Pydantic models with `uv run --project apps/backend python scripts/generate_mcp_tool_docs.py`.
 
 ### Evaluation Token Endpoint
 ```http
@@ -148,13 +152,18 @@ docker compose --profile test up -d test-postgres test-redis
 
 - Simulated payment & simulated order lifecycle (`OrderSimulatorWorker` / `OutboxWorker`) — no real payment gateway or live rider GPS.
 - External MCP clients (Claude, ChatGPT, MCP Inspector) require a valid bearer token from `POST /api/eval/token` or an authenticated customer MCP token when connecting to `/mcp`.
-- Demo sequence once `.env` credentials are populated:
-  1. `cd apps/backend && uv run alembic upgrade head && cd ../.. && uv run --project apps/backend python scripts/seed_dataset.py`
-  2. Start backend (`make dev-backend`) and frontend (`make dev-frontend`).
-  3. Sign in via Supabase Auth (or inspect `/dev` with an evaluation token), set diet/allergens/budget, chat with Genie, review recommendation cards, preview order, approve (including second approval above ₹2,000), and watch live SSE order status updates.
+- Clean-checkout demo sequence once `.env` credentials are populated:
+  1. Provision authorized dataset (if not already present): `uv run --project apps/backend python scripts/provision_dataset.py --archive-path /path/to/twiggy_genie_v1.zip`
+  2. Apply migrations & seed: `cd apps/backend && uv run alembic upgrade head && cd ../.. && make dataset-seed`
+  3. Start backend (`env -u GEMINI_API_KEY make dev-backend` for local Gemini 2.5 Flash `.env` isolation) and frontend (`make dev-frontend`).
+  4. Follow [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) for the 8-step walkthrough, and [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md) after deploying.
 
 ### Fresh GPT-OSS & Gemini 2.5 Flash Acceptance Checkpoints
 
 - **GPT-OSS (`groq/openai/gpt-oss-20b`, historical local run):** `25` attempted (`evals/reports/formal_gpt_oss_current.summary.json`), partial manual review found `4` task failures (`#1`, `#4`, `#13`, `#20`) and `1` unresolved (`#5`) before the semantic retrieval and constraint-parsing fixes.
 - **Gemini 2.5 Flash (`gemini/gemini-2.5-flash`, post-fix local run):** `25` attempted / `25` evaluated (`evals/reports/formal_25_gemini_current.jsonl` & `.summary.json`), `0` infra/provider failures, `0.0` constraint violation rate, `2.56` avg tool calls, `5581.48 ms` avg latency (`p50: 4757 ms`, `p95: 10801 ms`), with `21/25` confirmed passed (`84.0%` overall, `87.5%` decidable), `3` failed (`#5`, `#15`, `#18`), and `1` unresolved (`#20`). The historical Qwen `88%` benchmark remains unchanged.
-- **Authenticated Browser Acceptance:** Completed locally against Supabase Auth & PostgreSQL (confirmed Supabase test account) across onboarding, profile/address management, live Genie recommendations, cart mutations, standard & high-value (`> ₹2,000`) checkout, SSE order tracking, cancellation, notifications, MCP token lifecycle, and logout. Hosted deployment acceptance awaits push/deploy authorization.
+- **Gemini 2.5 Flash RC Evaluation (`evals/reports/formal_gemini_rc_20261227.jsonl` & `formal_gemini_rc_reviewed.json`):** `25` attempted / `24` evaluated (`1` `LLM_PROVIDER_ERROR` on `#16`, `0` constraint violations, `2.44` avg tool calls, `5,561.8 ms` mean latency, `p50: 4,974 ms`, `p95: 10,600 ms`, `163,980` input / `2,995` output tokens), with `19/25` confirmed passed (`76.0%` overall, `82.6%` decidable), `4` failed (`#5, #13, #14, #15`), and `1` unresolved (`#20`). **Recommended default deployment provider:** `gemini` (`gemini-2.5-flash`).
+- **NVIDIA 25-Intent Formal Review (`evals/reports/formal_nvidia_rc_reviewed.json`, [NVIDIA_FINAL_REVIEW.md](docs/evals/NVIDIA_FINAL_REVIEW.md)):** `25` attempted / `25` evaluated (`0` provider failures, `0` constraint violations, `1.64` avg tool calls, `8,589.32 ms` mean latency, `p50: 7,304 ms`, `p95: 20,009 ms`, `189,231` input / `14,670` output tokens), with `15/25` confirmed passed (`60.0%` overall, `62.5%` decidable), `9` failed, and `1` unresolved (`#20`).
+- **Consolidated Release-Candidate Verification:** `make check` (`139` backend unit tests, `23` frontend Vitest tests across 6 files, Ruff, ESLint, Prettier, `mypy`, `tsc`), `pnpm build` (`597ms`), and the complete isolated PostgreSQL + Redis backend suite (**180 passed, 0 failed, 0 skipped** in `33.93s`) all passed on the final working tree.
+- **Demonstration Script:** See [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) for the 8-step end-to-end walkthrough.
+- **Authenticated Browser Acceptance:** Completed locally against Supabase Auth & PostgreSQL (confirmed Supabase test account) across desktop (`1280x800`) and mobile (`390x844`), Liquid Glass `#login`/`#signup`, onboarding, profile/address management, live Gemini recommendations, `View menu`, cart mutations, full delivery-address checkout, standard & high-value (`> ₹2,000`) orders, SSE order tracking, cancellation, notifications, MCP token lifecycle, and logout. Hosted deployment acceptance awaits push/deploy authorization.

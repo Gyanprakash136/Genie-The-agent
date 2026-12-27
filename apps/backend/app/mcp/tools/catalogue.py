@@ -66,6 +66,8 @@ def register_catalogue_tools(mcp: MCPServer, ctx: MCPServiceContext) -> None:
                 max_eta_minutes=params.max_eta_minutes,
                 min_rating=params.min_rating,
                 spice_preference=params.spice_preference,
+                quantity=params.quantity,
+                sort_by=params.sort_by,
                 only_open=True,
                 limit=params.limit,
             )

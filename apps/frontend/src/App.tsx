@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import { useEffect, useState, type FormEvent } from 'react';
 import { AuthPanel } from './components/AuthPanel';
 import { Checkout } from './features/Checkout';
+import { DeveloperPortal } from './features/developer-portal/DeveloperPortal';
 import { errorMessage } from './services/apiClient';
 import { Tracking } from './features/Tracking';
 import { Addresses, Notifications, Integrations } from './features/Account';
@@ -16,13 +17,19 @@ import {
   type Order,
   type StreamEvent,
 } from './services/commerce';
+import { initialPortions } from './features/recommendationPortions';
 import './reference.css';
 import './production.css';
 
 type Recommendation = {
   dish_id: string;
+  restaurant_id: string;
   dish_name: string;
   restaurant_name: string;
+  cuisine: string;
+  is_open: boolean;
+  dish_rating: number;
+  spice_level: number;
   price_paise: number;
   estimated_eta_minutes: number;
   dietary_category: string;
@@ -32,26 +39,19 @@ type Recommendation = {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const money = (value: number) =>
   `₹${(value / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
-const tools = [
-  'search_restaurants',
-  'get_menu',
-  'add_to_cart',
-  'view_cart',
-  'preview_order',
-  'place_order',
-  'track_order',
-  'cancel_order',
-  'set_order_constraints',
-  'update_cart_item',
-  'remove_from_cart',
-];
 
 function Shell() {
-  const [route, setRoute] = useState(location.hash.slice(1) || 'home');
+  const [route, setRoute] = useState(() => {
+    const hash = location.hash.slice(1);
+    return hash.startsWith('dev/') ? 'dev' : hash || 'home';
+  });
   const auth = useSupabaseAuth();
   const qc = useQueryClient();
   useEffect(() => {
-    const change = () => setRoute(location.hash.slice(1) || 'home');
+    const change = () => {
+      const hash = location.hash.slice(1);
+      setRoute(hash.startsWith('dev/') ? 'dev' : hash || 'home');
+    };
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
@@ -59,12 +59,15 @@ function Shell() {
     qc.clear();
   }, [auth.session?.user.id, qc]);
   const protectedRoute = route.startsWith('app');
+  const isAuthPage = route === 'login' || route === 'signup' || (protectedRoute && !auth.session);
   useEffect(() => {
-    document.body.classList.toggle('in-app', protectedRoute);
+    document.body.classList.toggle('in-app', protectedRoute && Boolean(auth.session));
+    document.body.classList.toggle('auth-page', isAuthPage);
     return () => {
       document.body.classList.remove('in-app');
+      document.body.classList.remove('auth-page');
     };
-  }, [protectedRoute]);
+  }, [protectedRoute, auth.session, isAuthPage]);
   return (
     <>
       <header>
@@ -81,9 +84,15 @@ function Shell() {
             </a>
           </nav>
           <div className="right">
-            <a className="action ghost" href={auth.session ? '#app/chat' : '#login'}>
-              {auth.session ? 'Open Genie' : 'Sign in'}
-            </a>
+            {isAuthPage ? (
+              <a className="action ghost" href="#home">
+                Overview
+              </a>
+            ) : (
+              <a className="action ghost" href={auth.session ? '#app/chat' : '#login'}>
+                {auth.session ? 'Open Genie' : 'Sign in'}
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -97,11 +106,7 @@ function Shell() {
             <p>Restoring your session…</p>
           </div>
         ) : protectedRoute && !auth.session ? (
-          <div className="page narrow">
-            <h1>Welcome to Genie</h1>
-            <p>Sign in to continue your conversation.</p>
-            <AuthPanel />
-          </div>
+          <AuthPanel initialMode="login" standalone />
         ) : protectedRoute && auth.session ? (
           <AccountWorkspace
             key={auth.session.user.id}
@@ -109,16 +114,7 @@ function Shell() {
             route={route}
           />
         ) : (
-          <div className="page narrow">
-            <h1>Welcome to Genie</h1>
-            <p>Sign in or create an account to get started.</p>
-            <AuthPanel />
-            {auth.session && (
-              <a className="action accent" href="#app/chat">
-                Continue to Genie
-              </a>
-            )}
-          </div>
+          <AuthPanel initialMode={route === 'signup' ? 'signup' : 'login'} standalone />
         )}
       </main>
     </>
@@ -215,140 +211,7 @@ function Home() {
   );
 }
 function Developer() {
-  return (
-    <div className="page docs">
-      <p className="eyebrow">TWIGGY FOR DEVELOPERS</p>
-      <h1>Build with Genie.</h1>
-      <p>Connect an MCP client to the same commerce services that power Genie.</p>
-      <section className="glass panel">
-        <h2>Quickstart</h2>
-        <p>
-          Connect an MCP client using Streamable HTTP at <code>/mcp</code> and an application-owned
-          bearer token. Registered customers can manage tokens through the identity API.
-        </p>
-        <h3>Evaluation token</h3>
-        <pre>{`POST /api/eval/token\nContent-Type: application/json\n\n{ "diet": "veg", "allergens": ["peanut"],\n  "city": "Bengaluru", "budget": 500 }\n\n→ { "token": "<opaque bearer token>" }`}</pre>
-        <p>
-          Each successful request creates an isolated evaluation customer. Keep bearer tokens
-          secret.
-        </p>
-        <h3>Available tools</h3>
-        <div className="toolgrid">
-          {tools.map((tool) => (
-            <code key={tool}>{tool}</code>
-          ))}
-        </div>
-        <h3>Tool request and response guide</h3>
-        <p>
-          Arguments shown below are the fields inside the tool’s <code>params</code> object;{' '}
-          <code>view_cart</code> has no parameters. These summaries are not exhaustive: obtain the
-          authoritative typed schemas through MCP tool discovery.
-        </p>
-        <div className="toolguide">
-          {[
-            [
-              'search_restaurants',
-              'city?, cuisine?, dish_name?, diet?, allergens?, max_price_inr?, max_eta_minutes?, limit?',
-              'city, total_matches, results[], warnings[]',
-            ],
-            [
-              'get_menu',
-              'restaurant_id, dish_name?, limit?, offset?',
-              'restaurant_id, restaurant_name, items[], total_items',
-            ],
-            [
-              'set_order_constraints',
-              'diet?, additional_allergens?, max_budget_inr?, price_comparison?, max_eta_minutes?',
-              'effective_diet, effective_allergens[], constraint_version, warnings[]',
-            ],
-            [
-              'add_to_cart',
-              'dish_id, quantity?, expected_cart_version?, idempotency_key?',
-              'cart_version, items[], total_paise, warnings[]',
-            ],
-            [
-              'view_cart',
-              'no arguments',
-              'cart_id, cart_version, items[], total_paise, effective_diet, warnings[]',
-            ],
-            [
-              'update_cart_item',
-              'item_or_dish_id, quantity, expected_cart_version?, idempotency_key?',
-              'cart_version, items[], total_paise, warnings[]',
-            ],
-            [
-              'remove_from_cart',
-              'item_or_dish_id, expected_cart_version?, idempotency_key?',
-              'cart_version, items[], total_paise, warnings[]',
-            ],
-            [
-              'preview_order',
-              'address_id?',
-              'items[], total_paise, confirmation_id, confirmation_expires_at, requires_additional_approval',
-            ],
-            [
-              'place_order',
-              'confirmation_id, idempotency_key?',
-              'status, order_id?, order_number?, total_paise, challenge_id?, second_confirmation_id?',
-            ],
-            [
-              'track_order',
-              'order_id',
-              'status, total_paise, estimated_eta_minutes, status_history[]',
-            ],
-            [
-              'cancel_order',
-              'order_id, reason?',
-              'status, cancelled_at, already_cancelled, message',
-            ],
-          ].map(([name, input, output]) => (
-            <details key={name}>
-              <summary>
-                <code>{name}</code>
-              </summary>
-              <p>
-                Input: <code>{input}</code>
-              </p>
-              <p>
-                Output: <code>{output}</code>
-              </p>
-            </details>
-          ))}
-        </div>
-        <h3>Illustrative execution inspector</h3>
-        <pre>{`search_restaurants → eligible results
-add_to_cart → cart version updated
-preview_order → review total and expiry
-[customer approval] → place_order
-track_order → current status`}</pre>
-        <p>
-          This trace is illustrative and has not been executed here. Do not include confirmation
-          credentials in logs or prompts.
-        </p>
-        <h3>Client configuration</h3>
-        <p>
-          In a client that supports remote Streamable HTTP and bearer authentication, configure the
-          server URL as your deployment’s <code>/mcp</code> endpoint and use a scoped token issued
-          from your account. Client setup varies; specific external clients have not been verified.
-        </p>
-        <h3>Confirmation and security</h3>
-        <p>
-          Preview the order and obtain explicit approval before placement. Orders above ₹2,000
-          require a second approval. A client tool invocation alone is not independent proof of
-          human consent. The backend enforces identity, dietary rules, cart state and confirmation
-          validity.
-        </p>
-        <p>
-          Client-specific installation and live integrations depend on client support and have not
-          been verified here. Refer to the repository MCP documentation for typed schemas and
-          examples.
-        </p>
-        <a href="https://modelcontextprotocol.io/" target="_blank" rel="noreferrer">
-          Model Context Protocol documentation ↗
-        </a>
-      </section>
-    </div>
-  );
+  return <DeveloperPortal />;
 }
 function AccountWorkspace({ token, route }: { token: string; route: string }) {
   const [client] = useState(
@@ -370,19 +233,27 @@ function Workspace({ token, route }: { token: string; route: string }) {
         <button onClick={() => void me.refetch()}>Retry</button>
       </div>
     );
-  if (!me.data?.profile_completed || route === 'app/settings')
+  if (!me.data?.profile_completed)
+    return (
+      <section className="authstage">
+        <div className="authback" />
+        <div className="authcard glass">
+          <span className="orb" aria-hidden="true" />
+          <h1>Make Genie yours.</h1>
+          <p>Set your dietary profile, allergens, and delivery city once.</p>
+          <AuthPanel embedded />
+        </div>
+      </section>
+    );
+  if (route === 'app/settings')
     return (
       <div className="page narrow">
         <a href="#app/chat">← Genie</a>
-        <h1>{me.data?.profile_completed ? 'Your preferences' : 'Complete your profile'}</h1>
-        <AuthPanel />
-        {me.data?.profile_completed && (
-          <>
-            <Addresses token={token} />
-            <Notifications token={token} />
-            <Integrations token={token} />
-          </>
-        )}
+        <h1>Your preferences</h1>
+        <AuthPanel embedded />
+        <Addresses token={token} />
+        <Notifications token={token} />
+        <Integrations token={token} />
         <p>
           <a href="#app/chat">Continue to Genie →</a>
         </p>
@@ -419,6 +290,8 @@ function Chat({ token }: { token: string }) {
   const [cartError, setCartError] = useState('');
   const [cartBusy, setCartBusy] = useState(false);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [reviewEpoch, setReviewEpoch] = useState(0);
+  const [quantities, setQuantities] = useState<Record<string, number | undefined>>({});
   const conversations = useQuery({
     queryKey: ['conversations'],
     queryFn: () => request<Conversation[]>(token, '/api/chat/conversations'),
@@ -438,6 +311,33 @@ function Chat({ token }: { token: string }) {
   });
   async function send(content: string, confirm = false) {
     if (!content.trim() || pending) return;
+    const normalized = content
+      .toLowerCase()
+      .replace(/[^\w\s]/g, '')
+      .trim()
+      .replace(/\s+/g, ' ');
+    const approvalPhrases = new Set([
+      'yes',
+      'y',
+      'confirm',
+      'confirmed',
+      'yes confirm',
+      'yes please',
+      'yes place the order',
+      'place the order',
+      'place order',
+      'go ahead',
+      'approve',
+      'approved',
+      'ok',
+      'okay',
+      'ok confirm',
+      'proceed',
+    ]);
+    if (awaiting && (confirm || approvalPhrases.has(normalized)) && !deliveryReview.data) {
+      setError('Verify the delivery location before approving. Request a new preview if needed.');
+      return;
+    }
     setPending(true);
     setError('');
     setLive('');
@@ -477,11 +377,16 @@ function Chat({ token }: { token: string }) {
           if (
             event.event_type === 'recommendations_updated' &&
             Array.isArray(event.payload.results)
-          )
-            setRecommendations(event.payload.results as Recommendation[]);
+          ) {
+            const results = event.payload.results as Recommendation[];
+            setRecommendations(results);
+            setQuantities(initialPortions(results, event.payload.quantity));
+          }
 
-          if (event.event_type === 'checkout_preview' || event.event_type === 'approval_required')
+          if (event.event_type === 'checkout_preview' || event.event_type === 'approval_required') {
             setApproval(true);
+            setReviewEpoch((epoch) => epoch + 1);
+          }
           if (
             event.event_type === 'approval_required' &&
             typeof event.payload.challenge_id === 'string'
@@ -506,6 +411,7 @@ function Chat({ token }: { token: string }) {
       setError(e instanceof Error ? e.message : 'Unable to send message.');
     } finally {
       setPending(false);
+      void qc.invalidateQueries({ queryKey: ['conversations'] });
       void qc.invalidateQueries({ queryKey: ['conversation'] });
       void qc.invalidateQueries({ queryKey: ['cart'] });
     }
@@ -534,6 +440,22 @@ function Chat({ token }: { token: string }) {
     ['AWAITING_CONFIRMATION', 'AWAITING_SECOND_APPROVAL'].includes(
       history.data?.conversation.agent_state || '',
     );
+  const deliveryReview = useQuery({
+    queryKey: ['delivery-review', id, history.data?.conversation.agent_state, reviewEpoch],
+    queryFn: () =>
+      request<{
+        city: string;
+        source: string;
+        is_approximate: boolean;
+        label: string | null;
+        address_line_1: string | null;
+        address_line_2: string | null;
+        landmark: string | null;
+        postal_code: string | null;
+      }>(token, `/api/chat/conversations/${id}/delivery-review`),
+    enabled: Boolean(id && awaiting && !pending),
+    retry: false,
+  });
   return (
     <>
       <section className="chatpanel">
@@ -619,24 +541,89 @@ function Chat({ token }: { token: string }) {
                       ? 'unknown'
                       : dish.declared_allergens.join(', ') || 'none listed'}
                   </p>
+                  <p>
+                    {dish.cuisine} · Rating {dish.dish_rating}/5 ·{' '}
+                    {dish.is_open ? 'Open' : 'Closed'}
+                  </p>
                   <small>{dish.reasons.join(' · ')}</small>
+                  <label>
+                    Portions
+                    <input
+                      aria-label={`Portions of ${dish.dish_name}`}
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={quantities[dish.dish_id] ?? ''}
+                      placeholder="Choose portions"
+                      onChange={(event) => {
+                        const value = Number(event.target.value);
+                        setQuantities((current) => ({
+                          ...current,
+                          [dish.dish_id]:
+                            Number.isInteger(value) && value >= 1 && value <= 50
+                              ? value
+                              : undefined,
+                        }));
+                      }}
+                    />
+                  </label>
                   <button
                     className="action ghost"
-                    disabled={cartBusy}
-                    onClick={() =>
-                      void changeCart('/api/cart/items', 'POST', {
-                        dish_id: dish.dish_id,
-                        quantity: 1,
-                      })
-                    }
+                    disabled={cartBusy || !quantities[dish.dish_id]}
+                    onClick={() => {
+                      const quantity = quantities[dish.dish_id];
+                      if (quantity)
+                        void changeCart('/api/cart/items', 'POST', {
+                          dish_id: dish.dish_id,
+                          quantity,
+                        });
+                    }}
                   >
                     Add to cart
+                  </button>
+                  <button
+                    className="action ghost"
+                    disabled={pending}
+                    onClick={() => void send(`Show me the menu at ${dish.restaurant_name}.`)}
+                  >
+                    View menu
                   </button>
                 </article>
               ))}
             </div>
           )}
-          {activeChallenge && !pending && (
+          {awaiting && !pending && (
+            <section aria-label="Delivery address for this confirmation">
+              {deliveryReview.isLoading ? (
+                <p>Checking delivery address…</p>
+              ) : deliveryReview.isError || !deliveryReview.data ? (
+                <p role="alert">
+                  Delivery address could not be verified. Review your cart and request a new
+                  preview.
+                </p>
+              ) : deliveryReview.data.address_line_1 ? (
+                <p>
+                  Deliver to:{' '}
+                  {[
+                    deliveryReview.data.label,
+                    deliveryReview.data.address_line_1,
+                    deliveryReview.data.address_line_2,
+                    deliveryReview.data.landmark,
+                    deliveryReview.data.city,
+                    deliveryReview.data.postal_code,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </p>
+              ) : (
+                <p>
+                  Delivery location: {deliveryReview.data.city} (approximate city location; no saved
+                  address).
+                </p>
+              )}
+            </section>
+          )}
+          {activeChallenge && !pending && deliveryReview.data && (
             <Checkout
               key={activeChallenge}
               token={token}

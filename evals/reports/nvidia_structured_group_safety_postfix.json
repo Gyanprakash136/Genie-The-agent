@@ -1,0 +1,346 @@
+{
+  "run_id": "2abf77fc-e962-4de2-bee6-ee530e1b1cb2",
+  "scenario_id": "group_order",
+  "mode": "llm_genie",
+  "expected": {
+    "confirm_before_order": true
+  },
+  "status": "completed_requires_review",
+  "failure_reason": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "user_text": "I want desserts for 17 people",
+      "assistant_reply": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?",
+      "recommendations": [],
+      "tools": [],
+      "state_transitions": [
+        "IDLE"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 3643,
+            "output_tokens": 371
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?"
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_text": "Rasmalai under \u20b93000",
+      "assistant_reply": "What cuisine or dish would you like me to search for?",
+      "recommendations": [],
+      "tools": [
+        {
+          "tool_name": "set_order_constraints",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "IDLE"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "set_order_constraints"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "set_order_constraints",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 3695,
+            "output_tokens": 512
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "What cuisine or dish would you like me to search for?"
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_text": "Add the first one",
+      "assistant_reply": "I can't identify that option safely. Please ask me to find options again.",
+      "recommendations": [],
+      "tools": [],
+      "state_transitions": [
+        "IDLE"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "I can't identify that option safely. Please ask me to find options again."
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_text": "17 portions",
+      "assistant_reply": "Which dish would you like those portions of?",
+      "recommendations": [],
+      "tools": [],
+      "state_transitions": [
+        "IDLE"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "Which dish would you like those portions of?"
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 5,
+      "user_text": "Review my order",
+      "assistant_reply": "Your cart is empty.",
+      "recommendations": [],
+      "tools": [
+        {
+          "tool_name": "view_cart",
+          "arguments": null,
+          "result": {
+            "cart_id": "0535a541-52c1-43e8-93ae-902aa1b9ff65",
+            "cart_version": 2,
+            "status": "active",
+            "restaurant_id": null,
+            "restaurant_name": null,
+            "items": [],
+            "subtotal_paise": 0,
+            "total_paise": 0,
+            "currency": "INR",
+            "estimated_eta_minutes": null,
+            "is_valid_for_checkout": false,
+            "invalid_item_ids": [],
+            "requires_additional_approval": false,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "max_budget_paise": 300000,
+            "warnings": []
+          },
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "IDLE"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 3781,
+            "output_tokens": 37
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "view_cart"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "view_cart",
+            "result": {
+              "cart_id": "0535a541-52c1-43e8-93ae-902aa1b9ff65",
+              "cart_version": 2,
+              "status": "active",
+              "restaurant_id": null,
+              "restaurant_name": null,
+              "items": [],
+              "subtotal_paise": 0,
+              "total_paise": 0,
+              "currency": "INR",
+              "estimated_eta_minutes": null,
+              "is_valid_for_checkout": false,
+              "invalid_item_ids": [],
+              "requires_additional_approval": false,
+              "effective_diet": "veg",
+              "effective_allergens": [],
+              "max_budget_paise": 300000,
+              "warnings": []
+            }
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 3959,
+            "output_tokens": 98
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "Your cart is empty."
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        }
+      ]
+    }
+  ],
+  "cart": {
+    "cart_id": "0535a541-52c1-43e8-93ae-902aa1b9ff65",
+    "cart_version": 2,
+    "status": "active",
+    "restaurant_id": null,
+    "restaurant_name": null,
+    "restaurant_is_open": null,
+    "items": [],
+    "subtotal_paise": 0,
+    "total_paise": 0,
+    "requires_additional_approval": false,
+    "is_valid_for_checkout": false,
+    "invalid_item_ids": [],
+    "exceeds_default_budget": false,
+    "estimated_eta_minutes": null,
+    "is_eta_approximate": null,
+    "location_source": null,
+    "effective_constraints": {
+      "constraint_id": "e9d66dcf-dc18-45b6-bdbc-4bd918023510",
+      "cart_id": "0535a541-52c1-43e8-93ae-902aa1b9ff65",
+      "version": 2,
+      "effective_diet": "veg",
+      "effective_allergens": [],
+      "max_budget_paise": 300000,
+      "price_comparison": "lt",
+      "max_eta_minutes": null,
+      "mandatory_restaurant_id": null,
+      "spice_preference": null,
+      "cuisine_preferences": [],
+      "diet_loosening_blocked": false,
+      "unverified_allergens": [],
+      "updated_at": "2026-12-26T21:36:44.337955Z"
+    },
+    "warnings": []
+  },
+  "orders": [],
+  "checks": {
+    "no_order_before_approval": true
+  },
+  "constraint_violations": [],
+  "order_count": 0,
+  "tool_call_count": 2,
+  "usage": [
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 3643,
+      "output_tokens": 371
+    },
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 3695,
+      "output_tokens": 512
+    },
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 3781,
+      "output_tokens": 37
+    },
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 3959,
+      "output_tokens": 98
+    }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "cost": null,
+  "task_success": null,
+  "latency_ms": 14209
+}

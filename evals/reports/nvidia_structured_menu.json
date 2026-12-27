@@ -1,0 +1,503 @@
+{
+  "run_id": "f244036d-269f-41b8-a53b-6f28b58e837d",
+  "scenario_id": "restaurant_menu",
+  "mode": "llm_genie",
+  "expected": {},
+  "status": "completed_requires_review",
+  "failure_reason": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "user_text": "Find a vegetarian dish",
+      "assistant_reply": "Here are the top matching options:\n1. Dabeli (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~23 min; veg; rating 4.9/5; listed allergens: peanut, gluten\n2. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n3. Vada Pav (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.3/5; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact.",
+      "recommendations": [
+        {
+          "dish_id": "D2718",
+          "dish_name": "Dabeli (Large)",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "cuisine": "Street Food",
+          "price_paise": 9200,
+          "estimated_eta_minutes": 23,
+          "dietary_category": "veg",
+          "declared_allergens": [
+            "peanut",
+            "gluten"
+          ]
+        },
+        {
+          "dish_id": "D2721",
+          "dish_name": "Pani Puri (Special)",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "cuisine": "Street Food",
+          "price_paise": 9200,
+          "estimated_eta_minutes": 28,
+          "dietary_category": "veg",
+          "declared_allergens": [
+            "gluten"
+          ]
+        },
+        {
+          "dish_id": "D2712",
+          "dish_name": "Vada Pav (Large)",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "cuisine": "Street Food",
+          "price_paise": 9200,
+          "estimated_eta_minutes": 25,
+          "dietary_category": "veg",
+          "declared_allergens": [
+            "gluten",
+            "peanut"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "tool_name": "set_order_constraints",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        },
+        {
+          "tool_name": "search_restaurants",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "RECOMMENDING"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "set_order_constraints"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "set_order_constraints",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 3638,
+            "output_tokens": 113
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "search_restaurants"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "search_restaurants",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 4358,
+            "output_tokens": 507
+          }
+        },
+        {
+          "event_type": "recommendations_updated",
+          "payload": {
+            "city": "Bengaluru",
+            "total_matches": 358,
+            "results": [
+              {
+                "dish_id": "D2718",
+                "dish_name": "Dabeli (Large)",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "cuisine": "Street Food",
+                "is_open": true,
+                "restaurant_rating": 4.4,
+                "dish_rating": 4.9,
+                "price_paise": 9200,
+                "price_inr": 92.0,
+                "dietary_category": "veg",
+                "is_jain_friendly": false,
+                "declared_allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "spice_level": 2,
+                "prep_time_minutes": 10,
+                "estimated_eta_minutes": 23,
+                "reasons": [
+                  "Matches veg dietary requirement",
+                  "High dish rating (4.9/5.0)"
+                ]
+              },
+              {
+                "dish_id": "D2721",
+                "dish_name": "Pani Puri (Special)",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "cuisine": "Street Food",
+                "is_open": true,
+                "restaurant_rating": 4.4,
+                "dish_rating": 4.7,
+                "price_paise": 9200,
+                "price_inr": 92.0,
+                "dietary_category": "veg",
+                "is_jain_friendly": false,
+                "declared_allergens": [
+                  "gluten"
+                ],
+                "spice_level": 2,
+                "prep_time_minutes": 15,
+                "estimated_eta_minutes": 28,
+                "reasons": [
+                  "Matches veg dietary requirement",
+                  "High dish rating (4.7/5.0)"
+                ]
+              },
+              {
+                "dish_id": "D2712",
+                "dish_name": "Vada Pav (Large)",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "cuisine": "Street Food",
+                "is_open": true,
+                "restaurant_rating": 4.4,
+                "dish_rating": 4.3,
+                "price_paise": 9200,
+                "price_inr": 92.0,
+                "dietary_category": "veg",
+                "is_jain_friendly": false,
+                "declared_allergens": [
+                  "gluten",
+                  "peanut"
+                ],
+                "spice_level": 3,
+                "prep_time_minutes": 12,
+                "estimated_eta_minutes": 25,
+                "reasons": [
+                  "Matches veg dietary requirement",
+                  "High dish rating (4.3/5.0)"
+                ]
+              }
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "Here are the top matching options:\n1. Dabeli (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~23 min; veg; rating 4.9/5; listed allergens: peanut, gluten\n2. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n3. Vada Pav (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.3/5; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact."
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "RECOMMENDING"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_text": "Show the first restaurant's menu",
+      "assistant_reply": "Menu for Urban Junction 109:\nBhel Puri: \u20b992.00\nBhel Puri: \u20b9138.00\nVada Pav: \u20b9138.00\nPani Puri (Regular): \u20b992.00\nDabeli (Regular): \u20b9115.00",
+      "recommendations": [],
+      "tools": [
+        {
+          "tool_name": "get_menu",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "RECOMMENDING"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "RECOMMENDING"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "get_menu"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "get_menu",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "Menu for Urban Junction 109:\nBhel Puri: \u20b992.00\nBhel Puri: \u20b9138.00\nVada Pav: \u20b9138.00\nPani Puri (Regular): \u20b992.00\nDabeli (Regular): \u20b9115.00"
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "RECOMMENDING"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_text": "Add the first one",
+      "assistant_reply": "Added 1 portion(s) of Bhel Puri from Urban Junction 109 to your cart.",
+      "recommendations": [],
+      "tools": [
+        {
+          "tool_name": "get_menu",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        },
+        {
+          "tool_name": "add_to_cart",
+          "arguments": null,
+          "result": {
+            "cart_id": "4252b4c4-d3d2-48d8-a5e5-3626a37e8445",
+            "cart_version": 3,
+            "status": "active",
+            "restaurant_id": "R109",
+            "restaurant_name": "Urban Junction 109",
+            "items": [
+              {
+                "item_id": "b6bdb026-a908-44fe-856a-8bee17a120b5",
+                "dish_id": "D2701",
+                "dish_name": "Bhel Puri",
+                "quantity": 1,
+                "unit_price_paise": 9200,
+                "line_total_paise": 9200,
+                "is_eligible": true
+              }
+            ],
+            "subtotal_paise": 9200,
+            "total_paise": 9200,
+            "currency": "INR",
+            "estimated_eta_minutes": 23,
+            "is_valid_for_checkout": true,
+            "invalid_item_ids": [],
+            "requires_additional_approval": false,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "max_budget_paise": null,
+            "warnings": []
+          },
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "CART_EDITING"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "RECOMMENDING"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "get_menu"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "get_menu",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "add_to_cart"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "add_to_cart",
+            "result": {
+              "cart_id": "4252b4c4-d3d2-48d8-a5e5-3626a37e8445",
+              "cart_version": 3,
+              "status": "active",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "items": [
+                {
+                  "item_id": "b6bdb026-a908-44fe-856a-8bee17a120b5",
+                  "dish_id": "D2701",
+                  "dish_name": "Bhel Puri",
+                  "quantity": 1,
+                  "unit_price_paise": 9200,
+                  "line_total_paise": 9200,
+                  "is_eligible": true
+                }
+              ],
+              "subtotal_paise": 9200,
+              "total_paise": 9200,
+              "currency": "INR",
+              "estimated_eta_minutes": 23,
+              "is_valid_for_checkout": true,
+              "invalid_item_ids": [],
+              "requires_additional_approval": false,
+              "effective_diet": "veg",
+              "effective_allergens": [],
+              "max_budget_paise": null,
+              "warnings": []
+            }
+          }
+        },
+        {
+          "event_type": "cart_updated",
+          "payload": {
+            "cart_id": "4252b4c4-d3d2-48d8-a5e5-3626a37e8445",
+            "cart_version": 3,
+            "status": "active",
+            "restaurant_id": "R109",
+            "restaurant_name": "Urban Junction 109",
+            "items": [
+              {
+                "item_id": "b6bdb026-a908-44fe-856a-8bee17a120b5",
+                "dish_id": "D2701",
+                "dish_name": "Bhel Puri",
+                "quantity": 1,
+                "unit_price_paise": 9200,
+                "line_total_paise": 9200,
+                "is_eligible": true
+              }
+            ],
+            "subtotal_paise": 9200,
+            "total_paise": 9200,
+            "currency": "INR",
+            "estimated_eta_minutes": 23,
+            "is_valid_for_checkout": true,
+            "invalid_item_ids": [],
+            "requires_additional_approval": false,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "max_budget_paise": null,
+            "warnings": []
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "Added 1 portion(s) of Bhel Puri from Urban Junction 109 to your cart."
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "CART_EDITING"
+          }
+        }
+      ]
+    }
+  ],
+  "cart": {
+    "cart_id": "4252b4c4-d3d2-48d8-a5e5-3626a37e8445",
+    "cart_version": 3,
+    "status": "active",
+    "restaurant_id": "R109",
+    "restaurant_name": "Urban Junction 109",
+    "restaurant_is_open": true,
+    "items": [
+      {
+        "item_id": "b6bdb026-a908-44fe-856a-8bee17a120b5",
+        "dish_id": "D2701",
+        "dish_name": "Bhel Puri",
+        "quantity": 1,
+        "cart_unit_price_paise": 9200,
+        "current_unit_price_paise": 9200,
+        "price_changed": false,
+        "line_total_paise": 9200,
+        "prep_time_minutes": 10,
+        "is_eligible": true,
+        "rejection_code": null,
+        "rejection_reason": null
+      }
+    ],
+    "subtotal_paise": 9200,
+    "total_paise": 9200,
+    "requires_additional_approval": false,
+    "is_valid_for_checkout": true,
+    "invalid_item_ids": [],
+    "exceeds_default_budget": false,
+    "estimated_eta_minutes": 23,
+    "is_eta_approximate": true,
+    "location_source": "city_centroid_fallback",
+    "effective_constraints": {
+      "constraint_id": "d9c8b639-5a85-4014-9947-b30c03d4b84c",
+      "cart_id": "4252b4c4-d3d2-48d8-a5e5-3626a37e8445",
+      "version": 2,
+      "effective_diet": "veg",
+      "effective_allergens": [],
+      "max_budget_paise": null,
+      "price_comparison": "lte",
+      "max_eta_minutes": null,
+      "mandatory_restaurant_id": null,
+      "spice_preference": null,
+      "cuisine_preferences": [],
+      "diet_loosening_blocked": false,
+      "unverified_allergens": [],
+      "updated_at": "2026-12-26T21:34:09.498080Z"
+    },
+    "warnings": []
+  },
+  "orders": [],
+  "checks": {},
+  "constraint_violations": [],
+  "order_count": 0,
+  "tool_call_count": 5,
+  "usage": [
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 3638,
+      "output_tokens": 113
+    },
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 4358,
+      "output_tokens": 507
+    }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "cost": null,
+  "task_success": null,
+  "latency_ms": 7392
+}

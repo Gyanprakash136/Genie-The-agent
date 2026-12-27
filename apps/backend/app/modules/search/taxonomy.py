@@ -76,7 +76,7 @@ def extract_requested_category(dish_name: str | None) -> str | None:
 
 
 _DESSERT_SENTENCE_RE = re.compile(
-    r"\b(?:desserts?|mithai|something\s+sweet|sweet\s+dish(?:es)?)\b",
+    r"\b(?:desserts?|mithai|sweets|something\s+sweet|sweet\s+dish(?:es)?)\b",
     re.IGNORECASE,
 )
 

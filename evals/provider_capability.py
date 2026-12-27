@@ -1,4 +1,4 @@
-"""Run non-commerce capability checks against the configured free Numes model."""
+"""Run harmless capability checks against a configured free provider."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import httpx
 from app.core.config import Settings
 from app.infrastructure.llm.compatible_provider import (
     NUMES_FREE_MODEL,
+    NVIDIA_MODELS,
     CompatibleProvider,
 )
 from app.infrastructure.llm.schemas import (
@@ -23,16 +24,27 @@ from app.infrastructure.llm.schemas import (
 )
 
 
-async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None:
-    if path.exists():
+async def main(
+    path: Path, *, provider_name: str = "numes", only_tool: bool = False, delay: float = 0
+) -> None:
+    if await asyncio.to_thread(path.exists):
         raise FileExistsError("Choose a new report path to preserve prior results.")
-    settings = Settings(llm_provider="numes")
-    key = settings.numes_api_key or settings.lume_api_key
-    if not key or settings.selected_llm_model != NUMES_FREE_MODEL:
-        raise SystemExit("The free Numes model and credential must be configured.")
-    result: dict = {"provider": "numes", "model": NUMES_FREE_MODEL, "checks": {}}
+    settings = Settings(llm_provider=provider_name)
+    if provider_name == "nvidia":
+        key, model = settings.nvidia_api_key, settings.selected_llm_model
+        if not model or model not in NVIDIA_MODELS:
+            raise SystemExit("Select an approved NVIDIA model.")
+        if not settings.nvidia_free_tier_confirmed:
+            raise SystemExit("Confirm free-only NVIDIA account access before running inference.")
+    else:
+        key, model = settings.numes_api_key or settings.lume_api_key, NUMES_FREE_MODEL
+        if settings.selected_llm_model != model:
+            raise SystemExit("The free Numes model must be configured.")
+    if not key:
+        raise SystemExit("The requested provider credential must be configured.")
+    result: dict = {"provider": provider_name, "model": model, "checks": {}}
     options = LLMOptions(
-        model=NUMES_FREE_MODEL, max_output_tokens=256, timeout_seconds=45
+        model=model, max_output_tokens=2048 if provider_name == "nvidia" else 256, timeout_seconds=45
     )
     tools = [
         LLMToolDefinition(
@@ -47,7 +59,7 @@ async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None
     ]
     async with httpx.AsyncClient(timeout=45) as client:
         provider = CompatibleProvider(
-            provider="numes", api_key=key.get_secret_value(), http_client=client
+            provider=provider_name, api_key=key.get_secret_value(), http_client=client
         )
         provider._max_retries = 0
 
@@ -86,9 +98,7 @@ async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None
             chunks = [
                 chunk
                 async for chunk in provider.stream(
-                    messages=[
-                        LLMMessage(role="user", content="Reply with exactly OK.")
-                    ],
+                    messages=[LLMMessage(role="user", content="Reply with exactly OK.")],
                     tools=[],
                     options=options,
                 )
@@ -104,16 +114,13 @@ async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None
                     content="Use get_test_temperature for Pune. Do not guess.",
                 )
             ]
-            first = await provider.generate(
-                messages=messages, tools=tools, options=options
-            )
+            first = await provider.generate(messages=messages, tools=tools, options=options)
             if (
                 len(first.tool_calls) != 1
                 or first.tool_calls[0].name != "get_test_temperature"
                 or not isinstance(first.tool_calls[0].parsed_arguments, dict)
                 or not isinstance(first.tool_calls[0].parsed_arguments.get("city"), str)
-                or first.tool_calls[0].parsed_arguments.get("city", "").casefold()
-                != "pune"
+                or first.tool_calls[0].parsed_arguments.get("city", "").casefold() != "pune"
             ):
                 raise ValueError("Invalid structured tool call")
             call = first.tool_calls[0]
@@ -135,9 +142,7 @@ async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None
             )
             if delay:
                 await asyncio.sleep(delay)
-            second = await provider.generate(
-                messages=messages, tools=tools, options=options
-            )
+            second = await provider.generate(messages=messages, tools=tools, options=options)
             if not second.text.strip():
                 raise ValueError("No response to function result")
             result["checks"]["function_result_submission"] = {"status": "passed"}
@@ -152,15 +157,12 @@ async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None
             )
             if delay:
                 await asyncio.sleep(delay)
-            third = await provider.generate(
-                messages=messages, tools=tools, options=options
-            )
+            third = await provider.generate(messages=messages, tools=tools, options=options)
             if (
                 not third.tool_calls
                 or third.tool_calls[0].name != "get_test_temperature"
                 or not isinstance(third.tool_calls[0].parsed_arguments, dict)
-                or str(third.tool_calls[0].parsed_arguments.get("city", "")).casefold()
-                != "chennai"
+                or str(third.tool_calls[0].parsed_arguments.get("city", "")).casefold() != "chennai"
             ):
                 raise ValueError("No valid second tool call")
             result["checks"]["multi_turn_tool_call"] = {"status": "passed"}
@@ -170,22 +172,26 @@ async def main(path: Path, *, only_tool: bool = False, delay: float = 0) -> None
             await check("text_completion", text)
             await check("streaming", streaming)
         await check("structured_function_call", function_call)
-    result["checks"].setdefault(
-        "function_result_submission", {"status": "not_verified"}
-    )
+    result["checks"].setdefault("function_result_submission", {"status": "not_verified"})
     result["checks"].setdefault("multi_turn_tool_call", {"status": "not_verified"})
     result["checks"]["rate_limit_behavior"] = {"status": "not_tested"}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, indent=2) + "\n")
+    await asyncio.to_thread(path.parent.mkdir, parents=True, exist_ok=True)
+    await asyncio.to_thread(path.write_text, json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--provider", choices=("numes", "nvidia"), default="numes")
     parser.add_argument("--only-tool", action="store_true")
     parser.add_argument("--delay", type=float, default=0)
     args = parser.parse_args()
     asyncio.run(
-        main(args.output, only_tool=args.only_tool, delay=max(0, min(args.delay, 30)))
+        main(
+            args.output,
+            provider_name=args.provider,
+            only_tool=args.only_tool,
+            delay=max(0, min(args.delay, 30)),
+        )
     )

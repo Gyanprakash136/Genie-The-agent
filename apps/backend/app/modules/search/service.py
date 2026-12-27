@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.core.config import Settings
+from app.infrastructure.database.enums import PriceComparison
 from app.modules.cart.repository import CartRepository
 from app.modules.identity.repository import IdentityRepository
 from app.modules.identity.schemas import AuthPrincipal
@@ -27,6 +28,11 @@ from app.modules.search.taxonomy import (
     extract_requested_category,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
+
+
+def unit_price_ceiling(total_paise: int, quantity: int, comparison: PriceComparison) -> int:
+    """Convert an integer-paise total budget to an inclusive per-unit ceiling."""
+    return (total_paise - (1 if comparison == PriceComparison.LT else 0)) // quantity
 
 
 class SearchService:
@@ -146,8 +152,14 @@ class SearchService:
             dish_name=repo_dish_name,
             cuisine=repo_cuisine,
             min_price_paise=request.min_price_paise,
-            max_price_paise=constraints.max_price_paise,
-            price_comparison=constraints.price_comparison,
+            max_price_paise=(
+                unit_price_ceiling(
+                    constraints.max_price_paise, request.quantity, constraints.price_comparison
+                )
+                if constraints.max_price_paise is not None
+                else None
+            ),
+            price_comparison=PriceComparison.LTE,
             min_rating=request.min_rating,
         )
 
@@ -212,7 +224,7 @@ class SearchService:
                 dish_dietary_category=cand.dietary_category,
                 dish_is_jain_friendly=cand.is_jain_friendly,
                 dish_allergens=cand.allergens,
-                dish_price_paise=cand.price_paise,
+                dish_price_paise=cand.price_paise * request.quantity,
                 eta_minutes=eta.delivery_eta_minutes,
                 constraints=constraints,
             )
@@ -230,7 +242,7 @@ class SearchService:
             ranked = compute_recommendation_score(
                 dish_rating=cand.dish_rating,
                 restaurant_rating=cand.restaurant_rating,
-                price_paise=cand.price_paise,
+                price_paise=cand.price_paise * request.quantity,
                 max_reference_price_paise=max_ref_price,
                 eta_minutes=eta.delivery_eta_minutes,
                 max_reference_eta_minutes=max_ref_eta,
@@ -241,7 +253,8 @@ class SearchService:
                 weights=weights,
                 effective_diet=constraints.effective_diet.value,
                 restricted_allergens=constraints.restricted_allergens,
-                within_explicit_price=constraints.max_price_paise is not None,
+                within_explicit_price=constraints.max_price_paise is not None
+                and request.quantity == 1,
                 within_explicit_eta=constraints.max_eta_minutes is not None,
                 lexical_relevance=lex_rel,
             )
@@ -268,7 +281,12 @@ class SearchService:
                     is_eta_approximate=eta.is_approximate,
                     exceeds_default_budget=elig.exceeds_default_budget,
                     recommendation_score=ranked.score,
-                    reasons=ranked.reasons,
+                    reasons=ranked.reasons
+                    + (
+                        [f"Total for {request.quantity} portions is within the order budget"]
+                        if request.quantity > 1 and constraints.max_price_paise is not None
+                        else []
+                    ),
                 )
             )
 

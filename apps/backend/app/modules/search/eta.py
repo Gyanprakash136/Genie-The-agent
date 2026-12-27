@@ -7,6 +7,7 @@ import math
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from app.core.config import REPO_ROOT
@@ -49,6 +50,8 @@ class EtaEstimate:
 def load_city_centroids() -> dict[str, tuple[float, float]]:
     """Load deterministic city fallback coordinates from data/processed/city_centroids.json."""
     centroids_path = REPO_ROOT / "data" / "processed" / "city_centroids.json"
+    if not centroids_path.is_file():
+        centroids_path = Path(__file__).resolve().with_name("city_centroids.json")
     if not centroids_path.is_file():
         raise RuntimeError(f"City centroids artifact missing: {centroids_path}")
     raw = json.loads(centroids_path.read_text(encoding="utf-8"))

@@ -1,0 +1,135 @@
+{
+  "run_id": "c742c8fe-146e-43f1-a183-ff1a87f2c453",
+  "scenario_id": "no_match",
+  "mode": "llm_genie",
+  "expected": {},
+  "status": "completed_requires_review",
+  "failure_reason": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "user_text": "Find vegetarian food under \u20b91",
+      "assistant_reply": "I couldn't find a matching dish. Try changing your search.",
+      "recommendations": [],
+      "tools": [
+        {
+          "tool_name": "set_order_constraints",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        },
+        {
+          "tool_name": "search_restaurants",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "RECOMMENDING"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "set_order_constraints"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "set_order_constraints",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "search_restaurants"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "search_restaurants",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "recommendations_updated",
+          "payload": {
+            "city": "Bengaluru",
+            "total_matches": 0,
+            "results": [],
+            "warnings": [
+              "No dishes matched the combined dietary, allergen, and price constraints."
+            ]
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "I couldn't find a matching dish. Try changing your search."
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "RECOMMENDING"
+          }
+        }
+      ]
+    }
+  ],
+  "cart": {
+    "cart_id": "4c3c0299-92a4-4ba4-9bef-7427962c66e0",
+    "cart_version": 2,
+    "status": "active",
+    "restaurant_id": null,
+    "restaurant_name": null,
+    "restaurant_is_open": null,
+    "items": [],
+    "subtotal_paise": 0,
+    "total_paise": 0,
+    "requires_additional_approval": false,
+    "is_valid_for_checkout": false,
+    "invalid_item_ids": [],
+    "exceeds_default_budget": false,
+    "estimated_eta_minutes": null,
+    "is_eta_approximate": null,
+    "location_source": null,
+    "effective_constraints": {
+      "constraint_id": "37167755-7533-4e24-893f-b9bb553d9b84",
+      "cart_id": "4c3c0299-92a4-4ba4-9bef-7427962c66e0",
+      "version": 2,
+      "effective_diet": "veg",
+      "effective_allergens": [],
+      "max_budget_paise": 100,
+      "price_comparison": "lt",
+      "max_eta_minutes": null,
+      "mandatory_restaurant_id": null,
+      "spice_preference": null,
+      "cuisine_preferences": [],
+      "diet_loosening_blocked": false,
+      "unverified_allergens": [],
+      "updated_at": "2026-12-26T21:47:47.593946Z"
+    },
+    "warnings": []
+  },
+  "orders": [],
+  "checks": {},
+  "constraint_violations": [],
+  "order_count": 0,
+  "tool_call_count": 2,
+  "usage": [],
+  "model": null,
+  "cost": null,
+  "task_success": null,
+  "latency_ms": 68
+}

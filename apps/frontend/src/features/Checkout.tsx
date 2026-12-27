@@ -20,6 +20,7 @@ type Preview = {
   estimated_eta_minutes: number;
   delivery_city: string;
   delivery_location_source: string;
+  delivery_address_id?: string | null;
   confirmation_expires_at: string;
   requires_additional_approval: boolean;
   warnings: string[];
@@ -67,7 +68,14 @@ export function Checkout({
   const [address, setAddress] = useState('');
   const [previewAddress, setPreviewAddress] = useState('');
   const [addresses, setAddresses] = useState<
-    { id: string; label: string; address_line_1: string; city: string }[]
+    {
+      id: string;
+      label: string;
+      address_line_1: string;
+      address_line_2?: string | null;
+      city: string;
+      postal_code?: string | null;
+    }[]
   >([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -265,6 +273,29 @@ export function Checkout({
                 <strong>Total payable</strong>
                 <strong>{money(preview.total_paise)}</strong>
               </div>
+              {preview.delivery_address_id &&
+              addresses.find((a) => a.id === preview.delivery_address_id) ? (
+                <p>
+                  Deliver to:{' '}
+                  {addresses
+                    .filter((a) => a.id === preview.delivery_address_id)
+                    .map((a) =>
+                      [a.label, a.address_line_1, a.address_line_2, a.city, a.postal_code]
+                        .filter(Boolean)
+                        .join(', '),
+                    )}
+                </p>
+              ) : preview.delivery_address_id ||
+                preview.delivery_location_source === 'default_address' ||
+                preview.delivery_location_source === 'explicit_address' ? (
+                <p role="alert">
+                  Delivery address unavailable. Refresh the preview before confirming.
+                </p>
+              ) : (
+                <p>
+                  Delivery location: {preview.delivery_city} ({preview.delivery_location_source})
+                </p>
+              )}
               <label>
                 Delivery location{' '}
                 <select value={address} onChange={(e) => setAddress(e.target.value)}>
@@ -308,7 +339,18 @@ export function Checkout({
               </button>{' '}
               <button
                 className="action accent"
-                disabled={busy || uncertain || address !== previewAddress}
+                disabled={
+                  busy ||
+                  uncertain ||
+                  address !== previewAddress ||
+                  Boolean(
+                    (preview.delivery_address_id ||
+                      preview.delivery_location_source === 'default_address' ||
+                      preview.delivery_location_source === 'explicit_address') &&
+                    (!preview.delivery_address_id ||
+                      !addresses.some((a) => a.id === preview.delivery_address_id)),
+                  )
+                }
                 onClick={() => void place(preview.confirmation_id)}
               >
                 Confirm order

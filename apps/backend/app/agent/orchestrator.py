@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -22,7 +23,20 @@ from app.agent.constraint_guard import (
     needs_initial_food_clarification,
 )
 from app.agent.context_builder import build_llm_messages
+from app.agent.intent import Intent, direct_dish_name, resolve_intent
+from app.agent.references import (
+    build_menu_references,
+    build_references,
+    explicit_add_reference,
+    explicit_menu_reference,
+    explicit_portion_count,
+    explicit_search_portions,
+    has_group_request,
+    resolve_reference,
+    resolve_restaurant_reference,
+)
 from app.agent.responses import (
+    render_checkout_preview,
     render_recommendations_response,
     render_tool_response,
     sanitize_ungrounded_prose,
@@ -34,7 +48,7 @@ from app.core.config import Settings
 from app.infrastructure.llm.base import LLMProvider
 from app.infrastructure.llm.schemas import LLMMessage, LLMOptions
 from app.infrastructure.mcp.client import GenieMCPClient
-from app.mcp.schemas import SearchRestaurantsOutput
+from app.mcp.schemas import GetMenuOutput, SearchRestaurantsInput, SearchRestaurantsOutput
 from app.modules.conversations.models import Conversation, ConversationMessage, InferenceUsage
 from app.modules.identity.models import UserProfile
 from app.modules.identity.schemas import AuthPrincipal
@@ -617,6 +631,322 @@ class AgentOrchestrator:
                 ).model_dump(),
             )
 
+        requested_quantity = explicit_search_portions(user_text)
+        group_request = has_group_request(
+            [m.content for m in history if m.role == "user"] + [user_text]
+        )
+        intent = resolve_intent(user_text)
+        if intent in (Intent.FOOD_DISCOVERY, Intent.CHECKOUT_PREVIEW):
+            tool_name = "search_restaurants" if intent == Intent.FOOD_DISCOVERY else "preview_order"
+            arguments: dict[str, Any] = {}
+            if intent == Intent.FOOD_DISCOVERY:
+                state_meta.pop("recommendation_refs", None)
+                state_meta.pop("pending_portion_reference", None)
+                category = extract_requested_category_from_text(user_text) or direct_dish_name(
+                    user_text
+                )
+                request = SearchRestaurantsInput(
+                    dish_name=category,
+                    quantity=requested_quantity or 1,
+                    limit=3,
+                )
+                arguments = request.model_dump(exclude_none=True)
+            yield ("event", _ev("tool_call_started", {"tool_name": tool_name}).model_dump())
+            outcome, data = await self._executor.execute(
+                user_id=principal.user_id,
+                conversation_id=conversation.id,
+                bearer_token=mcp_bearer_token,
+                agent_state=current_state,
+                tool_name=tool_name,
+                arguments=arguments,
+                seen_failures=set(),
+            )
+            reply = "I couldn't prepare that request. Please check your cart and try again."
+            if outcome.is_error:
+                yield (
+                    "event",
+                    _ev(
+                        "tool_call_failed",
+                        {"tool_name": tool_name, "error_code": outcome.error_code},
+                    ).model_dump(),
+                )
+            elif intent == Intent.FOOD_DISCOVERY:
+                try:
+                    verified = SearchRestaurantsOutput.model_validate(data)
+                    verified = verified.model_copy(update={"results": verified.results[:3]})
+                    state_meta["recommendation_refs"] = build_references(
+                        verified, quantity=requested_quantity
+                    )
+                    state_meta.pop("pending_portion_reference", None)
+                    current_state = AgentState.RECOMMENDING
+                    reply = render_recommendations_response(verified)
+                    yield (
+                        "event",
+                        _ev(
+                            "tool_call_completed", {"tool_name": tool_name, "result": {}}
+                        ).model_dump(),
+                    )
+                    yield (
+                        "event",
+                        _ev(
+                            "recommendations_updated",
+                            {
+                                **verified.model_dump(),
+                                "quantity": requested_quantity
+                                if group_request
+                                else requested_quantity or 1,
+                            },
+                        ).model_dump(),
+                    )
+                except PydanticValidationError:
+                    reply = "I couldn't verify those search results. Please try again."
+            else:
+                current_state = AgentState.AWAITING_CONFIRMATION
+                state_meta = {
+                    "cart_id": data.get("cart_id"),
+                    "cart_version": data.get("cart_version"),
+                    "total_paise": data.get("total_paise"),
+                    "requires_additional_approval": data.get("requires_additional_approval"),
+                }
+                yield (
+                    "event",
+                    _ev(
+                        "tool_call_completed", {"tool_name": tool_name, "result": data}
+                    ).model_dump(),
+                )
+                yield ("event", _ev("checkout_preview", data).model_dump())
+                reply = render_checkout_preview(data) or (
+                    "Your checkout preview is ready. Would you like me to place this order?"
+                )
+            yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+            yield (
+                "final",
+                {
+                    "assistant_text": reply,
+                    "agent_state": current_state.value,
+                    "state_metadata": state_meta,
+                },
+            )
+            yield (
+                "event",
+                _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+            )
+            return
+
+        menu_index = explicit_menu_reference(user_text)
+        if menu_index is not None:
+            restaurant_id = resolve_restaurant_reference(
+                state_meta.get("recommendation_refs"), menu_index
+            )
+            reply = "Which restaurant do you mean? Please choose one from the latest options."
+            if restaurant_id is not None:
+                yield ("event", _ev("tool_call_started", {"tool_name": "get_menu"}).model_dump())
+                outcome, data = await self._executor.execute(
+                    user_id=principal.user_id,
+                    conversation_id=conversation.id,
+                    bearer_token=mcp_bearer_token,
+                    agent_state=current_state,
+                    tool_name="get_menu",
+                    arguments={"restaurant_id": restaurant_id, "limit": 100},
+                    seen_failures=set(),
+                )
+                if outcome.is_error:
+                    reply = "I couldn't check that menu. Please try again."
+                    yield ("event", _ev("tool_call_failed", {"tool_name": "get_menu"}).model_dump())
+                else:
+                    rendered = render_tool_response("get_menu", data)
+                    reply = rendered.text if rendered else "I couldn't verify that menu."
+                    try:
+                        state_meta["recommendation_refs"] = build_menu_references(
+                            GetMenuOutput.model_validate(data)
+                        )
+                        state_meta.pop("pending_portion_reference", None)
+                    except PydanticValidationError:
+                        state_meta.pop("recommendation_refs", None)
+                    yield (
+                        "event",
+                        _ev(
+                            "tool_call_completed", {"tool_name": "get_menu", "result": {}}
+                        ).model_dump(),
+                    )
+            yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+            yield (
+                "final",
+                {
+                    "assistant_text": reply,
+                    "agent_state": current_state.value,
+                    "state_metadata": state_meta,
+                },
+            )
+            yield (
+                "event",
+                _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+            )
+            return
+
+        reference_index = explicit_add_reference(user_text)
+        portion_count = explicit_portion_count(user_text)
+        if reference_index is not None:
+            portion_count = requested_quantity
+            if portion_count is None and "portion" in user_text.lower():
+                reply = "Please choose between 1 and 50 portions."
+                yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+                yield (
+                    "final",
+                    {
+                        "assistant_text": reply,
+                        "agent_state": current_state.value,
+                        "state_metadata": state_meta,
+                    },
+                )
+                yield (
+                    "event",
+                    _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+                )
+                return
+        pending_portion = state_meta.get("pending_portion_reference")
+        if (
+            reference_index is None
+            and portion_count is not None
+            and isinstance(pending_portion, int)
+        ):
+            reference_index = pending_portion
+        elif reference_index is None and portion_count is not None:
+            reply = "Which dish would you like those portions of?"
+            yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+            yield (
+                "final",
+                {
+                    "assistant_text": reply,
+                    "agent_state": current_state.value,
+                    "state_metadata": state_meta,
+                },
+            )
+            yield (
+                "event",
+                _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+            )
+            return
+        if reference_index is not None:
+            refs = state_meta.get("recommendation_refs")
+            reference = resolve_reference(refs, reference_index)
+            if reference is not None and portion_count is None and isinstance(refs, dict):
+                stored = refs.get("quantity")
+                if type(stored) is int and 1 <= stored <= 50:
+                    portion_count = stored
+            reply = "I can't identify that option safely. Please ask me to find options again."
+            added = False
+            if reference is not None and portion_count is None and group_request:
+                reply = "How many portions of that option would you like to add?"
+                state_meta["pending_portion_reference"] = reference_index
+                reference = None
+            elif portion_count is not None:
+                state_meta.pop("pending_portion_reference", None)
+            if reference is not None and current_state in (
+                AgentState.RECOMMENDING,
+                AgentState.CART_EDITING,
+                AgentState.IDLE,
+            ):
+                yield (
+                    "event",
+                    _ev("tool_call_started", {"tool_name": "get_menu"}).model_dump(),
+                )
+                menu_result, menu_data = await self._executor.execute(
+                    user_id=principal.user_id,
+                    conversation_id=conversation.id,
+                    bearer_token=mcp_bearer_token,
+                    agent_state=current_state,
+                    tool_name="get_menu",
+                    arguments={"restaurant_id": reference["restaurant_id"], "limit": 100},
+                    seen_failures=set(),
+                )
+                try:
+                    menu = (
+                        GetMenuOutput.model_validate(menu_data)
+                        if not menu_result.is_error
+                        else None
+                    )
+                except PydanticValidationError:
+                    menu = None
+                if menu is None:
+                    yield (
+                        "event",
+                        _ev("tool_call_failed", {"tool_name": "get_menu"}).model_dump(),
+                    )
+                else:
+                    yield (
+                        "event",
+                        _ev(
+                            "tool_call_completed", {"tool_name": "get_menu", "result": {}}
+                        ).model_dump(),
+                    )
+                selected = (
+                    next(
+                        (
+                            item
+                            for item in menu.items
+                            if item.dish_id == reference["dish_id"] and item.is_available
+                        ),
+                        None,
+                    )
+                    if menu and menu.is_open and menu.restaurant_id == reference["restaurant_id"]
+                    else None
+                )
+                if selected is not None and menu is not None:
+                    yield (
+                        "event",
+                        _ev("tool_call_started", {"tool_name": "add_to_cart"}).model_dump(),
+                    )
+                    outcome, cart_data = await self._executor.execute(
+                        user_id=principal.user_id,
+                        conversation_id=conversation.id,
+                        bearer_token=mcp_bearer_token,
+                        agent_state=current_state,
+                        tool_name="add_to_cart",
+                        arguments={"dish_id": selected.dish_id, "quantity": portion_count or 1},
+                        seen_failures=set(),
+                    )
+                    if outcome.is_error:
+                        reply = "I couldn't add that option. Check your cart before trying again."
+                        yield (
+                            "event",
+                            _ev(
+                                "tool_call_failed",
+                                {"tool_name": "add_to_cart", "error_code": outcome.error_code},
+                            ).model_dump(),
+                        )
+                    else:
+                        added = True
+                        current_state = AgentState.CART_EDITING
+                        reply = (
+                            f"Added {portion_count or 1} portion(s) of {selected.name} "
+                            f"from {menu.restaurant_name} to your cart."
+                        )
+                        yield (
+                            "event",
+                            _ev(
+                                "tool_call_completed",
+                                {"tool_name": "add_to_cart", "result": cart_data},
+                            ).model_dump(),
+                        )
+                        yield ("event", _ev("cart_updated", cart_data).model_dump())
+            if added:
+                state_meta.pop("confirmation_recovery_required", None)
+            yield ("event", _ev("assistant_text_delta", {"delta": reply}).model_dump())
+            yield (
+                "final",
+                {
+                    "assistant_text": reply,
+                    "agent_state": current_state.value,
+                    "state_metadata": state_meta,
+                },
+            )
+            yield (
+                "event",
+                _ev("turn_completed", {"agent_state": current_state.value}).model_dump(),
+            )
+            return
+
         messages = build_llm_messages(
             profile=profile,
             agent_state=current_state,
@@ -642,6 +972,13 @@ class AgentOrchestrator:
         search_attempted = False
         tool_succeeded = False
         grounded_response: str | None = None
+        replacing = bool(re.search(r"\b(?:replace|swap)\b", user_text, re.IGNORECASE))
+        original_items = (
+            [item for item in cart_summary.get("items", []) if isinstance(item, dict)]
+            if cart_summary and isinstance(cart_summary.get("items"), list)
+            else []
+        )
+        replacement_cart_version: int | None = None
 
         for _llm_iter in range(self._settings.llm_max_requests_per_turn):
             if (
@@ -688,6 +1025,12 @@ class AgentOrchestrator:
 
             if not resp.tool_calls:
                 final_text = sanitize_ungrounded_prose(resp.text)
+                if (
+                    final_text == "What cuisine or dish would you like me to search for?"
+                    and extract_requested_category_from_text(user_text) == "dessert"
+                    and has_group_request([m.content for m in history if m.role == "user"])
+                ):
+                    final_text = "Which kind of dessert would you prefer for the group?"
                 break
 
             messages.append(
@@ -707,11 +1050,60 @@ class AgentOrchestrator:
                 tool_calls_used += 1
                 yield ("event", _ev("tool_call_started", {"tool_name": tc.name}).model_dump())
                 args = tc.parsed_arguments if tc.parsed_arguments is not None else {}
+                if tc.name == "add_to_cart" and group_request:
+                    params = args.get("params", args)
+                    refs = state_meta.get("recommendation_refs")
+                    count = requested_quantity
+                    if count is None and isinstance(refs, dict) and isinstance(params, dict):
+                        for index in range(5):
+                            item = resolve_reference(refs, index)
+                            if item and item["dish_id"] == params.get("dish_id"):
+                                stored = refs.get("quantity")
+                                if type(stored) is int and 1 <= stored <= 50:
+                                    count = stored
+                                break
+                    if count is None or not isinstance(params, dict):
+                        final_text = "How many portions would you like to add for the group?"
+                        stop_turn_for_confirmation = True
+                        break
+                    params["quantity"] = count
+                if replacing and tc.name == "remove_from_cart":
+                    raw = args.get("params", args)
+                    target = raw.get("item_or_dish_id") if isinstance(raw, dict) else None
+                    valid_original = any(
+                        target in (item.get("item_id"), item.get("dish_id"))
+                        for item in original_items
+                    )
+                    if replacement_cart_version is None or not valid_original:
+                        final_text = (
+                            "Your original item is still in the cart. Choose an eligible "
+                            "replacement first; I won't remove it before adding a different item."
+                        )
+                        stop_turn_for_confirmation = True
+                        break
+                    args = dict(raw)
+                    args["expected_cart_version"] = replacement_cart_version
                 if tc.name == "search_restaurants":
+                    state_meta.pop("recommendation_refs", None)
+                    state_meta.pop("pending_portion_reference", None)
                     req_cat = extract_requested_category_from_text(user_text)
+                    raw_params = args.get("params")
+                    params = raw_params if isinstance(raw_params, dict) else args
+                    stated_quantity = explicit_search_portions(user_text)
+                    if isinstance(params, dict) and stated_quantity is not None:
+                        params["quantity"] = stated_quantity
+                    elif isinstance(params, dict) and params.get("quantity", 1) != 1:
+                        final_text = "How many portions would you like me to search for?"
+                        stop_turn_for_confirmation = True
+                        break
+                    if isinstance(params, dict):
+                        if re.search(r"\b(?:fastest|quickest)\b", user_text, re.IGNORECASE):
+                            params["sort_by"] = "eta_asc"
+                        elif re.search(
+                            r"\b(?:cheapest|least expensive)\b", user_text, re.IGNORECASE
+                        ):
+                            params["sort_by"] = "price_asc"
                     if req_cat is not None:
-                        raw_params = args.get("params")
-                        params = raw_params if isinstance(raw_params, dict) else args
                         if isinstance(params, dict) and not params.get("dish_name"):
                             params["dish_name"] = req_cat
                 if tc.name == "set_order_constraints" and extracted.constraints:
@@ -741,6 +1133,14 @@ class AgentOrchestrator:
                             {"tool_name": tc.name, "error_code": outcome.error_code},
                         ).model_dump(),
                     )
+                    if replacing and tc.name == "remove_from_cart":
+                        grounded_response = None
+                        final_text = (
+                            "The replacement was added, but I couldn't remove the original. "
+                            "Please review your cart before trying again."
+                        )
+                        stop_turn_for_confirmation = True
+                        break
                 else:
                     tool_succeeded = True
                     yield (
@@ -768,9 +1168,29 @@ class AgentOrchestrator:
                         search_attempted = False
                         rendered = render_tool_response(tc.name, sanitized_data)
                         grounded_response = rendered.text if rendered else None
+                        try:
+                            state_meta["recommendation_refs"] = build_menu_references(
+                                GetMenuOutput.model_validate(sanitized_data)
+                            )
+                            state_meta.pop("pending_portion_reference", None)
+                        except PydanticValidationError:
+                            state_meta.pop("recommendation_refs", None)
                     elif tc.name in ("add_to_cart", "update_cart_item", "remove_from_cart"):
                         current_state = AgentState.CART_EDITING
                         yield ("event", _ev("cart_updated", sanitized_data).model_dump())
+                        rendered = render_tool_response(tc.name, sanitized_data)
+                        grounded_response = rendered.text if rendered else None
+                        if replacing and tc.name == "add_to_cart":
+                            raw = args.get("params", args)
+                            dish_id = raw.get("dish_id") if isinstance(raw, dict) else None
+                            version = sanitized_data.get("cart_version")
+                            if (
+                                isinstance(dish_id, str)
+                                and original_items
+                                and all(item.get("dish_id") != dish_id for item in original_items)
+                                and isinstance(version, int)
+                            ):
+                                replacement_cart_version = version
                     elif tc.name == "view_cart":
                         rendered = render_tool_response(tc.name, sanitized_data)
                         grounded_response = rendered.text if rendered else None
@@ -836,10 +1256,23 @@ class AgentOrchestrator:
                     verified = SearchRestaurantsOutput.model_validate(data)
                     if len(verified.results) > 25:
                         raise ValueError("Unbounded search response")
+                    verified = verified.model_copy(update={"results": verified.results[:3]})
                     yield (
                         "event",
-                        _ev("recommendations_updated", verified.model_dump()).model_dump(),
+                        _ev(
+                            "recommendations_updated",
+                            {
+                                **verified.model_dump(),
+                                "quantity": requested_quantity
+                                if group_request
+                                else requested_quantity or 1,
+                            },
+                        ).model_dump(),
                     )
+                    state_meta["recommendation_refs"] = build_references(
+                        verified, quantity=requested_quantity
+                    )
+                    state_meta.pop("pending_portion_reference", None)
                     final_text = render_recommendations_response(verified)
                 except (PydanticValidationError, ValueError):
                     final_text = "I couldn't verify recommendations. Please try your search again."

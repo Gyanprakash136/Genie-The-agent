@@ -18,3 +18,17 @@ All 11 tools are exposed on `/mcp` with typed Pydantic v2 input/output schemas a
 
 - **Monetary Units:** Inputs (`max_price_inr`, `max_budget_inr`) accept INR and convert to exact integer paise via `inr_to_paise`. Outputs report `price_paise` / `total_paise` (and `price_inr` where helpful).
 - **High-Value Orders (`total_paise > 200000`):** `place_order` returns `status="SECOND_APPROVAL_REQUIRED"` with `second_confirmation_id`, `challenge_id`, and `approval_review_url` on the first submission; the client must obtain explicit re-confirmation and call `place_order` with `second_confirmation_id`.
+
+## Complete generated schemas
+
+The frontend developer portal renders full input/output JSON Schemas from the backend Pydantic v2 models in `app/mcp/schemas.py`. Regenerate its source-controlled reference after schema changes:
+
+```bash
+uv run --project apps/backend python scripts/generate_mcp_tool_docs.py
+```
+
+Typed tools use the outer MCP argument envelope `{ "params": { ... } }`; `view_cart` takes `{}`, and `preview_order` permits omitted params. The generated reference displays both each inner params model and the complete nested input envelope. Always check `tools/list` on the target server for the live contract.
+
+Search supports the optional, backwards-compatible `quantity` (`1–50`, default `1`) and `sort_by` values `recommended`, `price_asc`, `rating_desc`, or `eta_asc`; default result limit is three. `max_price_inr` bounds the total amount for the requested quantity and `price_comparison` distinguishes strict `lt` from inclusive `lte`.
+
+Tool failures use MCP `isError=true` with JSON content containing `error.code`, `error.message`, `error.retryable`, `error.details`, and `request_id`. Unexpected errors are sanitized and do not expose stack traces.

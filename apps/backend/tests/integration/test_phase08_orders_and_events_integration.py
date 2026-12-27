@@ -35,6 +35,15 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 DATASET_DIR = REPO_ROOT / "twiggy_genie_v1"
 
+pytestmark = pytest.mark.skipif(
+    not (DATASET_DIR / "restaurants.json").is_file()
+    and os.environ.get("REQUIRE_DATASET_TESTS") != "1",
+    reason=(
+        "Private challenge dataset twiggy_genie_v1/ is not present; "
+        "provision authorized dataset or set REQUIRE_DATASET_TESTS=1."
+    ),
+)
+
 
 def _get_isolated_urls() -> tuple[str, str]:
     test_db = os.environ.get("TEST_DATABASE_URL")

@@ -433,6 +433,11 @@ class CheckoutService:
             is_eta_approximate=evaluated.is_eta_approximate,
             delivery_location_source=evaluated.location.source,
             delivery_city=evaluated.location.city,
+            delivery_address_id=(
+                evaluated.location.address_id
+                if principal.credential_type == "supabase_jwt"
+                else None
+            ),
             effective_constraints=CheckoutEffectiveConstraints(
                 effective_diet=evaluated.effective.effective_diet,
                 restricted_allergens=sorted(evaluated.effective.restricted_allergens),
@@ -533,10 +538,16 @@ class CheckoutService:
                 "Cart changed since preview; please generate a fresh preview."
             )
 
+        raw_source = conf.delivery_snapshot.get("source")
         raw_address_id = conf.delivery_snapshot.get("address_id")
+        if raw_source in ("default_address", "explicit_address") and not raw_address_id:
+            raise ConfirmationInvalidatedError(
+                "Saved delivery address is missing from checkout confirmation; "
+                "please generate a fresh preview."
+            )
         address_id = (
             uuid.UUID(str(raw_address_id))
-            if raw_address_id and conf.delivery_snapshot.get("source") == "explicit_address"
+            if raw_address_id and raw_source == "explicit_address"
             else None
         )
         raw_lat = conf.delivery_snapshot.get("latitude")

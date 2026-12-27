@@ -23,7 +23,7 @@ class SearchRestaurantsInput(BaseModel):
         default_factory=list, description="Additional allergens to exclude."
     )
     max_price_inr: float | None = Field(
-        default=None, ge=0, description="Maximum dish price in INR."
+        default=None, ge=0, description="Maximum total price in INR for the requested portions."
     )
     price_comparison: PriceComparison = Field(
         default=PriceComparison.LTE, description="'lt' (under) or 'lte' (up to)."
@@ -35,7 +35,17 @@ class SearchRestaurantsInput(BaseModel):
     spice_preference: int | None = Field(
         default=None, ge=1, le=5, description="Preferred spice level (1-5)."
     )
-    limit: int = Field(default=10, ge=1, le=25, description="Maximum results to return.")
+    quantity: int = Field(
+        default=1,
+        ge=1,
+        le=50,
+        description="Explicit number of portions; do not infer portions from group size.",
+    )
+    sort_by: Literal["recommended", "price_asc", "rating_desc", "eta_asc"] = Field(
+        default="recommended",
+        description="Requested ranking: recommended, cheapest, highest rated, or fastest.",
+    )
+    limit: int = Field(default=3, ge=1, le=25, description="Maximum results to return.")
 
 
 class McpDishMatch(BaseModel):

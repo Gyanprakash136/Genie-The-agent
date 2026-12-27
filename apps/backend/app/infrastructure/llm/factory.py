@@ -25,16 +25,20 @@ def create_llm_provider(
             api_key=settings.groq_api_key.get_secret_value(),
             http_client=http_client,
         )
-    if provider in ("gemini", "numes"):
+    if provider in ("gemini", "numes", "nvidia"):
         if provider == "gemini" and not settings.gemini_free_tier_confirmed:
             raise LLMConfigurationError(
                 "Verify the Gemini project and model are free tier before enabling Gemini."
             )
-        key = (
-            settings.gemini_api_key
-            if provider == "gemini"
-            else (settings.numes_api_key or settings.lume_api_key)
-        )
+        if provider == "nvidia" and not settings.nvidia_free_tier_confirmed:
+            raise LLMConfigurationError(
+                "Verify NVIDIA account inference is free before enabling NVIDIA."
+            )
+        key = {
+            "gemini": settings.gemini_api_key,
+            "numes": settings.numes_api_key or settings.lume_api_key,
+            "nvidia": settings.nvidia_api_key,
+        }[provider]
         if key is None:
             raise LLMConfigurationError(f"{provider.upper()}_API_KEY is not configured.")
         return CompatibleProvider(

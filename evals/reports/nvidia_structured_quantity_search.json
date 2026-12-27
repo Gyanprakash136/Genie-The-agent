@@ -1,0 +1,123 @@
+{
+  "run_id": "73423193-0ab8-490d-b21c-5b35545adb2f",
+  "scenario_id": "quantity_search",
+  "mode": "llm_genie",
+  "expected": {},
+  "status": "completed_requires_review",
+  "failure_reason": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "user_text": "Find 3 portions of vegetarian food under \u20b9300, no peanuts",
+      "assistant_reply": "What cuisine or dish would you like me to search for?",
+      "recommendations": [],
+      "tools": [
+        {
+          "tool_name": "set_order_constraints",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "IDLE"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "set_order_constraints"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "set_order_constraints",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "usage_updated",
+          "payload": {
+            "provider": "nvidia",
+            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "input_tokens": 3653,
+            "output_tokens": 512
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "What cuisine or dish would you like me to search for?"
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        }
+      ]
+    }
+  ],
+  "cart": {
+    "cart_id": "914f971b-1681-41a3-ac6b-9920002b1999",
+    "cart_version": 2,
+    "status": "active",
+    "restaurant_id": null,
+    "restaurant_name": null,
+    "restaurant_is_open": null,
+    "items": [],
+    "subtotal_paise": 0,
+    "total_paise": 0,
+    "requires_additional_approval": false,
+    "is_valid_for_checkout": false,
+    "invalid_item_ids": [],
+    "exceeds_default_budget": false,
+    "estimated_eta_minutes": null,
+    "is_eta_approximate": null,
+    "location_source": null,
+    "effective_constraints": {
+      "constraint_id": "ce03b85a-a521-496e-a1bf-a41c3d0a8b89",
+      "cart_id": "914f971b-1681-41a3-ac6b-9920002b1999",
+      "version": 2,
+      "effective_diet": "veg",
+      "effective_allergens": [
+        "peanut"
+      ],
+      "max_budget_paise": 30000,
+      "price_comparison": "lt",
+      "max_eta_minutes": null,
+      "mandatory_restaurant_id": null,
+      "spice_preference": null,
+      "cuisine_preferences": [],
+      "diet_loosening_blocked": false,
+      "unverified_allergens": [],
+      "updated_at": "2026-12-26T21:34:08.394075Z"
+    },
+    "warnings": []
+  },
+  "orders": [],
+  "checks": {},
+  "constraint_violations": [],
+  "order_count": 0,
+  "tool_call_count": 1,
+  "usage": [
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "input_tokens": 3653,
+      "output_tokens": 512
+    }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "cost": null,
+  "task_success": null,
+  "latency_ms": 5923
+}

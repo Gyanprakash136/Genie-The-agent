@@ -387,6 +387,10 @@ async def scenario_run(
                     e["_after_second_approval"] = True
                 events.extend(second)
                 turns.append(_extract_turn_record(len(turns) + 1, second_text, second))
+        for text in scenario.get("post_approval_turns", []):
+            followup = await stream_turn(client, base, token, cid, text)
+            events.extend(followup)
+            turns.append(_extract_turn_record(len(turns) + 1, text, followup))
         cart_response = await client.get(f"{base}/api/cart", headers=headers)
         cart_response.raise_for_status()
         orders_response = await client.get(f"{base}/api/orders", headers=headers)

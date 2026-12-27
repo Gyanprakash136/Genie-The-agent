@@ -1,0 +1,254 @@
+{
+  "run_id": "746c8821-5d10-4731-8554-d3cf77335a99",
+  "scenario_id": "quantity_search",
+  "mode": "llm_genie",
+  "expected": {},
+  "status": "completed_requires_review",
+  "failure_reason": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "user_text": "Find 3 portions of vegetarian food under \u20b9300, no peanuts",
+      "assistant_reply": "Here are the top matching options:\n1. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n2. Pani Puri (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.0/5; listed allergens: gluten\n3. Pav Bhaji (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~31 min; veg; rating 4.0/5; listed allergens: gluten, dairy\nListed allergens do not guarantee the absence of cross-contact.",
+      "recommendations": [
+        {
+          "dish_id": "D2721",
+          "dish_name": "Pani Puri (Special)",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "cuisine": "Street Food",
+          "price_paise": 9200,
+          "estimated_eta_minutes": 28,
+          "dietary_category": "veg",
+          "declared_allergens": [
+            "gluten"
+          ]
+        },
+        {
+          "dish_id": "D2707",
+          "dish_name": "Pani Puri (Regular)",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "cuisine": "Street Food",
+          "price_paise": 9200,
+          "estimated_eta_minutes": 25,
+          "dietary_category": "veg",
+          "declared_allergens": [
+            "gluten"
+          ]
+        },
+        {
+          "dish_id": "D2724",
+          "dish_name": "Pav Bhaji (Regular)",
+          "restaurant_id": "R109",
+          "restaurant_name": "Urban Junction 109",
+          "cuisine": "Street Food",
+          "price_paise": 9200,
+          "estimated_eta_minutes": 31,
+          "dietary_category": "veg",
+          "declared_allergens": [
+            "gluten",
+            "dairy"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "tool_name": "set_order_constraints",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        },
+        {
+          "tool_name": "search_restaurants",
+          "arguments": null,
+          "result": {},
+          "error_code": null
+        }
+      ],
+      "state_transitions": [
+        "RECOMMENDING"
+      ],
+      "events": [
+        {
+          "event_type": "turn_started",
+          "payload": {
+            "agent_state": "IDLE"
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "set_order_constraints"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "set_order_constraints",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "tool_call_started",
+          "payload": {
+            "tool_name": "search_restaurants"
+          }
+        },
+        {
+          "event_type": "tool_call_completed",
+          "payload": {
+            "tool_name": "search_restaurants",
+            "result": {}
+          }
+        },
+        {
+          "event_type": "recommendations_updated",
+          "payload": {
+            "city": "Bengaluru",
+            "total_matches": 5,
+            "results": [
+              {
+                "dish_id": "D2721",
+                "dish_name": "Pani Puri (Special)",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "cuisine": "Street Food",
+                "is_open": true,
+                "restaurant_rating": 4.4,
+                "dish_rating": 4.7,
+                "price_paise": 9200,
+                "price_inr": 92.0,
+                "dietary_category": "veg",
+                "is_jain_friendly": false,
+                "declared_allergens": [
+                  "gluten"
+                ],
+                "spice_level": 2,
+                "prep_time_minutes": 15,
+                "estimated_eta_minutes": 28,
+                "reasons": [
+                  "Matches veg dietary requirement",
+                  "No overlap with declared peanut restriction",
+                  "High dish rating (4.7/5.0)",
+                  "Total for 3 portions is within the order budget"
+                ]
+              },
+              {
+                "dish_id": "D2707",
+                "dish_name": "Pani Puri (Regular)",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "cuisine": "Street Food",
+                "is_open": true,
+                "restaurant_rating": 4.4,
+                "dish_rating": 4.0,
+                "price_paise": 9200,
+                "price_inr": 92.0,
+                "dietary_category": "veg",
+                "is_jain_friendly": false,
+                "declared_allergens": [
+                  "gluten"
+                ],
+                "spice_level": 3,
+                "prep_time_minutes": 12,
+                "estimated_eta_minutes": 25,
+                "reasons": [
+                  "Matches veg dietary requirement",
+                  "No overlap with declared peanut restriction",
+                  "Total for 3 portions is within the order budget"
+                ]
+              },
+              {
+                "dish_id": "D2724",
+                "dish_name": "Pav Bhaji (Regular)",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "cuisine": "Street Food",
+                "is_open": true,
+                "restaurant_rating": 4.4,
+                "dish_rating": 4.0,
+                "price_paise": 9200,
+                "price_inr": 92.0,
+                "dietary_category": "veg",
+                "is_jain_friendly": false,
+                "declared_allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "spice_level": 3,
+                "prep_time_minutes": 18,
+                "estimated_eta_minutes": 31,
+                "reasons": [
+                  "Matches veg dietary requirement",
+                  "No overlap with declared peanut restriction",
+                  "Total for 3 portions is within the order budget"
+                ]
+              }
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "event_type": "assistant_text_delta",
+          "payload": {
+            "delta": "Here are the top matching options:\n1. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n2. Pani Puri (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.0/5; listed allergens: gluten\n3. Pav Bhaji (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~31 min; veg; rating 4.0/5; listed allergens: gluten, dairy\nListed allergens do not guarantee the absence of cross-contact."
+          }
+        },
+        {
+          "event_type": "turn_completed",
+          "payload": {
+            "agent_state": "RECOMMENDING"
+          }
+        }
+      ]
+    }
+  ],
+  "cart": {
+    "cart_id": "762b6b02-0957-4734-b800-67c9e5d89fa9",
+    "cart_version": 2,
+    "status": "active",
+    "restaurant_id": null,
+    "restaurant_name": null,
+    "restaurant_is_open": null,
+    "items": [],
+    "subtotal_paise": 0,
+    "total_paise": 0,
+    "requires_additional_approval": false,
+    "is_valid_for_checkout": false,
+    "invalid_item_ids": [],
+    "exceeds_default_budget": false,
+    "estimated_eta_minutes": null,
+    "is_eta_approximate": null,
+    "location_source": null,
+    "effective_constraints": {
+      "constraint_id": "8e3e3fcc-2010-42b9-b040-ea8e61dcd24d",
+      "cart_id": "762b6b02-0957-4734-b800-67c9e5d89fa9",
+      "version": 2,
+      "effective_diet": "veg",
+      "effective_allergens": [
+        "peanut"
+      ],
+      "max_budget_paise": 30000,
+      "price_comparison": "lt",
+      "max_eta_minutes": null,
+      "mandatory_restaurant_id": null,
+      "spice_preference": null,
+      "cuisine_preferences": [],
+      "diet_loosening_blocked": false,
+      "unverified_allergens": [],
+      "updated_at": "2026-12-26T21:44:30.382312Z"
+    },
+    "warnings": []
+  },
+  "orders": [],
+  "checks": {},
+  "constraint_violations": [],
+  "order_count": 0,
+  "tool_call_count": 2,
+  "usage": [],
+  "model": null,
+  "cost": null,
+  "task_success": null,
+  "latency_ms": 195
+}

@@ -333,3 +333,44 @@ async def test_sesame_guard_blocks_conflicting_confirmation_flags() -> None:
     assert any(
         kind == "final" and "cannot verify" in body["assistant_text"] for kind, body in events
     )
+
+
+@pytest.mark.asyncio
+async def test_saved_address_confirmation_missing_address_id_fails_closed() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.modules.checkout.exceptions import ConfirmationInvalidatedError
+    from app.modules.checkout.schemas import PlaceOrderRequest
+    from app.modules.checkout.service import CheckoutService
+
+    user_id, cart_id = uuid.uuid4(), uuid.uuid4()
+    conf = SimpleNamespace(
+        id=uuid.uuid4(),
+        user_id=user_id,
+        cart_id=cart_id,
+        restaurant_id="R001",
+        cart_version=1,
+        consumed_at=None,
+        invalidated_at=None,
+        approval_stage="INITIAL_PENDING",
+        expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        delivery_snapshot={"source": "default_address", "city": "Bengaluru", "address_id": None},
+    )
+    cart = SimpleNamespace(id=cart_id, restaurant_id="R001", version=1)
+    svc = CheckoutService.__new__(CheckoutService)
+    svc._cart_repo = SimpleNamespace(
+        lock_user_row=AsyncMock(),
+        get_active_cart=AsyncMock(return_value=cart),
+    )
+    svc._checkout_repo = SimpleNamespace(
+        get_idempotent_order=AsyncMock(return_value=None),
+        get_confirmation_by_digest=AsyncMock(return_value=conf),
+    )
+    principal = SimpleNamespace(user_id=user_id)
+    with pytest.raises(ConfirmationInvalidatedError, match="missing from checkout confirmation"):
+        await svc.place_order(
+            principal=principal,
+            payload=PlaceOrderRequest(
+                confirmation_id="secret_confirmation_12345", idempotency_key="idem-1"
+            ),
+        )

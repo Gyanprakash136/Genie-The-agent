@@ -44,6 +44,25 @@ function setup() {
 }
 describe('checkout review (mocked API)', () => {
   beforeEach(() => vi.resetAllMocks());
+  it('shows the address bound to the preview before confirmation', async () => {
+    vi.mocked(request).mockImplementation(async (_token, path) => {
+      if (path === '/api/checkout/preview')
+        return {
+          ...preview,
+          delivery_address_id: 'addr-1',
+          delivery_location_source: 'default_address',
+        } as never;
+      if (path === '/api/me/addresses')
+        return [
+          { id: 'addr-1', label: 'Home', address_line_1: 'Example street', city: 'Pune' },
+        ] as never;
+      throw new Error('unexpected request');
+    });
+    setup();
+    await userEvent.setup().click(screen.getByRole('button', { name: /prepare checkout/i }));
+    expect(await screen.findByText(/Deliver to: Home, Example street, Pune/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm order' })).toBeEnabled();
+  });
   it('requires a distinct challenge approval before final high-value placement', async () => {
     vi.mocked(request).mockImplementation(async (_token, path) => {
       if (path === '/api/checkout/preview') return preview as never;

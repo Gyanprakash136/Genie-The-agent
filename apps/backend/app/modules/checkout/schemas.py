@@ -48,6 +48,7 @@ class CheckoutPreviewResponse(BaseModel):
     is_eta_approximate: bool
     delivery_location_source: str
     delivery_city: str
+    delivery_address_id: uuid.UUID | None = None
     effective_constraints: CheckoutEffectiveConstraints
     warnings: list[str]
     confirmation_id: str

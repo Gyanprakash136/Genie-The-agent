@@ -16,8 +16,8 @@
     "intents": 40
   },
   "import_metadata": {
-    "target_environment": "development",
-    "timestamp_utc": "2026-12-26T18:38:36.522845+00:00",
+    "target_environment": "testing",
+    "timestamp_utc": "2026-12-27T06:56:41.636553+00:00",
     "outcome": "seeded"
   }
 }

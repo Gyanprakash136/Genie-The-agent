@@ -34,7 +34,7 @@ SCENARIOS = [
         "id": "multi_turn_edit",
         "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
         "text": "Find a vegetarian dish.",
-        "turns": ["Find a vegetarian dish.", "Make it two."],
+        "turns": ["Find a vegetarian dish.", "Add the first one.", "Make it two."],
         "expect": {"diet_ok": True},
     },
     {
@@ -43,17 +43,31 @@ SCENARIOS = [
         "text": "Find a vegetarian dish for under ₹1.",
         "expect": {"diet_ok": True},
     },
+    {
+        "id": "dessert_discovery",
+        "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
+        "text": "Find me a dessert under ₹300.",
+        "expect": {"diet_ok": True},
+    },
+    {
+        "id": "group_discovery",
+        "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
+        "text": "I want desserts for 17 people.",
+        "turns": ["I want desserts for 17 people.", "Traditional sweets under ₹3000."],
+        "expect": {"diet_ok": True},
+    },
 ]
 
 
 def main_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--provider", required=True, choices=("numes", "gemini", "groq")
+        "--provider", required=True, choices=("numes", "gemini", "groq", "nvidia")
     )
     parser.add_argument("--model", required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--scenario", choices=[item["id"] for item in SCENARIOS])
     parser.add_argument(
         "--confirm-isolated-backend",
         action="store_true",
@@ -77,11 +91,15 @@ async def main(args: argparse.Namespace) -> None:
         raise SystemExit("Confirm the provider account and model use a free tier.")
     if args.provider == "numes" and args.model != "deepseek/deepseek-v4.1-flash:free":
         raise SystemExit("Numes comparison is restricted to the specified free model.")
+    if args.provider == "nvidia" and args.model != "nvidia/nemotron-3.5-super-vl-120b-a12b":
+        raise SystemExit("NVIDIA comparison is restricted to the approved model.")
     if args.output.exists():
         raise SystemExit("Output already exists; choose a new file.")
     results = []
     async with httpx.AsyncClient(timeout=httpx.Timeout(120, connect=10)) as client:
         for scenario in SCENARIOS:
+            if getattr(args, "scenario", None) and scenario["id"] != args.scenario:
+                continue
             record = await scenario_run(
                 client, args.base_url.rstrip("/"), scenario, False
             )

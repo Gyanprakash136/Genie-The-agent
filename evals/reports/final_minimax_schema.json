@@ -1,0 +1,8 @@
+{
+  "model": "minimaxai/minimax-m3.1-flash",
+  "tools": 11,
+  "timeout_seconds": 45,
+  "output_limit": 2048,
+  "error": "LLMTimeoutError",
+  "seconds": 45.21
+}

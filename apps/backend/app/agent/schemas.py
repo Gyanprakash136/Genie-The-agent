@@ -37,6 +37,17 @@ class ConversationDetailResponse(BaseModel):
     messages: list[ConversationMessageResponse]
 
 
+class DeliveryReviewResponse(BaseModel):
+    source: str
+    city: str
+    is_approximate: bool
+    label: str | None = None
+    address_line_1: str | None = None
+    address_line_2: str | None = None
+    landmark: str | None = None
+    postal_code: str | None = None
+
+
 class SendMessageRequest(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
     explicit_confirm: bool = False

@@ -70,11 +70,24 @@ jobs:
       - name: Run unit tests
         run: uv run pytest tests/unit
 
+      - name: Provision authorized dataset (trusted CI secret only)
+        if: ${{ secrets.TWIGGY_DATASET_ARCHIVE_URL != '' }}
+        working-directory: .
+        env:
+          TWIGGY_DATASET_ARCHIVE_URL: ${{ secrets.TWIGGY_DATASET_ARCHIVE_URL }}
+          TWIGGY_DATASET_ARCHIVE_SHA256: ${{ secrets.TWIGGY_DATASET_ARCHIVE_SHA256 }}
+        run: uv run --project apps/backend python scripts/provision_dataset.py
+
       - name: Run integration tests
         env:
           TEST_DATABASE_URL: postgresql+asyncpg://twiggy_test:twiggy_test_password@localhost:5432/twiggy_test
           TEST_REDIS_URL: redis://localhost:6379/0
-        run: uv run pytest tests/integration
+        run: |
+          if [ -f ../../twiggy_genie_v1/restaurants.json ]; then
+            REQUIRE_DATASET_TESTS=1 uv run pytest tests/integration
+          else
+            uv run pytest tests/integration
+          fi
 
   frontend:
     name: Frontend Lint, Typecheck, Tests & Build

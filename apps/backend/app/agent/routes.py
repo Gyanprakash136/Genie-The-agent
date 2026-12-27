@@ -13,6 +13,7 @@ from app.agent.schemas import (
     ConversationCreateRequest,
     ConversationDetailResponse,
     ConversationResponse,
+    DeliveryReviewResponse,
     SendMessageRequest,
 )
 from app.agent.service import AgentConversationService
@@ -22,7 +23,11 @@ from app.core.config import Settings
 from app.infrastructure.llm.factory import create_llm_provider
 from app.infrastructure.llm.schemas import LLMConfigurationError
 from app.infrastructure.mcp.client import GenieMCPClient
-from app.modules.identity.authorization import extract_bearer_token, require_authenticated_principal
+from app.modules.identity.authorization import (
+    extract_bearer_token,
+    require_authenticated_principal,
+    require_registered_customer,
+)
 from app.modules.identity.schemas import AuthPrincipal
 
 router = APIRouter(prefix="/api/chat", tags=["Genie Chat"])
@@ -109,6 +114,19 @@ async def get_conversation(
         principal=principal,
         conversation_id=conversation_id,
     )
+
+
+@router.get(
+    "/conversations/{conversation_id}/delivery-review",
+    response_model=DeliveryReviewResponse,
+    summary="Show the delivery address bound to a web customer's current confirmation",
+)
+async def get_delivery_review(
+    conversation_id: uuid.UUID,
+    principal: AuthPrincipal = Depends(require_registered_customer),
+    service: AgentConversationService = Depends(get_agent_service),
+) -> DeliveryReviewResponse:
+    return await service.get_delivery_review(principal=principal, conversation_id=conversation_id)
 
 
 @router.post(

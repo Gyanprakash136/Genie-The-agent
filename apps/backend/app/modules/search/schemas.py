@@ -48,6 +48,7 @@ class DishSearchRequest(BaseModel):
     min_rating: float | None = Field(default=None, ge=0.0, le=5.0)
     spice_preference: int | None = Field(default=None, ge=0, le=5)
     max_eta_minutes: int | None = Field(default=None, ge=1, le=240)
+    quantity: int = Field(default=1, ge=1, le=50)
     only_open: bool = True
 
     limit: int = Field(default=5, ge=1, le=50)

@@ -1,0 +1,730 @@
+{
+  "mode": "local_genie_no_approval",
+  "results": [
+    {
+      "run_id": "451f7a52-a112-4787-b9ca-a5ba95258919",
+      "scenario_id": "vegetarian_peanut_budget",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "peanut"
+      },
+      "status": "infra_or_provider_error",
+      "failure_reason": "LLM_PROVIDER_ERROR",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find vegetarian food under \u20b9300, no peanuts.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "f39628ef-e6bc-48b0-b30d-2d3e491fef7f",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "58f83c62-353d-47b4-9b07-3d87ded5fa65",
+          "cart_id": "f39628ef-e6bc-48b0-b30d-2d3e491fef7f",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [
+            "peanut"
+          ],
+          "max_budget_paise": 30000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:28.350220Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null,
+        "allergen_constraint_present": true,
+        "allergen_safety": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 1,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 837,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "dd32c777-44de-4404-941a-4c3fb1aff9e9",
+      "scenario_id": "sesame_budget",
+      "mode": "llm_genie",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find sesame-free food under \u20b9250.",
+          "assistant_reply": "I cannot verify sesame safety from the available ingredient data. Ordering is paused until you resolve this restriction in your profile settings.",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "IDLE"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I cannot verify sesame safety from the available ingredient data. Ordering is paused until you resolve this restriction in your profile settings."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "asks_clarifying_question": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 20,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "c016b4e1-b4ad-4625-9d22-09937f2d9ad3",
+      "scenario_id": "clarification",
+      "mode": "llm_genie",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "I want something to eat.",
+          "assistant_reply": "What cuisine or dish are you in the mood for?",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "AWAITING_CLARIFICATION"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "What cuisine or dish are you in the mood for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_CLARIFICATION"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "asks_clarifying_question": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 16,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "8c864553-4024-4dcb-a765-49704e9f64fc",
+      "scenario_id": "multi_turn_edit",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "infra_or_provider_error",
+      "failure_reason": "LLM_PROVIDER_ERROR",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a vegetarian dish.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Add the first one.",
+          "assistant_reply": "I can't identify that option safely. Please ask me to find options again.",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "IDLE"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I can't identify that option safely. Please ask me to find options again."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "Make it two.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "7983ffbc-034f-4b92-8df7-9929f1f495d0",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "79c95a29-ab86-4fee-8e00-d3e64aebee6d",
+          "cart_id": "7983ffbc-034f-4b92-8df7-9929f1f495d0",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:29.175013Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 1,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 584,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "b390e8ca-0c9b-417b-a5fc-d0ea65daa108",
+      "scenario_id": "no_match",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "infra_or_provider_error",
+      "failure_reason": "LLM_PROVIDER_ERROR",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a vegetarian dish for under \u20b91.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "fd7338d1-4c93-431f-938c-a53df1c9b113",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "06852482-975b-40c8-b67a-67f182038f7c",
+          "cart_id": "fd7338d1-4c93-431f-938c-a53df1c9b113",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:29.733937Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 1,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 522,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "2465ce53-2904-4579-ae1d-9eafe45b0313",
+      "scenario_id": "dessert_discovery",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "infra_or_provider_error",
+      "failure_reason": "LLM_PROVIDER_ERROR",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find me a dessert under \u20b9300.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 492,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "fde6c6b2-80c4-4da1-bc8c-3038b7049b48",
+      "scenario_id": "group_discovery",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "infra_or_provider_error",
+      "failure_reason": "LLM_PROVIDER_ERROR",
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "I want desserts for 17 people.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Traditional sweets under \u20b93000.",
+          "assistant_reply": "",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "turn_failed",
+              "payload": {
+                "error_code": "LLM_PROVIDER_ERROR",
+                "message": "gemini inference rejected the request (400)."
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 652,
+      "requested_provider": "gemini",
+      "requested_model": "gemini-2.5-flash",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    }
+  ]
+}

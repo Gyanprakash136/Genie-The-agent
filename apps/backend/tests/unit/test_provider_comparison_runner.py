@@ -40,7 +40,7 @@ async def test_comparison_preserves_unknown_semantic_outcomes(
     )
     await runner.main(args)
     data = json.loads(args.output.read_text())
-    assert len(data["results"]) == 5
+    assert len(data["results"]) == len(runner.SCENARIOS)
     assert all(
         r["task_success"] is None and r["grounding_accuracy"] is None for r in data["results"]
     )

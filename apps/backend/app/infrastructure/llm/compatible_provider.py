@@ -29,6 +29,11 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/compl
 GEMINI_NATIVE_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 NUMES_URL = "https://api.numes.ai/api/v1/chat/completions"
 NUMES_FREE_MODEL = "deepseek/deepseek-v4.1-flash:free"
+NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+NVIDIA_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+NVIDIA_MODELS = frozenset(
+    {NVIDIA_MODEL, "minimaxai/minimax-m3.1-flash", "moonshotai/kimi-k3.1-pro"}
+)
 
 
 def _sanitize_gemini_schema(schema: Any, defs: dict[str, Any] | None = None) -> Any:
@@ -74,7 +79,7 @@ class CompatibleProvider(GroqProvider):
     """Reuse bounded OpenAI-compatible transport; cost is unknown without billing evidence."""
 
     def __init__(self, *, provider: str, api_key: str, http_client: httpx.AsyncClient) -> None:
-        if provider not in ("gemini", "numes") or not api_key:
+        if provider not in ("gemini", "numes", "nvidia") or not api_key:
             raise LLMConfigurationError("A valid provider and API key are required.")
         self.provider_name = provider
         self._raw_api_key = api_key
@@ -82,7 +87,7 @@ class CompatibleProvider(GroqProvider):
         super().__init__(
             api_key=api_key,
             http_client=http_client,
-            base_url=GEMINI_URL if provider == "gemini" else NUMES_URL,
+            base_url={"gemini": GEMINI_URL, "numes": NUMES_URL, "nvidia": NVIDIA_URL}[provider],
         )
 
     def _validate_model(self, model: str) -> None:
@@ -90,6 +95,8 @@ class CompatibleProvider(GroqProvider):
             raise LLMConfigurationError("Numes is restricted to the configured free model.")
         if self.provider_name == "gemini" and not model.startswith("gemini-"):
             raise LLMConfigurationError("Configure an eligible Gemini model explicitly.")
+        if self.provider_name == "nvidia" and model not in NVIDIA_MODELS:
+            raise LLMConfigurationError("Configure the approved NVIDIA model explicitly.")
 
     def _build_body(
         self,
@@ -105,6 +112,10 @@ class CompatibleProvider(GroqProvider):
                 "max_price": {"prompt": 0, "completion": 0},
                 "require_parameters": bool(tools),
             }
+        if self.provider_name == "nvidia" and stream:
+            body["stream_options"] = {"include_usage": True}
+        if self.provider_name == "nvidia" and options.model == "minimaxai/minimax-m3.1-flash":
+            body["chat_template_kwargs"] = {"reasoning_effort": "low"}
         return body
 
     async def generate(
@@ -116,7 +127,15 @@ class CompatibleProvider(GroqProvider):
                 messages=messages, tools=tools, options=options
             )
         result = await super().generate(messages=messages, tools=tools, options=options)
-        return replace(result, usage=replace(result.usage, cost_type="unknown"))
+        return replace(
+            result,
+            usage=replace(result.usage, cost_type="unknown"),
+            tool_calls=(
+                [replace(call, provider_metadata=None) for call in result.tool_calls]
+                if self.provider_name == "nvidia"
+                else result.tool_calls
+            ),
+        )
 
     async def stream(
         self, *, messages: list[LLMMessage], tools: list[LLMToolDefinition], options: LLMOptions
@@ -134,7 +153,13 @@ class CompatibleProvider(GroqProvider):
             return
         async for chunk in super().stream(messages=messages, tools=tools, options=options):
             yield replace(
-                chunk, usage=replace(chunk.usage, cost_type="unknown") if chunk.usage else None
+                chunk,
+                usage=replace(chunk.usage, cost_type="unknown") if chunk.usage else None,
+                tool_calls=(
+                    [replace(call, provider_metadata=None) for call in chunk.tool_calls]
+                    if self.provider_name == "nvidia" and chunk.tool_calls
+                    else chunk.tool_calls
+                ),
             )
 
     def _build_gemini_native_body(

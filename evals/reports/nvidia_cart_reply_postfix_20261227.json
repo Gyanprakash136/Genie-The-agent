@@ -1,0 +1,717 @@
+{
+  "mode": "local_genie_no_approval",
+  "results": [
+    {
+      "run_id": "0a22d2e4-ef10-4114-bc56-3f748b98cf05",
+      "scenario_id": "multi_turn_edit",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a vegetarian dish.",
+          "assistant_reply": "Here are the top matching options:\n1. Dabeli (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~23 min; veg; rating 4.9/5; listed allergens: peanut, gluten\n2. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n3. Vada Pav (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.3/5; listed allergens: gluten, peanut\n4. Dabeli (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~31 min; veg; rating 4.4/5; listed allergens: peanut, gluten\n5. Vada Pav (Combo) \u2014 Urban Junction 109, \u20b9115.00, ETA ~31 min; veg; rating 4.7/5; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D2718",
+              "dish_name": "Dabeli (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2721",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2712",
+              "dish_name": "Vada Pav (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2722",
+              "dish_name": "Dabeli (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2713",
+              "dish_name": "Vada Pav (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 11500,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3499,
+                "output_tokens": 88
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 4997,
+                "output_tokens": 406
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 358,
+                "results": [
+                  {
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2712",
+                    "dish_name": "Vada Pav (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.3,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2722",
+                    "dish_name": "Dabeli (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 11500,
+                    "price_inr": 115.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n1. Dabeli (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~23 min; veg; rating 4.9/5; listed allergens: peanut, gluten\n2. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n3. Vada Pav (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.3/5; listed allergens: gluten, peanut\n4. Dabeli (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~31 min; veg; rating 4.4/5; listed allergens: peanut, gluten\n5. Vada Pav (Combo) \u2014 Urban Junction 109, \u20b9115.00, ETA ~31 min; veg; rating 4.7/5; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Add the first one.",
+          "assistant_reply": "Added Dabeli (Large) from Urban Junction 109 to your cart.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "get_menu",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "add_to_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "get_menu"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "get_menu",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "add_to_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "add_to_cart",
+                "result": {
+                  "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+                  "cart_version": 3,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Added Dabeli (Large) from Urban Junction 109 to your cart."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "Make it two.",
+          "assistant_reply": "Your cart is updated: 2 x Dabeli (Large). Total: \u20b9184.00.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "update_cart_item",
+              "arguments": null,
+              "result": {
+                "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+                "cart_version": 4,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3746,
+                "output_tokens": 264
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "update_cart_item"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "update_cart_item",
+                "result": {
+                  "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+                  "cart_version": 4,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 2,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 18400,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 18400,
+                  "total_paise": 18400,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+                "cart_version": 4,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 4096,
+                "output_tokens": 66
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Your cart is updated: 2 x Dabeli (Large). Total: \u20b9184.00."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+        "cart_version": 4,
+        "status": "active",
+        "restaurant_id": "R109",
+        "restaurant_name": "Urban Junction 109",
+        "restaurant_is_open": true,
+        "items": [
+          {
+            "item_id": "1eacc540-4786-455c-9b4f-3981b1875f41",
+            "dish_id": "D2718",
+            "dish_name": "Dabeli (Large)",
+            "quantity": 2,
+            "cart_unit_price_paise": 9200,
+            "current_unit_price_paise": 9200,
+            "price_changed": false,
+            "line_total_paise": 18400,
+            "prep_time_minutes": 10,
+            "is_eligible": true,
+            "rejection_code": null,
+            "rejection_reason": null
+          }
+        ],
+        "subtotal_paise": 18400,
+        "total_paise": 18400,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": true,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": 23,
+        "is_eta_approximate": true,
+        "location_source": "city_centroid_fallback",
+        "effective_constraints": {
+          "constraint_id": "c9092317-2c1e-402c-8de8-cd9cb656ec80",
+          "cart_id": "af62573b-b804-4fd5-8a2b-42e3ed440118",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:15:47.562841Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_diet_ok": true,
+        "diet_ok": true
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 5,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3499,
+          "output_tokens": 88
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 4997,
+          "output_tokens": 406
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3746,
+          "output_tokens": 264
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 4096,
+          "output_tokens": 66
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 15912,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    }
+  ]
+}

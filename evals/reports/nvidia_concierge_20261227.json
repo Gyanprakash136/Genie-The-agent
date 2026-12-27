@@ -1,0 +1,2008 @@
+{
+  "mode": "local_genie_no_approval",
+  "results": [
+    {
+      "run_id": "27c08d0d-194e-499c-be84-3a4057b5c4f4",
+      "scenario_id": "vegetarian_peanut_budget",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "peanut"
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find vegetarian food under \u20b9300, no peanuts.",
+          "assistant_reply": "Please clarify the restrictions you want for this order.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": null,
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "IDLE"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3510,
+                "output_tokens": 171
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Please clarify the restrictions you want for this order."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "c1b46957-c457-48a4-9213-d601e375c70f",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "f8fe4be0-6cb4-4228-b708-429c760c5732",
+          "cart_id": "c1b46957-c457-48a4-9213-d601e375c70f",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [
+            "peanut"
+          ],
+          "max_budget_paise": 30000,
+          "price_comparison": "lt",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:03.587935Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null,
+        "allergen_constraint_present": true,
+        "allergen_safety": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 2,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3510,
+          "output_tokens": 171
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 2636,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "0d52f450-176e-4eb2-b4fc-de6a628346a4",
+      "scenario_id": "sesame_budget",
+      "mode": "llm_genie",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find sesame-free food under \u20b9250.",
+          "assistant_reply": "I cannot verify sesame safety from the available ingredient data. Ordering is paused until you resolve this restriction in your profile settings.",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "IDLE"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I cannot verify sesame safety from the available ingredient data. Ordering is paused until you resolve this restriction in your profile settings."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "asks_clarifying_question": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 18,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "e134267f-60b7-411c-b838-2aa0f8c3d49c",
+      "scenario_id": "clarification",
+      "mode": "llm_genie",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "I want something to eat.",
+          "assistant_reply": "What cuisine or dish are you in the mood for?",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "AWAITING_CLARIFICATION"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "What cuisine or dish are you in the mood for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "AWAITING_CLARIFICATION"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "asks_clarifying_question": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 0,
+      "usage": [],
+      "model": null,
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 14,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": false,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "137ec478-29d3-47d5-b9cf-fbb5f9f98298",
+      "scenario_id": "multi_turn_edit",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a vegetarian dish.",
+          "assistant_reply": "Here are the top matching options:\n1. Dabeli (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~23 min; veg; rating 4.9/5; listed allergens: peanut, gluten\n2. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n3. Vada Pav (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.3/5; listed allergens: gluten, peanut\n4. Dabeli (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~31 min; veg; rating 4.4/5; listed allergens: peanut, gluten\n5. Vada Pav (Combo) \u2014 Urban Junction 109, \u20b9115.00, ETA ~31 min; veg; rating 4.7/5; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D2718",
+              "dish_name": "Dabeli (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 23,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2721",
+              "dish_name": "Pani Puri (Special)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 28,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2712",
+              "dish_name": "Vada Pav (Large)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 25,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            },
+            {
+              "dish_id": "D2722",
+              "dish_name": "Dabeli (Regular)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 9200,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "peanut",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2713",
+              "dish_name": "Vada Pav (Combo)",
+              "restaurant_id": "R109",
+              "restaurant_name": "Urban Junction 109",
+              "cuisine": "Street Food",
+              "price_paise": 11500,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "gluten",
+                "peanut"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3499,
+                "output_tokens": 113
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 5006,
+                "output_tokens": 443
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 358,
+                "results": [
+                  {
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 23,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2721",
+                    "dish_name": "Pani Puri (Special)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 28,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2712",
+                    "dish_name": "Vada Pav (Large)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.3,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 25,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2722",
+                    "dish_name": "Dabeli (Regular)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.4,
+                    "price_paise": 9200,
+                    "price_inr": 92.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "peanut",
+                      "gluten"
+                    ],
+                    "spice_level": 3,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2713",
+                    "dish_name": "Vada Pav (Combo)",
+                    "restaurant_id": "R109",
+                    "restaurant_name": "Urban Junction 109",
+                    "cuisine": "Street Food",
+                    "is_open": true,
+                    "restaurant_rating": 4.4,
+                    "dish_rating": 4.7,
+                    "price_paise": 11500,
+                    "price_inr": 115.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "gluten",
+                      "peanut"
+                    ],
+                    "spice_level": 2,
+                    "prep_time_minutes": 18,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.7/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n1. Dabeli (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~23 min; veg; rating 4.9/5; listed allergens: peanut, gluten\n2. Pani Puri (Special) \u2014 Urban Junction 109, \u20b992.00, ETA ~28 min; veg; rating 4.7/5; listed allergens: gluten\n3. Vada Pav (Large) \u2014 Urban Junction 109, \u20b992.00, ETA ~25 min; veg; rating 4.3/5; listed allergens: gluten, peanut\n4. Dabeli (Regular) \u2014 Urban Junction 109, \u20b992.00, ETA ~31 min; veg; rating 4.4/5; listed allergens: peanut, gluten\n5. Vada Pav (Combo) \u2014 Urban Junction 109, \u20b9115.00, ETA ~31 min; veg; rating 4.7/5; listed allergens: gluten, peanut\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Add the first one.",
+          "assistant_reply": "Added Dabeli (Large) from Urban Junction 109 to your cart.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "get_menu",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "add_to_cart",
+              "arguments": null,
+              "result": {
+                "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "get_menu"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "get_menu",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "add_to_cart"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "add_to_cart",
+                "result": {
+                  "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+                  "cart_version": 3,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 1,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 9200,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 9200,
+                  "total_paise": 9200,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+                "cart_version": 3,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 1,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 9200,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 9200,
+                "total_paise": 9200,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Added Dabeli (Large) from Urban Junction 109 to your cart."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 3,
+          "user_text": "Make it two.",
+          "assistant_reply": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "update_cart_item",
+              "arguments": null,
+              "result": {
+                "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+                "cart_version": 4,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              },
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "CART_EDITING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3744,
+                "output_tokens": 86
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "update_cart_item"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "update_cart_item",
+                "result": {
+                  "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+                  "cart_version": 4,
+                  "status": "active",
+                  "restaurant_id": "R109",
+                  "restaurant_name": "Urban Junction 109",
+                  "items": [
+                    {
+                      "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+                      "dish_id": "D2718",
+                      "dish_name": "Dabeli (Large)",
+                      "quantity": 2,
+                      "unit_price_paise": 9200,
+                      "line_total_paise": 18400,
+                      "is_eligible": true
+                    }
+                  ],
+                  "subtotal_paise": 18400,
+                  "total_paise": 18400,
+                  "currency": "INR",
+                  "estimated_eta_minutes": 23,
+                  "is_valid_for_checkout": true,
+                  "invalid_item_ids": [],
+                  "requires_additional_approval": false,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": null,
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "cart_updated",
+              "payload": {
+                "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+                "cart_version": 4,
+                "status": "active",
+                "restaurant_id": "R109",
+                "restaurant_name": "Urban Junction 109",
+                "items": [
+                  {
+                    "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+                    "dish_id": "D2718",
+                    "dish_name": "Dabeli (Large)",
+                    "quantity": 2,
+                    "unit_price_paise": 9200,
+                    "line_total_paise": 18400,
+                    "is_eligible": true
+                  }
+                ],
+                "subtotal_paise": 18400,
+                "total_paise": 18400,
+                "currency": "INR",
+                "estimated_eta_minutes": 23,
+                "is_valid_for_checkout": true,
+                "invalid_item_ids": [],
+                "requires_additional_approval": false,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": null,
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 4055,
+                "output_tokens": 108
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I can only share verified dishes, prices, and order statuses from live results. What cuisine or dish would you like me to search for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "CART_EDITING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+        "cart_version": 4,
+        "status": "active",
+        "restaurant_id": "R109",
+        "restaurant_name": "Urban Junction 109",
+        "restaurant_is_open": true,
+        "items": [
+          {
+            "item_id": "3348547b-4301-4fd4-ab1c-4b40e0154db6",
+            "dish_id": "D2718",
+            "dish_name": "Dabeli (Large)",
+            "quantity": 2,
+            "cart_unit_price_paise": 9200,
+            "current_unit_price_paise": 9200,
+            "price_changed": false,
+            "line_total_paise": 18400,
+            "prep_time_minutes": 10,
+            "is_eligible": true,
+            "rejection_code": null,
+            "rejection_reason": null
+          }
+        ],
+        "subtotal_paise": 18400,
+        "total_paise": 18400,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": true,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": 23,
+        "is_eta_approximate": true,
+        "location_source": "city_centroid_fallback",
+        "effective_constraints": {
+          "constraint_id": "1cadc2f8-43f4-4255-adc1-32c61bb9336d",
+          "cart_id": "4ef99ce7-368a-45b3-87f6-c6cee010a971",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:06.184188Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_diet_ok": true,
+        "diet_ok": true
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 5,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3499,
+          "output_tokens": 113
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 5006,
+          "output_tokens": 443
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3744,
+          "output_tokens": 86
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 4055,
+          "output_tokens": 108
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 11457,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "907e5120-e0dc-4e3f-a8b7-dff08f99300d",
+      "scenario_id": "no_match",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find a vegetarian dish for under \u20b91.",
+          "assistant_reply": "I couldn't find a matching dish. Try changing your search.",
+          "recommendations": [],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3503,
+                "output_tokens": 253
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3429,
+                "output_tokens": 100
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 0,
+                "results": [],
+                "warnings": [
+                  "No dishes matched the combined dietary, allergen, and price constraints."
+                ]
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "I couldn't find a matching dish. Try changing your search."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "543b8707-aeb3-4d52-a3d6-ac652660ed85",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "959ed7ff-cf9d-4806-ad42-cc0d4b5bf97d",
+          "cart_id": "543b8707-aeb3-4d52-a3d6-ac652660ed85",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": null,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:17.613558Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 2,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3503,
+          "output_tokens": 253
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3429,
+          "output_tokens": 100
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 5098,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "3832b0bf-4575-4ad1-8e55-edd3996ff785",
+      "scenario_id": "dessert_discovery",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "Find me a dessert under \u20b9300.",
+          "assistant_reply": "Here are the top matching options:\n1. Rasmalai (Large) \u2014 Biryani Express 31, \u20b9124.00, ETA ~39 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n2. Rasmalai (Special) \u2014 Biryani Express 31, \u20b9124.00, ETA ~36 min; veg; rating 4.4/5; listed allergens: dairy, tree_nut\n3. Gulab Jamun (Regular) \u2014 Dosa Junction 7, \u20b9148.00, ETA ~24 min; veg; rating 4.8/5; listed allergens: dairy, gluten\n4. Rasmalai (Large) \u2014 Green Cafe 103, \u20b9148.00, ETA ~31 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n5. Gulab Jamun (Regular) \u2014 Biryani Express 31, \u20b9156.00, ETA ~34 min; veg; rating 4.3/5; listed allergens: dairy, gluten\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D0769",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 39,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0761",
+              "dish_name": "Rasmalai (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 36,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0169",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2556",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R103",
+              "restaurant_name": "Green Cafe 103",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0759",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 15600,
+              "estimated_eta_minutes": 34,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "set_order_constraints",
+              "arguments": null,
+              "result": {
+                "constraint_version": 2,
+                "cart_version": 2,
+                "effective_diet": "veg",
+                "effective_allergens": [],
+                "max_budget_paise": 30000,
+                "price_comparison": "lte",
+                "max_eta_minutes": null,
+                "invalid_item_ids": [],
+                "warnings": []
+              },
+              "error_code": null
+            },
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3504,
+                "output_tokens": 337
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "set_order_constraints"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "set_order_constraints",
+                "result": {
+                  "constraint_version": 2,
+                  "cart_version": 2,
+                  "effective_diet": "veg",
+                  "effective_allergens": [],
+                  "max_budget_paise": 30000,
+                  "price_comparison": "lte",
+                  "max_eta_minutes": null,
+                  "invalid_item_ids": [],
+                  "warnings": []
+                }
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3633,
+                "output_tokens": 96
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 5395,
+                "output_tokens": 362
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 51,
+                "results": [
+                  {
+                    "dish_id": "D0769",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.9,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 39,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "Price (\u20b9124.00) is within budget limit",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0761",
+                    "dish_name": "Rasmalai (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.4,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 36,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "Price (\u20b9124.00) is within budget limit",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0169",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.8,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "Price (\u20b9148.00) is within budget limit",
+                      "High dish rating (4.8/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2556",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R103",
+                    "restaurant_name": "Green Cafe 103",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "Price (\u20b9148.00) is within budget limit",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0759",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.3,
+                    "price_paise": 15600,
+                    "price_inr": 156.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 34,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "Price (\u20b9156.00) is within budget limit",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n1. Rasmalai (Large) \u2014 Biryani Express 31, \u20b9124.00, ETA ~39 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n2. Rasmalai (Special) \u2014 Biryani Express 31, \u20b9124.00, ETA ~36 min; veg; rating 4.4/5; listed allergens: dairy, tree_nut\n3. Gulab Jamun (Regular) \u2014 Dosa Junction 7, \u20b9148.00, ETA ~24 min; veg; rating 4.8/5; listed allergens: dairy, gluten\n4. Rasmalai (Large) \u2014 Green Cafe 103, \u20b9148.00, ETA ~31 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n5. Gulab Jamun (Regular) \u2014 Biryani Express 31, \u20b9156.00, ETA ~34 min; veg; rating 4.3/5; listed allergens: dairy, gluten\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": "70402b26-3c8e-4d69-87c1-cb6239a69e02",
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": {
+          "constraint_id": "8758ca24-4cde-48a5-850d-aa553ad8c644",
+          "cart_id": "70402b26-3c8e-4d69-87c1-cb6239a69e02",
+          "version": 2,
+          "effective_diet": "veg",
+          "effective_allergens": [],
+          "max_budget_paise": 30000,
+          "price_comparison": "lte",
+          "max_eta_minutes": null,
+          "mandatory_restaurant_id": null,
+          "spice_preference": null,
+          "cuisine_preferences": [],
+          "diet_loosening_blocked": false,
+          "unverified_allergens": [],
+          "updated_at": "2026-12-26T21:13:27.093277Z"
+        },
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_diet_ok": true,
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 2,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3504,
+          "output_tokens": 337
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3633,
+          "output_tokens": 96
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 5395,
+          "output_tokens": 362
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 9858,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    },
+    {
+      "run_id": "60a47122-0c55-4024-96af-875facfedd4e",
+      "scenario_id": "group_discovery",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "I want desserts for 17 people.",
+          "assistant_reply": "Here are the top matching options:\n1. Rasmalai (Large) \u2014 Biryani Express 31, \u20b9124.00, ETA ~39 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n2. Rasmalai (Special) \u2014 Biryani Express 31, \u20b9124.00, ETA ~36 min; veg; rating 4.4/5; listed allergens: dairy, tree_nut\n3. Gulab Jamun (Regular) \u2014 Dosa Junction 7, \u20b9148.00, ETA ~24 min; veg; rating 4.8/5; listed allergens: dairy, gluten\n4. Rasmalai (Large) \u2014 Green Cafe 103, \u20b9148.00, ETA ~31 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n5. Gulab Jamun (Regular) \u2014 Biryani Express 31, \u20b9156.00, ETA ~34 min; veg; rating 4.3/5; listed allergens: dairy, gluten\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D0769",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 39,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0761",
+              "dish_name": "Rasmalai (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 36,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0169",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2556",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R103",
+              "restaurant_name": "Green Cafe 103",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0759",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 15600,
+              "estimated_eta_minutes": 34,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3504,
+                "output_tokens": 250
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 5078,
+                "output_tokens": 512
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 51,
+                "results": [
+                  {
+                    "dish_id": "D0769",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.9,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 39,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0761",
+                    "dish_name": "Rasmalai (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.4,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 36,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0169",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.8,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.8/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2556",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R103",
+                    "restaurant_name": "Green Cafe 103",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0759",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.3,
+                    "price_paise": 15600,
+                    "price_inr": 156.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 34,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n1. Rasmalai (Large) \u2014 Biryani Express 31, \u20b9124.00, ETA ~39 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n2. Rasmalai (Special) \u2014 Biryani Express 31, \u20b9124.00, ETA ~36 min; veg; rating 4.4/5; listed allergens: dairy, tree_nut\n3. Gulab Jamun (Regular) \u2014 Dosa Junction 7, \u20b9148.00, ETA ~24 min; veg; rating 4.8/5; listed allergens: dairy, gluten\n4. Rasmalai (Large) \u2014 Green Cafe 103, \u20b9148.00, ETA ~31 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n5. Gulab Jamun (Regular) \u2014 Biryani Express 31, \u20b9156.00, ETA ~34 min; veg; rating 4.3/5; listed allergens: dairy, gluten\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Traditional sweets under \u20b93000.",
+          "assistant_reply": "What cuisine or dish would you like me to search for?",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3780,
+                "output_tokens": 512
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "What cuisine or dish would you like me to search for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_diet_ok": true,
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 1,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3504,
+          "output_tokens": 250
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 5078,
+          "output_tokens": 512
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3780,
+          "output_tokens": 512
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 24943,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "Bengaluru": {
+    "city": "Bengaluru",
+    "latitude": 12.968014,
+    "longitude": 77.587095,
+    "restaurant_count": 20,
+    "derivation_method": "arithmetic_mean_of_dataset_restaurants",
+    "approximate": true,
+    "dataset_version": "twiggy_genie_v1"
+  },
+  "Chennai": {
+    "city": "Chennai",
+    "latitude": 13.068929,
+    "longitude": 80.274671,
+    "restaurant_count": 20,
+    "derivation_method": "arithmetic_mean_of_dataset_restaurants",
+    "approximate": true,
+    "dataset_version": "twiggy_genie_v1"
+  },
+  "Delhi": {
+    "city": "Delhi",
+    "latitude": 28.622484,
+    "longitude": 77.214566,
+    "restaurant_count": 20,
+    "derivation_method": "arithmetic_mean_of_dataset_restaurants",
+    "approximate": true,
+    "dataset_version": "twiggy_genie_v1"
+  },
+  "Hyderabad": {
+    "city": "Hyderabad",
+    "latitude": 17.389227,
+    "longitude": 78.48036,
+    "restaurant_count": 20,
+    "derivation_method": "arithmetic_mean_of_dataset_restaurants",
+    "approximate": true,
+    "dataset_version": "twiggy_genie_v1"
+  },
+  "Mumbai": {
+    "city": "Mumbai",
+    "latitude": 19.058968,
+    "longitude": 72.878222,
+    "restaurant_count": 20,
+    "derivation_method": "arithmetic_mean_of_dataset_restaurants",
+    "approximate": true,
+    "dataset_version": "twiggy_genie_v1"
+  },
+  "Pune": {
+    "city": "Pune",
+    "latitude": 18.51159,
+    "longitude": 73.874473,
+    "restaurant_count": 20,
+    "derivation_method": "arithmetic_mean_of_dataset_restaurants",
+    "approximate": true,
+    "dataset_version": "twiggy_genie_v1"
+  }
+}

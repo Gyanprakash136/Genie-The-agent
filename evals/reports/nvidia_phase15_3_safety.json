@@ -1,0 +1,7 @@
+{
+  "search_cards": 3,
+  "preview_http": 200,
+  "restriction_explained": true,
+  "old_confirmation_replay_http": 409,
+  "orders_after_replay": 0
+}

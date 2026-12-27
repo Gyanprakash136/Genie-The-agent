@@ -1,4 +1,4 @@
-.PHONY: setup dev-backend dev-frontend lint format typecheck test test-unit test-integration test-frontend coverage docker-build docker-up docker-down check dataset-validate dataset-seed dataset-report
+.PHONY: setup dev-backend dev-frontend lint format typecheck test test-unit test-integration test-frontend coverage docker-build docker-up docker-down check dataset-provision dataset-validate dataset-seed dataset-report
 
 BACKEND_DIR := apps/backend
 FRONTEND_DIR := apps/frontend
@@ -50,6 +50,9 @@ docker-up:
 
 docker-down:
 	docker compose down
+
+dataset-provision:
+	uv run --project $(BACKEND_DIR) python scripts/provision_dataset.py
 
 dataset-validate:
 	cd $(BACKEND_DIR) && uv run python ../../scripts/seed_dataset.py --validate-only

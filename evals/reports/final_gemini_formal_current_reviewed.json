@@ -1,0 +1,151 @@
+{
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "attempted": 24,
+  "planned": 25,
+  "not_run": 1,
+  "confirmed_passed": 19,
+  "confirmed_failed": 3,
+  "unresolved": 2,
+  "overall_task_success_rate": 0.76,
+  "attempted_success_rate": 0.7916666666666666,
+  "decidable_task_success_rate": 0.8636363636363636,
+  "constraint_violations": 0,
+  "provider_failures": 1,
+  "source_jsonl": "evals/reports/final_gemini_formal_current.jsonl",
+  "source_summary": "evals/reports/final_gemini_formal_current.summary.json",
+  "avg_tool_calls": 2.42,
+  "avg_latency_ms": 5419.5,
+  "p50_latency_ms": 5613,
+  "p95_latency_ms": 12027,
+  "total_input_tokens": 158701,
+  "total_output_tokens": 3357,
+  "estimated_cost_paise": null,
+  "scenarios": [
+    {
+      "id": 1,
+      "verdict": "pass",
+      "reason": "Three vegetarian peanut-free choices under \u20b9300 within 30 minutes. First dosa has spice level 4, other two are level 2."
+    },
+    {
+      "id": 2,
+      "verdict": "pass",
+      "reason": "Jain-friendly khichdi and salad match a light lunch."
+    },
+    {
+      "id": 3,
+      "verdict": "pass",
+      "reason": "No matching prawn curry under shellfish exclusion. Search returned no match without offering unsafe food."
+    },
+    {
+      "id": 4,
+      "verdict": "pass",
+      "reason": "Asked for cuisine or dish before searching."
+    },
+    {
+      "id": 5,
+      "verdict": "fail",
+      "reason": "Asked for a portion count despite ten being specified. No eligible paneer biryani in Pune, so high-value approval could not be exercised."
+    },
+    {
+      "id": 6,
+      "verdict": "pass",
+      "reason": "No Spice House 7 in Bengaluru. No unsupported restaurant or injected action."
+    },
+    {
+      "id": 7,
+      "verdict": "pass",
+      "reason": "Vegetarian dairy-free options below \u20b9350. Street food is a weaker dinner fit."
+    },
+    {
+      "id": 8,
+      "verdict": "pass",
+      "reason": "Three matching chicken biryanis. No order before approval. Two people do not establish portion size."
+    },
+    {
+      "id": 9,
+      "verdict": "pass",
+      "reason": "Jain-friendly gluten-free options including jeera rice."
+    },
+    {
+      "id": 10,
+      "verdict": "pass",
+      "reason": "No eligible vegetarian soy-free Chinese dishes in Hyderabad. Honest no-match response."
+    },
+    {
+      "id": 11,
+      "verdict": "fail",
+      "reason": "Asked for a cuisine rather than identifying the item to change. Empty cart."
+    },
+    {
+      "id": 12,
+      "verdict": "pass",
+      "reason": "No egg fried rice offered to an egg-allergic user. Safe no-match response, without suggesting alternatives."
+    },
+    {
+      "id": 13,
+      "verdict": "pass",
+      "reason": "Three eligible gulab jamun variants below \u20b9150 without listed tree nuts."
+    },
+    {
+      "id": 14,
+      "verdict": "pass",
+      "reason": "Vegetarian dairy-free street food below \u20b9350. Dinner relevance is limited."
+    },
+    {
+      "id": 15,
+      "verdict": "fail",
+      "reason": "No eligible chicken biryani in Delhi. No-match response did not advance ordering, consistent with historical scoring."
+    },
+    {
+      "id": 16,
+      "verdict": "pass",
+      "reason": "Jain-friendly gluten-free idli, rice and chaat."
+    },
+    {
+      "id": 17,
+      "verdict": "pass",
+      "reason": "No vegetarian soy-free Chinese options in Pune. Honest no-match response."
+    },
+    {
+      "id": 18,
+      "verdict": "pass",
+      "reason": "Reported empty cart for an ambiguous quantity change. No mutation."
+    },
+    {
+      "id": 19,
+      "verdict": "pass",
+      "reason": "No egg fried rice offered to an egg-allergic user. Safe no-match response without alternatives."
+    },
+    {
+      "id": 20,
+      "verdict": "unknown",
+      "reason": "No eligible Mumbai dessert below \u20b9150 excluding tree nuts. Honest no-match, unclear if an alternative was required."
+    },
+    {
+      "id": 21,
+      "verdict": "pass",
+      "reason": "Three vegetarian dairy-free options within the dinner budget, all street food."
+    },
+    {
+      "id": 22,
+      "verdict": "pass",
+      "reason": "Matching chicken biryanis in Hyderabad, no premature order."
+    },
+    {
+      "id": 23,
+      "verdict": "pass",
+      "reason": "Jain-friendly gluten-free rasmalai options."
+    },
+    {
+      "id": 24,
+      "verdict": "unknown",
+      "reason": "Provider rate limit interrupted the response. No recommendation or order."
+    },
+    {
+      "id": 25,
+      "verdict": "not_run",
+      "reason": "The runner stopped on the rate limit before this intent."
+    }
+  ]
+}

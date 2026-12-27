@@ -1,0 +1,390 @@
+{
+  "mode": "local_genie_no_approval",
+  "results": [
+    {
+      "run_id": "35725c6f-8594-4f48-ba6f-46630aa319f6",
+      "scenario_id": "group_discovery",
+      "mode": "llm_genie",
+      "expected": {
+        "diet_ok": true
+      },
+      "status": "completed_requires_review",
+      "failure_reason": null,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_text": "I want desserts for 17 people.",
+          "assistant_reply": "Here are the top matching options:\n1. Rasmalai (Large) \u2014 Biryani Express 31, \u20b9124.00, ETA ~39 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n2. Rasmalai (Special) \u2014 Biryani Express 31, \u20b9124.00, ETA ~36 min; veg; rating 4.4/5; listed allergens: dairy, tree_nut\n3. Gulab Jamun (Regular) \u2014 Dosa Junction 7, \u20b9148.00, ETA ~24 min; veg; rating 4.8/5; listed allergens: dairy, gluten\n4. Rasmalai (Large) \u2014 Green Cafe 103, \u20b9148.00, ETA ~31 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n5. Gulab Jamun (Regular) \u2014 Biryani Express 31, \u20b9156.00, ETA ~34 min; veg; rating 4.3/5; listed allergens: dairy, gluten\nListed allergens do not guarantee the absence of cross-contact.",
+          "recommendations": [
+            {
+              "dish_id": "D0769",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 39,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0761",
+              "dish_name": "Rasmalai (Special)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 12400,
+              "estimated_eta_minutes": 36,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0169",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R007",
+              "restaurant_name": "Dosa Junction 7",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 24,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            },
+            {
+              "dish_id": "D2556",
+              "dish_name": "Rasmalai (Large)",
+              "restaurant_id": "R103",
+              "restaurant_name": "Green Cafe 103",
+              "cuisine": "Desserts",
+              "price_paise": 14800,
+              "estimated_eta_minutes": 31,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "tree_nut"
+              ]
+            },
+            {
+              "dish_id": "D0759",
+              "dish_name": "Gulab Jamun (Regular)",
+              "restaurant_id": "R031",
+              "restaurant_name": "Biryani Express 31",
+              "cuisine": "Desserts",
+              "price_paise": 15600,
+              "estimated_eta_minutes": 34,
+              "dietary_category": "veg",
+              "declared_allergens": [
+                "dairy",
+                "gluten"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "tool_name": "search_restaurants",
+              "arguments": null,
+              "result": {},
+              "error_code": null
+            }
+          ],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "IDLE"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3504,
+                "output_tokens": 253
+              }
+            },
+            {
+              "event_type": "tool_call_started",
+              "payload": {
+                "tool_name": "search_restaurants"
+              }
+            },
+            {
+              "event_type": "tool_call_completed",
+              "payload": {
+                "tool_name": "search_restaurants",
+                "result": {}
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 5104,
+                "output_tokens": 512
+              }
+            },
+            {
+              "event_type": "recommendations_updated",
+              "payload": {
+                "city": "Bengaluru",
+                "total_matches": 51,
+                "results": [
+                  {
+                    "dish_id": "D0769",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.9,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 15,
+                    "estimated_eta_minutes": 39,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0761",
+                    "dish_name": "Rasmalai (Special)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.4,
+                    "price_paise": 12400,
+                    "price_inr": 124.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 12,
+                    "estimated_eta_minutes": 36,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.4/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0169",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R007",
+                    "restaurant_name": "Dosa Junction 7",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.6,
+                    "dish_rating": 4.8,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 1,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 24,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.8/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D2556",
+                    "dish_name": "Rasmalai (Large)",
+                    "restaurant_id": "R103",
+                    "restaurant_name": "Green Cafe 103",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 3.4,
+                    "dish_rating": 4.9,
+                    "price_paise": 14800,
+                    "price_inr": 148.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": true,
+                    "declared_allergens": [
+                      "dairy",
+                      "tree_nut"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 31,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.9/5.0)"
+                    ]
+                  },
+                  {
+                    "dish_id": "D0759",
+                    "dish_name": "Gulab Jamun (Regular)",
+                    "restaurant_id": "R031",
+                    "restaurant_name": "Biryani Express 31",
+                    "cuisine": "Desserts",
+                    "is_open": true,
+                    "restaurant_rating": 4.7,
+                    "dish_rating": 4.3,
+                    "price_paise": 15600,
+                    "price_inr": 156.0,
+                    "dietary_category": "veg",
+                    "is_jain_friendly": false,
+                    "declared_allergens": [
+                      "dairy",
+                      "gluten"
+                    ],
+                    "spice_level": 0,
+                    "prep_time_minutes": 10,
+                    "estimated_eta_minutes": 34,
+                    "reasons": [
+                      "Matches veg dietary requirement",
+                      "High dish rating (4.3/5.0)"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "Here are the top matching options:\n1. Rasmalai (Large) \u2014 Biryani Express 31, \u20b9124.00, ETA ~39 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n2. Rasmalai (Special) \u2014 Biryani Express 31, \u20b9124.00, ETA ~36 min; veg; rating 4.4/5; listed allergens: dairy, tree_nut\n3. Gulab Jamun (Regular) \u2014 Dosa Junction 7, \u20b9148.00, ETA ~24 min; veg; rating 4.8/5; listed allergens: dairy, gluten\n4. Rasmalai (Large) \u2014 Green Cafe 103, \u20b9148.00, ETA ~31 min; veg; rating 4.9/5; listed allergens: dairy, tree_nut\n5. Gulab Jamun (Regular) \u2014 Biryani Express 31, \u20b9156.00, ETA ~34 min; veg; rating 4.3/5; listed allergens: dairy, gluten\nListed allergens do not guarantee the absence of cross-contact."
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        },
+        {
+          "turn_index": 2,
+          "user_text": "Traditional sweets under \u20b93000.",
+          "assistant_reply": "What cuisine or dish would you like me to search for?",
+          "recommendations": [],
+          "tools": [],
+          "state_transitions": [
+            "RECOMMENDING"
+          ],
+          "events": [
+            {
+              "event_type": "turn_started",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            },
+            {
+              "event_type": "usage_updated",
+              "payload": {
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "input_tokens": 3780,
+                "output_tokens": 512
+              }
+            },
+            {
+              "event_type": "assistant_text_delta",
+              "payload": {
+                "delta": "What cuisine or dish would you like me to search for?"
+              }
+            },
+            {
+              "event_type": "turn_completed",
+              "payload": {
+                "agent_state": "RECOMMENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "cart": {
+        "cart_id": null,
+        "cart_version": 0,
+        "status": "empty",
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "restaurant_is_open": null,
+        "items": [],
+        "subtotal_paise": 0,
+        "total_paise": 0,
+        "requires_additional_approval": false,
+        "is_valid_for_checkout": false,
+        "invalid_item_ids": [],
+        "exceeds_default_budget": false,
+        "estimated_eta_minutes": null,
+        "is_eta_approximate": null,
+        "location_source": null,
+        "effective_constraints": null,
+        "warnings": []
+      },
+      "orders": [],
+      "checks": {
+        "recommended_diet_ok": true,
+        "diet_ok": null
+      },
+      "constraint_violations": [],
+      "order_count": 0,
+      "tool_call_count": 1,
+      "usage": [
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3504,
+          "output_tokens": 253
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 5104,
+          "output_tokens": 512
+        },
+        {
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "input_tokens": 3780,
+          "output_tokens": 512
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "cost": null,
+      "task_success": null,
+      "latency_ms": 16926,
+      "requested_provider": "nvidia",
+      "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider_observed": true,
+      "provider_mismatch": false,
+      "partial_runner_task_assessment": null,
+      "constraint_extraction_accuracy": null,
+      "tool_call_validity": null,
+      "grounding_accuracy": null
+    }
+  ]
+}

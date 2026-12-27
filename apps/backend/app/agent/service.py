@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime, timedelta
@@ -18,6 +19,7 @@ from app.agent.schemas import (
     ConversationDetailResponse,
     ConversationMessageResponse,
     ConversationResponse,
+    DeliveryReviewResponse,
     SendMessageRequest,
 )
 from app.agent.tool_registry import MCPToolRegistry
@@ -38,6 +40,14 @@ from app.modules.identity.repository import IdentityRepository
 from app.modules.identity.schemas import AuthPrincipal
 from app.modules.identity.token_service import generate_opaque_token, hash_token
 from app.modules.orders.models import Order
+
+
+def conversation_title(content: str) -> str:
+    """Create a short title without copying obvious credentials or contact details."""
+    if re.search(r"@|https?://|\bbearer\b|\b\d{8,}\b|[A-Za-z0-9_-]{24,}", content, re.I):
+        return "Food conversation"
+    cleaned = " ".join(re.sub(r"[\x00-\x1f\x7f]", " ", content).split())
+    return cleaned[:60].strip() or "Food conversation"
 
 
 class ConversationNotFoundError(ResourceNotFoundError):
@@ -157,6 +167,78 @@ class AgentConversationService:
             await session.commit()
             await session.refresh(conv)
             return self._to_conv_resp(conv)
+
+    async def get_delivery_review(
+        self, *, principal: AuthPrincipal, conversation_id: uuid.UUID
+    ) -> DeliveryReviewResponse:
+        """Read the web customer's delivery location bound to the active confirmation."""
+        if principal.credential_type != "supabase_jwt" or not principal.is_registered:
+            raise ConversationNotFoundError()
+        async with self._session_factory() as session:
+            conv = (
+                await session.execute(
+                    select(Conversation).where(
+                        Conversation.id == conversation_id,
+                        Conversation.user_id == principal.user_id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if conv is None or conv.agent_state not in (
+                "AWAITING_CONFIRMATION",
+                "AWAITING_SECOND_APPROVAL",
+            ):
+                raise ConversationNotFoundError()
+            stored = self._secret_store.get(user_id=principal.user_id, conversation_id=conv.id)
+            secret = (stored.second_confirmation_id or stored.confirmation_id) if stored else None
+            if not secret:
+                raise ConversationNotFoundError()
+            confirmation = (
+                await session.execute(
+                    select(CheckoutConfirmation).where(
+                        CheckoutConfirmation.user_id == principal.user_id,
+                        CheckoutConfirmation.confirmation_digest
+                        == hash_confirmation_secret(secret),
+                        CheckoutConfirmation.consumed_at.is_(None),
+                        CheckoutConfirmation.invalidated_at.is_(None),
+                        CheckoutConfirmation.expires_at > datetime.now(UTC),
+                    )
+                )
+            ).scalar_one_or_none()
+            if confirmation is None:
+                raise ConversationNotFoundError()
+            snapshot = confirmation.delivery_snapshot
+            result = DeliveryReviewResponse(
+                source=str(snapshot.get("source") or "unknown"),
+                city=str(snapshot.get("city") or ""),
+                is_approximate=bool(snapshot.get("is_approximate", True)),
+            )
+            address_id = snapshot.get("address_id")
+            if result.source in ("default_address", "explicit_address") and not address_id:
+                raise ConversationNotFoundError()
+            if address_id:
+                try:
+                    address_uuid = uuid.UUID(str(address_id))
+                except ValueError as exc:
+                    raise ConversationNotFoundError() from exc
+                address = await IdentityRepository(session).get_address_for_user(
+                    address_id=address_uuid, user_id=principal.user_id
+                )
+                latitude, longitude = snapshot.get("latitude"), snapshot.get("longitude")
+                if (
+                    address is None
+                    or address.city != result.city
+                    or not isinstance(latitude, (int, float))
+                    or not isinstance(longitude, (int, float))
+                    or abs(float(address.latitude) - latitude) > 0.000001
+                    or abs(float(address.longitude) - longitude) > 0.000001
+                ):
+                    raise ConversationNotFoundError()
+                result.label = address.label
+                result.address_line_1 = address.address_line_1
+                result.address_line_2 = address.address_line_2
+                result.landmark = address.landmark
+                result.postal_code = address.postal_code
+            return result
 
     async def list_conversations(self, *, principal: AuthPrincipal) -> list[ConversationResponse]:
         async with session_context(self._session_factory) as session:
@@ -411,6 +493,8 @@ class AgentConversationService:
                 )
                 + 1
             )
+            if not conv.title and not history:
+                conv.title = conversation_title(payload.content)
             session.add(
                 ConversationMessage(
                     id=uuid.uuid4(),

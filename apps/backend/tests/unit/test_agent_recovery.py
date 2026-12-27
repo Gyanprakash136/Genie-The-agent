@@ -27,6 +27,46 @@ async def test_cart_response_is_grounded_in_tool_result() -> None:
     assert "cart is empty" in str(events).lower()
 
 
+@pytest.mark.asyncio
+async def test_cart_mutation_confirms_verified_quantity() -> None:
+    import uuid
+
+    call = LLMToolCall(id="1", name="update_cart_item", arguments_json="{}", parsed_arguments={})
+    agent = agent_for([response("", [call]), response("I changed it.", [])])
+    data = {
+        "cart_id": str(uuid.uuid4()),
+        "cart_version": 2,
+        "status": "active",
+        "restaurant_id": "R001",
+        "restaurant_name": "Test restaurant",
+        "items": [
+            {
+                "item_id": str(uuid.uuid4()),
+                "dish_id": "D0001",
+                "dish_name": "Test dish",
+                "quantity": 2,
+                "unit_price_paise": 10000,
+                "line_total_paise": 20000,
+                "is_eligible": True,
+            }
+        ],
+        "subtotal_paise": 20000,
+        "total_paise": 20000,
+        "estimated_eta_minutes": 25,
+        "is_valid_for_checkout": True,
+        "invalid_item_ids": [],
+        "requires_additional_approval": False,
+        "effective_diet": "veg",
+        "effective_allergens": [],
+        "max_budget_paise": None,
+        "warnings": [],
+    }
+    outcome = MCPCallOutcome(tool_name="update_cart_item", is_error=False, data=data)
+    agent._executor = SimpleNamespace(execute=AsyncMock(return_value=(outcome, data)))
+    events = await events_for(agent)
+    assert "2 x Test dish" in str(events)
+
+
 def test_recognizes_explicit_allergen_budget_and_eta() -> None:
     from app.agent.constraint_guard import extract_explicit_constraints
 
@@ -176,7 +216,7 @@ def test_menu_and_tracking_are_rendered_from_typed_tool_data() -> None:
     }
     rendered = render_tool_response("get_menu", menu)
     assert rendered is not None and rendered.kind == ResponseKind.MENU
-    assert "Test Dish (D0001): ₹125.50" in rendered.text
+    assert "Test Dish: ₹125.50" in rendered.text
     bad = render_tool_response("track_order", {"status": "made up"})
     assert bad is not None and bad.kind == ResponseKind.RECOVERABLE_ERROR
 
