@@ -70,6 +70,22 @@ export function AuthPanel({
     }
   }, [meQuery.data?.profile]);
 
+  useEffect(() => {
+    if (
+      standalone &&
+      session &&
+      meQuery.data?.profile_completed &&
+      (meQuery.data.profile?.unverified_allergens ?? []).length === 0
+    ) {
+      window.location.hash = 'app/chat';
+    }
+  }, [
+    standalone,
+    session,
+    meQuery.data?.profile_completed,
+    meQuery.data?.profile?.unverified_allergens,
+  ]);
+
   const profileMutation = useMutation({
     mutationFn: async () => {
       if (!accessToken) {
@@ -87,6 +103,9 @@ export function AuthPanel({
       void queryClient.invalidateQueries({ queryKey: ['me', session?.user.id] });
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['cart'] });
+      if (standalone) {
+        window.location.hash = 'app/chat';
+      }
     },
   });
 
@@ -486,14 +505,19 @@ export function AuthPanel({
             </section>
           )}
 
-          <button
-            type="button"
-            disabled={profileMutation.isPending}
-            onClick={() => profileMutation.mutate()}
-            className="action accent"
-          >
-            {profileMutation.isPending ? 'Saving...' : 'Save Profile'}
-          </button>
+          <div className="row">
+            <button
+              type="button"
+              disabled={profileMutation.isPending}
+              onClick={() => profileMutation.mutate()}
+              className="action accent"
+            >
+              {profileMutation.isPending ? 'Saving...' : 'Save Profile'}
+            </button>
+            <a className="action ghost" href="#app/chat">
+              Open Genie →
+            </a>
+          </div>
 
           {profileMutation.isSuccess ? (
             <p className="auth-notice" role="status">
