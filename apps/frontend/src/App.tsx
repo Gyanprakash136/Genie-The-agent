@@ -299,11 +299,15 @@ function Chat({ token }: { token: string }) {
   const [reviewEpoch, setReviewEpoch] = useState(0);
   const [quantities, setQuantities] = useState<Record<string, number | undefined>>({});
   const streamAbortRef = useRef<AbortController | null>(null);
+  const streamThreadRef = useRef<string | null>(null);
   const activeThreadRef = useRef<string | null>(id);
   useEffect(() => {
     activeThreadRef.current = id;
-    streamAbortRef.current?.abort();
-    streamAbortRef.current = null;
+    if (streamThreadRef.current !== id) {
+      streamAbortRef.current?.abort();
+      streamAbortRef.current = null;
+      streamThreadRef.current = null;
+    }
     setRecommendations([]);
     setReferenceId(null);
     setQuantities({});
@@ -395,6 +399,7 @@ function Chat({ token }: { token: string }) {
       sessionStorage.removeItem('twiggyDraft');
       const controller = new AbortController();
       streamAbortRef.current = controller;
+      streamThreadRef.current = current;
       await streamTurn(
         token,
         current,

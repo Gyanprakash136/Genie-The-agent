@@ -288,6 +288,7 @@ async def phase10_server(
 
     try:
         yield {
+            "app": app,
             "base_url": base_url,
             "settings": settings,
             "session_factory": factory,
@@ -907,3 +908,191 @@ async def test_recommendations_reload_and_reject_superseded_card(
         cart = (await client.get("/api/cart", headers=headers)).json()
         assert cart["items"][0]["dish_id"] == menu["results"][0]["dish_id"]
         assert cart["items"][0]["quantity"] == 2
+
+
+@pytest.mark.integration
+async def test_gemini_to_nvidia_failover_preserves_context_and_prevents_duplicates(
+    phase10_server: dict[str, Any],
+) -> None:
+    from app.infrastructure.llm.compatible_provider import NVIDIA_MODEL
+    from app.infrastructure.llm.failover_provider import (
+        CircuitBreakerState,
+        FailoverLLMProvider,
+    )
+    from app.infrastructure.llm.schemas import (
+        LLMProviderError,
+        LLMRateLimitError,
+        LLMTimeoutError,
+    )
+
+    safe_dish: Dish = phase10_server["safe_dish"]
+    app = phase10_server["app"]
+    previous_override = getattr(app.state, "llm_provider_override", None)
+
+    seen_contexts: list[dict[str, Any]] = []
+
+    class _SimGemini:
+        provider_name = "gemini"
+
+        def __init__(self) -> None:
+            self._idx = 0
+            self._failures: list[Exception] = [
+                LLMRateLimitError("429", http_status=429, retry_after_seconds=1.0),
+                LLMTimeoutError("timeout"),
+                LLMProviderError("503", http_status=503, retryable=True),
+            ]
+
+        async def generate(self, *, messages, tools, options) -> LLMResponse:
+            exc = self._failures[self._idx % len(self._failures)]
+            self._idx += 1
+            raise exc
+
+        async def stream(self, *, messages, tools, options):
+            raise AssertionError("unused")
+            yield  # pragma: no cover
+
+    class _SimNvidia:
+        provider_name = "nvidia"
+
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def generate(self, *, messages, tools, options) -> LLMResponse:
+            self.calls += 1
+            sys_msg = messages[0].content or ""
+            if "CanonicalContext:\n" in sys_msg:
+                seen_contexts.append(json.loads(sys_msg.split("CanonicalContext:\n", 1)[1]))
+            # Turn 1 (429): search; Turn 2 iter 0 (timeout): add_to_cart qty=2;
+            # Turn 2 iter 1 (503): final text without replaying add_to_cart;
+            # Turn 3 (429): preview_order.
+            has_tool_result = any(m.role == "tool" for m in messages)
+            last_user = messages[-1].content or ""
+            if self.calls == 1 and not has_tool_result:
+                tc = LLMToolCall(
+                    id="nv_1",
+                    name="search_restaurants",
+                    arguments_json=json.dumps({"city": "Bengaluru", "diet": "veg"}),
+                    parsed_arguments={"city": "Bengaluru", "diet": "veg"},
+                )
+                return LLMResponse(
+                    text="",
+                    tool_calls=[tc],
+                    finish_reason="tool_calls",
+                    usage=LLMUsage(input_tokens=20, output_tokens=10, total_tokens=30),
+                    provider="nvidia",
+                    model=NVIDIA_MODEL,
+                    duration_ms=25,
+                )
+            if "two portions" in last_user.lower() and not has_tool_result:
+                tc = LLMToolCall(
+                    id="nv_2",
+                    name="add_to_cart",
+                    arguments_json=json.dumps({"dish_id": safe_dish.id, "quantity": 2}),
+                    parsed_arguments={"dish_id": safe_dish.id, "quantity": 2},
+                )
+                return LLMResponse(
+                    text="",
+                    tool_calls=[tc],
+                    finish_reason="tool_calls",
+                    usage=LLMUsage(input_tokens=20, output_tokens=10, total_tokens=30),
+                    provider="nvidia",
+                    model=NVIDIA_MODEL,
+                    duration_ms=25,
+                )
+            if "review" in last_user.lower() and not has_tool_result:
+                tc = LLMToolCall(
+                    id="nv_3",
+                    name="preview_order",
+                    arguments_json="{}",
+                    parsed_arguments={},
+                )
+                return LLMResponse(
+                    text="",
+                    tool_calls=[tc],
+                    finish_reason="tool_calls",
+                    usage=LLMUsage(input_tokens=20, output_tokens=10, total_tokens=30),
+                    provider="nvidia",
+                    model=NVIDIA_MODEL,
+                    duration_ms=25,
+                )
+            return LLMResponse(
+                text="Completed safely on NVIDIA.",
+                tool_calls=[],
+                finish_reason="stop",
+                usage=LLMUsage(input_tokens=20, output_tokens=10, total_tokens=30),
+                provider="nvidia",
+                model=NVIDIA_MODEL,
+                duration_ms=20,
+            )
+
+        async def stream(self, *, messages, tools, options):
+            raise AssertionError("unused")
+            yield  # pragma: no cover
+
+    app.state.llm_provider_override = FailoverLLMProvider(
+        primary=_SimGemini(),
+        fallback=_SimNvidia(),
+        fallback_model=NVIDIA_MODEL,
+        failure_threshold=5,
+        breaker_state=CircuitBreakerState(),
+    )
+    try:
+        async with httpx.AsyncClient(base_url=phase10_server["base_url"], timeout=25) as client:
+            identity = await client.post(
+                "/api/eval/token",
+                json={"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500},
+            )
+            identity.raise_for_status()
+            headers = {"Authorization": f"Bearer {identity.json()['token']}"}
+            cid = (await client.post("/api/chat/conversations", headers=headers, json={})).json()[
+                "conversation_id"
+            ]
+            url = f"/api/chat/conversations/{cid}"
+
+            # Turn 1: Gemini 429 -> NVIDIA search
+            r1 = await client.post(
+                url + "/messages",
+                headers=headers,
+                json={"content": "Find something tasty to eat"},
+            )
+            assert r1.status_code == 200 and "recommendations_updated" in r1.text
+            assert "usage_updated" in r1.text and '"failover_used":true' in r1.text
+
+            # Turn 2: Gemini timeout -> NVIDIA add_to_cart (qty=2); Gemini 503 -> NVIDIA summary
+            r2 = await client.post(
+                url + "/messages",
+                headers=headers,
+                json={"content": "Please add two portions of that dish"},
+            )
+            assert r2.status_code == 200 and "cart_updated" in r2.text
+            cart = (await client.get("/api/cart", headers=headers)).json()
+            assert len(cart["items"]) == 1
+            assert cart["items"][0]["dish_id"] == safe_dish.id
+            assert cart["items"][0]["quantity"] == 2
+
+            # Turn 3: Gemini 429 -> NVIDIA preview_order; verify CanonicalContext carried state
+            r3 = await client.post(
+                url + "/messages",
+                headers=headers,
+                json={"content": "Please review my cart"},
+            )
+            assert r3.status_code == 200 and "checkout_preview" in r3.text
+            assert seen_contexts[-1]["effective_constraints"]["diet"] == "veg"
+            assert seen_contexts[-1]["effective_constraints"]["restricted_allergens"] == ["peanut"]
+            assert seen_contexts[-1]["active_cart"]["items"][0]["quantity"] == 2
+
+            # Turn 4: Deterministic explicit confirmation places exactly one order
+            r4 = await client.post(
+                url + "/messages",
+                headers=headers,
+                json={"content": "Confirm", "explicit_confirm": True},
+            )
+            assert r4.status_code == 200 and "order_placed" in r4.text
+            orders_payload = (await client.get("/api/orders", headers=headers)).json()
+            assert orders_payload["total"] == 1
+            assert len(orders_payload["orders"]) == 1
+            order_id = orders_payload["orders"][0]["order_id"]
+            order_detail = (await client.get(f"/api/orders/{order_id}", headers=headers)).json()
+            assert order_detail["items"][0]["quantity"] == 2
+    finally:
+        app.state.llm_provider_override = previous_override

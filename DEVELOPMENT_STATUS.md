@@ -274,3 +274,20 @@ The Oracle HTTPS live and ready endpoints returned 200 with valid TLS, and `eval
   - `pnpm build`: Production bundle built in `825ms`.
   - Isolated PostgreSQL + Redis (`test_phase10_agent_integration.py`): **11 passed** in `16.87s`.
 - **Hosted Targets:** Frontend `https://genie-the-agnet-twiggy.vercel.app/` · Backend & MCP `https://68.233.110.141.sslip.io`.
+
+## Final Production Acceptance (Commit `0f04319`) · 27 December 2026
+
+- **Deployed Frontend Revision:** `https://genie-the-agnet-twiggy.vercel.app/` served `/assets/index-BUXIeDsq.js` (`HTTP/2 200`), confirmed to contain `include_recommendations=true` from commit `0f04319`.
+- **Deployed Backend & MCP:** `https://68.233.110.141.sslip.io/health/ready` returned `{"status":"ready","services":{"postgresql":"healthy","redis":"healthy"}}`; `evals/mcp_smoke.py` passed (`MCP discovery and authenticated view_cart passed (11 tools).`).
+- **Gemini-to-NVIDIA Failover & Canonical Context Verification:**
+  - **Isolated PostgreSQL + Redis Integration (`test_phase10_agent_integration.py`):** **12 passed in 16.67s**, including `test_gemini_to_nvidia_failover_preserves_context_and_prevents_duplicates` simulating Gemini `429`, `timeout`, and `503` failures across multi-turn ordering, verifying `CanonicalContext` preserved `veg` + `["peanut"]` constraints, `quantity=2`, and `active_cart` across the provider switch with `1` cart item and `1` placed order (no duplicate mutations).
+  - **NVIDIA Live Capability & Production Config Status:** Local `.env` has `NVIDIA_API_KEY` and `NVIDIA_FREE_TIER_CONFIRMED=true`; live `CompatibleProvider` (`nvidia/nemotron-3.5-super-vl-120b-a12b`) returned a structured `search_restaurants` tool call in `6,162 ms`. However, Oracle production `~/twiggy-deploy/.env.oracle` does not have `NVIDIA_API_KEY` or `NVIDIA_FREE_TIER_CONFIRMED` provisioned, so **`LLM_FAILOVER_ENABLED` remains `false` (disabled) in production**.
+- **Hosted Browser Acceptance (`https://genie-the-agnet-twiggy.vercel.app/`):**
+  1. **Login / Authenticated Chat Workspace:** PASS (`/api/me`, `/api/chat/conversations`, `/api/cart` returned `200`).
+  2. **Natural-Language Food Discovery:** PASS — rendered 3 interactive recommendation cards from `Biryani Express 31` (`Rasmalai (Large)`, `Fruit Custard (Regular)`, `Rasmalai (Special)`). Minor quirk: the first `POST .../messages` immediately after `POST /api/chat/conversations` aborted once (`net::ERR_ABORTED`); re-sending in the active thread succeeded (`200`).
+  3. **"Order the first one":** PASS — added `1 × Rasmalai (Large)` (`₹124`) to cart and updated the cart panel.
+  4. **Conversation Reload:** PASS — cart and sidebar threads persisted across reload; selecting the thread restored all 4 messages.
+  5. **Checkout Confirmation:** PASS — `Review order` → `Prepare checkout preview` → `Confirm order` placed simulated order `TWG-20261227-EBEB8E7A`.
+  6. **Order Tracking:** PASS — `#app/orders` displayed `TWG-20261227-EBEB8E7A` with live tracking (`PREPARING`, `37 min` estimate, `PLACED`/`ACCEPTED`/`PREPARING` timestamps).
+  7. **Mobile Layout (`390×844`):** PASS — no overlapping controls, horizontal overflow, or clipped buttons.
+  - **Observed Minor Issues:** One `net::ERR_ABORTED` on initial brand-new thread send, one CORS-blocked `GET .../6b77f5f0-3d12-4139-b8e4-c2bd9ee8364b?include_recommendations=true` when returning from `#app/orders` to `#app/chat`, and 3 form fields missing `id`/`name` attributes.
