@@ -1,173 +1,288 @@
+<div align="center">
+
 # Twiggy Genie
 
-AI-native food ordering platform built as a modular monolith with a FastAPI commerce backend, a Streamable HTTP MCP server (`/mcp` with 11 typed tools), and a React/TypeScript Genie web application.
+**An MCP-native food commerce platform that turns natural language into safe, authenticated ordering workflows.**
 
-> **Current status:** Release candidate deployed and verified (submission deadline: **27 December 2026, 11:59 PM IST**).
-> - **Live Application URL:** https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app
-> - **Developer Portal URL:** https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app/#dev
-> - **Hosted MCP Endpoint:** `https://68.233.110.141.sslip.io/mcp` (Oracle Cloud E2 Micro + Caddy HTTPS)
-> - **Backend Health Endpoints:** `https://68.233.110.141.sslip.io/health/ready` · `https://68.233.110.141.sslip.io/health/live`
->
-> See [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [docs/agent/AGENT_ARCHITECTURE.md](docs/agent/AGENT_ARCHITECTURE.md), [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md), and [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md).
-> **Dataset Note:** `twiggy_genie_v1/` and `evals/scenarios/intents_v1.json` are excluded from Git by `.gitignore` pending redistribution permission. On a clean checkout, provision the authorized archive with `uv run --project apps/backend python scripts/provision_dataset.py --archive-path /path/to/twiggy_genie_v1.zip` (or set `TWIGGY_DATASET_ARCHIVE_URL` + optional `TWIGGY_DATASET_ARCHIVE_SHA256` and run `make dataset-provision`), then run `make dataset-seed` (`120` restaurants, `3,000` dishes).
+[Try Genie](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/) · [Developer Portal](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/#dev) · [MCP endpoint](https://68.233.110.141.sslip.io/mcp) · [API readiness](https://68.233.110.141.sslip.io/health/ready)
 
-### Developer portal
+[![CI on main](https://github.com/Gyanprakash136/Genie-The-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gyanprakash136/Genie-The-agent/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)
+![React 19](https://img.shields.io/badge/React-19-087EA4)
+![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-E87532)
 
-Open **Developers** in the public app navigation (`#dev`, live at https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app/#dev) for the MCP quickstart, authentication, official Inspector/Python client instructions, ordering guide, and all 11 generated tool schemas. The schemas are generated from backend Pydantic models with `uv run --project apps/backend python scripts/generate_mcp_tool_docs.py`.
+[Quickstart](#quickstart) · [Architecture](#architecture) · [MCP tools](#mcp-tools) · [Evaluation](#evaluation) · [Limitations](#limitations)
 
-### Evaluation Token Endpoint
-```http
-POST /api/eval/token
-Content-Type: application/json
+</div>
 
-{
-  "diet": "veg",
-  "allergens": ["peanut"],
-  "city": "Bengaluru",
-  "budget": 500
-}
-```
-Returns `201 Created` (`Cache-Control: no-store`):
-```json
-{
-  "token": "twg_eval_..."
-}
-```
+## What Genie does
 
-## Technology Stack
+Ordering dinner means comparing menus, checking dietary restrictions, calculating a total and deciding whether delivery is feasible. Genie lets a customer describe those requirements in one message and refine the order in conversation.
 
-- **Backend:** Python 3.12, `uv`, FastAPI, Uvicorn, Pydantic v2, Pydantic Settings, SQLAlchemy 2.x (async), `asyncpg`, Alembic, `redis` (asyncio), HTTPX, `structlog`, `pytest`, Ruff, `mypy`
-- **Frontend:** React 19, TypeScript (strict), Vite, `pnpm`, Tailwind CSS v4, TanStack Query, Zustand, ESLint, Prettier, Vitest
-- **Infrastructure:** Supabase managed PostgreSQL, Redis-compatible managed service, Docker, Docker Compose, GitHub Actions
+**The LLM interprets intent. The backend decides what is eligible and executes transactions.** A recommendation must come from the catalogue. A purchase requires a current checkout preview and explicit approval.
 
-## Prerequisites
+| Component | Responsibility |
+| --- | --- |
+| **Twiggy Commerce Backend** | Owns the catalogue, eligibility rules, prices, cart, checkout, orders and delivery status. |
+| **Twiggy MCP Server** | Exposes 11 typed tools over authenticated Streamable HTTP. REST and MCP call the same services. |
+| **Genie AI Agent** | Interprets requests, asks for missing details, calls MCP tools and presents grounded results in a responsive React interface. |
 
-- Python 3.12 (or `uv` to manage Python 3.12 automatically)
-- `uv` (`>= 0.5`)
-- Node.js 22+ and `pnpm` (`>= 10`)
-- Docker & Docker Compose (optional for containerized runs and isolated integration test DBs)
+## Quickstart
 
-## Installation
+### A. Try the hosted application
 
-From the repository root:
+1. Open [Genie](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/), sign in and set your delivery address and dietary preferences.
+2. Ask **“Find three portions of vegetarian food under ₹500, without peanuts.”**
+3. Compare the returned dishes, explore a menu or say **“Add the first one.”** Check the quantity and total in the cart.
+4. Request **“Review my order.”** Verify the delivery location, items and total before approving. A total above ₹2,000 requires a separate second approval.
+5. Ask **“Where is my order?”** or follow the status timeline. Payments and delivery are simulated.
+
+The [demo script](docs/demo/DEMO_SCRIPT.md) covers both approval paths, tracking and safety checks.
+
+### B. Connect an MCP client
+
+The hosted endpoint is **`https://68.233.110.141.sslip.io/mcp`**. Use **Streamable HTTP** with an `Authorization: Bearer` header. An ordinary browser request without a token returns HTTP 401.
+
+Check readiness first. The official Python SDK smoke script creates a fresh evaluation identity, initializes the session, verifies the exact tool set and calls `view_cart`. The cart call is read-only. Token issuance creates an isolated customer account.
+
+From a checkout with [backend dependencies installed](#c-run-the-project-locally), run:
 
 ```bash
-make setup
+API_BASE_URL=https://68.233.110.141.sslip.io
+curl -fsS "$API_BASE_URL/health/ready"
+uv run --project apps/backend python evals/mcp_smoke.py --base-url "$API_BASE_URL"
 ```
 
-Direct alternatives:
+The [smoke script](evals/mcp_smoke.py) keeps the token in memory. It requires neither a local dataset nor an inference key. A successful run prints `MCP discovery and authenticated view_cart passed (11 tools).`
+
+For a registered account, create a scoped MCP token in Genie settings. Store it in your client’s secret store. Tokens expire and can be revoked. Keep credentials out of URLs, shell traces and repositories.
+
+**Verified clients** include the official Python MCP SDK (locked to 2.4.1) and the local Inspector CLI. The hosted SDK smoke passed in the deployment record. Cursor configuration is illustrative. Direct ChatGPT and Claude integrations remain unverified.
+
+[Client setup and ordering tutorial](docs/mcp/CLIENT_INTEGRATION.md) · [Authentication](docs/mcp/AUTHENTICATION.md) · [Tool contracts](docs/mcp/TOOL_CONTRACTS.md)
+
+### C. Run the project locally
+
+Use Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22, pnpm 10, PostgreSQL and Redis. The setup below uses a dedicated local database. Docker Compose can start the development Redis service.
+
+**1. Clone and install locked dependencies**
 
 ```bash
-# Backend
-cd apps/backend && uv sync
-
-# Frontend
-cd apps/frontend && pnpm install
-```
-
-## Environment Configuration
-
-Copy `.env.example` to `.env` in the repository root and fill in your credentials:
-
-```bash
+git clone https://github.com/Gyanprakash136/Genie-The-agent.git
+cd Genie-The-agent
+uv sync --project apps/backend --frozen
+pnpm --dir apps/frontend install --frozen-lockfile
 cp .env.example .env
 ```
 
-### Supabase PostgreSQL Configuration
+**2. Configure the root `.env`**
 
-- **`DATABASE_URL`**: Runtime async connection string (`postgresql+asyncpg://...`).
-  - **Session Pooler (port 5432)** or **Direct connection**: Works with default SQLAlchemy pooling (`DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=2`, `DB_USE_NULL_POOL=false`).
-  - **Transaction Pooler / PgBouncer (port 6543)**: Set `DB_USE_NULL_POOL=true` and `DB_STATEMENT_CACHE_SIZE=0` to avoid double-pooling and prepared-statement errors.
-- **`MIGRATION_DATABASE_URL`**: Direct or session-mode PostgreSQL URL for Alembic migrations.
-- **`TEST_DATABASE_URL`**: Must point to an isolated test database (never Supabase dev/prod).
+| Setting | Local configuration |
+| --- | --- |
+| `DATABASE_URL`, `MIGRATION_DATABASE_URL` | Dedicated PostgreSQL connection strings using `postgresql+asyncpg://`. Use a direct migration connection. |
+| `REDIS_URL` | `redis://127.0.0.1:6379/0` for the local service below. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Your Supabase Auth project and publishable key. Configure the corresponding `VITE_SUPABASE_*` values for the browser. |
+| `VITE_API_BASE_URL`, `GENIE_MCP_URL`, `CORS_ORIGINS` | Use the local API on port 8000, its `/mcp` route and the frontend origin on port 5173. |
+| `LLM_PROVIDER`, `LLM_MODEL`, `GEMINI_API_KEY` | For the release configuration, use `gemini` and `gemini-2.5-flash`. Confirm your account’s free access before setting `GEMINI_FREE_TIER_CONFIRMED=true`. |
 
-### Redis Configuration
+The example file has generic provider defaults. Shell variables override file values. Only public configuration belongs in `VITE_*` variables. See [environment settings](.env.example) and [authentication setup](docs/auth/AUTHENTICATION.md).
 
-- **`REDIS_URL`**: Standard `redis://...` or TLS `rediss://...` connection string.
-  - Do **not** pass an HTTP REST endpoint (e.g., Upstash REST `https://...`) to `REDIS_URL`; `redis.asyncio` requires the Redis wire protocol.
-  - If Redis is unconfigured or unavailable, the backend starts and `/health/ready` reports `degraded` (HTTP 200) as long as PostgreSQL is healthy.
+**3. Provision the authorized catalogue**
 
-## Running Locally
+The original challenge archive and evaluation fixture are excluded from Git. Obtain the archive through an authorized private channel. The provisioner extracts the files and prepares the evaluation fixture. The repository includes [independently authored test fixtures](apps/backend/tests/unit/test_dataset_ingestion_unit.py) for isolated checks.
 
 ```bash
-# Start backend (http://localhost:8000)
+uv run --project apps/backend python scripts/provision_dataset.py --archive-path /private/path/to/authorized.zip
+make dataset-validate
+```
+
+**4. Initialize services, migrate and seed**
+
+```bash
+docker compose --profile local-redis up -d redis
+(cd apps/backend && uv run alembic upgrade head)
+make dataset-seed
 make dev-backend
-# or: cd apps/backend && uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-# Start frontend (http://localhost:5173)
+**5. Start the frontend in a second terminal**
+
+```bash
 make dev-frontend
-# or: cd apps/frontend && pnpm dev
 ```
 
-## Quality Checks & Testing
+Open [localhost:5173](http://localhost:5173/). Check [local readiness](http://localhost:8000/health/ready) and run the SDK smoke against your local service:
 
 ```bash
-make check          # Non-mutating lint, typecheck, and unit + frontend tests
-make lint           # Ruff + ESLint + Prettier checks
-make format         # Auto-format backend and frontend code
-make typecheck      # mypy (strict) + TypeScript check
-make test-unit      # Backend unit tests
-make test-integration # Backend integration tests (requires TEST_DATABASE_URL)
-make test-frontend  # Frontend Vitest suite
-make coverage       # Backend unit test coverage report
+uv run --project apps/backend python evals/mcp_smoke.py --base-url http://localhost:8000
 ```
 
-## Docker
+## Developer Portal
 
-```bash
-# Validate compose configuration
-docker compose config -q
+The [public portal](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/#dev) includes searchable guides, environment switching, copyable commands and an expandable schema reference. The screenshots below show the deployed, signed-out interface.
 
-# Build and start backend + frontend (uses .env for managed PostgreSQL/Redis)
-make docker-build
-make docker-up
+<table>
+<tr>
+<td width="74%"><img src="docs/assets/readme/portal.webp" alt="Desktop Developer Portal with the hosted MCP endpoint, searchable navigation and connection commands"></td>
+<td width="26%"><img src="docs/assets/readme/mobile.webp" alt="Mobile documentation drawer with environment selector and section links"></td>
+</tr>
+</table>
 
-# Start isolated test PostgreSQL & Redis for integration tests
-docker compose --profile test up -d test-postgres test-redis
+[View the expanded tool reference screenshot](docs/assets/readme/tools.webp) · [Open the live schemas](https://frontend-six-topaz-ecgyp5vgkz.vercel.app/#dev/doc-tools)
+
+## Architecture
+
+FastAPI hosts the agent, REST routes, MCP transport and workers in one modular application. The agent reaches commerce through MCP. The model receives bounded context and structured tool definitions.
+
+```mermaid
+flowchart TB
+    Customer["Customer · React UI"] -->|Sign in| Auth["Supabase Auth"]
+    Customer -->|Authenticated chat| Agent
+    Client["External MCP client"] -->|Bearer token| MCP
+    subgraph API["FastAPI application"]
+        Agent["Genie orchestrator"] --> Adapter["LLM provider interface"]
+        Agent --> MCP["MCP · Streamable HTTP"]
+        MCP --> Services["Shared commerce services"]
+        REST["Authenticated REST"] --> Services
+        Services --> Policy["Deterministic policy"]
+        Services --> Checkout["Checkout and confirmation"]
+        Workers["Order simulator and outbox"] --> SSE["SSE tracking"]
+    end
+    Customer --> REST
+    Auth -.->|JWT verification| REST
+    Auth -.-> Agent
+    Adapter <-->|Intent and tool calls| Gemini["Gemini 2.5 Flash"]
+    Services --> DB[("Supabase PostgreSQL")]
+    Services -.-> Redis
+    Checkout --> DB
+    Workers <--> DB
+    Workers --> Redis[("Redis · events and cache")]
+    Redis --> SSE
+    SSE --> Customer
 ```
 
-## Troubleshooting
+| Model responsibility | Backend responsibility |
+| --- | --- |
+| Interpret food requests and preferences | Merge profile and order restrictions, then filter eligible candidates |
+| Select a tool and propose arguments | Validate inputs, authenticate the principal and enforce scopes |
+| Explain verified choices | Supply actual dishes, prices, allergens and estimated delivery times |
+| Interpret a customer response | Require explicit approval, enforce confirmation state and commit the order |
 
-- **Readiness returns `503` with `postgresql: "unconfigured"`**: `DATABASE_URL` is empty in `.env`. The process is alive (`/health/live` returns `200`), but commerce readiness requires PostgreSQL.
-- **`Invalid Redis URL scheme`**: Ensure `REDIS_URL` uses `redis://` or `rediss://`, not `https://`.
-- **Frontend cannot reach backend**: Verify `VITE_API_BASE_URL` in `.env` and `CORS_ORIGINS` includes `http://localhost:5173`.
+[System architecture](ARCHITECTURE.md) · [Agent design](docs/agent/AGENT_ARCHITECTURE.md) · [Confirmation gate](docs/agent/CONFIRMATION_GATE.md)
 
-## MCP Smoke Test & Evaluation Runner
+### Safe ordering workflow
 
-- **MCP Streamable HTTP Smoke (`evals/mcp_smoke.py`)**:
-  Verifies `POST /api/eval/token`, Streamable HTTP `/mcp` tool discovery (`11` tools), and authenticated `view_cart` against a running backend:
-  ```bash
-  uv run --project apps/backend python evals/mcp_smoke.py --base-url http://127.0.0.1:8000
-  ```
-- **Agent Evaluation Runner (`evals/run_agent.py`)**:
-  Reads validated scenarios from the locally supplied, Git-ignored `evals/scenarios/intents_v1.json` with bounded concurrency and resume support, authoritative `GET /api/orders/{order_id}` per-item safety verification (`dietary_category`, `is_jain_friendly`, `allergens`, `estimated_eta_minutes`, `approval_required` above ₹2,000), and writes `<output>.summary.json`:
-  ```bash
-  uv run --project apps/backend python evals/run_agent.py --base-url http://127.0.0.1:8000 --count 25 --delay-seconds 15 --allow-simulated-approval --output evals/reports/formal_25.jsonl
-  ```
-  **Phase 12 / 12.1 Measured 25-Intent Results (`evals/reports/formal_25.summary.json`, Groq `qwen/qwen3.8-27b`):**
-  - Attempted / Evaluated: `25` / `25` (`0` infra/provider failures, `0.0` constraint violation rate)
-  - Offline Reviewed Assessment ([FORMAL_25_REVIEW.md](docs/evals/FORMAL_25_REVIEW.md), [formal_25_reviewed.json](evals/reports/formal_25_reviewed.json)): `22` confirmed passed, `2` confirmed failed (`#13, #20` ungrounded dessert prices when no match found), `1` unresolved (`#5` single-turn stopped before `> ₹2,000` checkout; multi-turn high-value flow verified separately); `88.0%` overall (`22/25`), `91.7%` decidable (`22/24`).
-  - Targeted Post-Fix Recheck ([targeted_postfix.json](evals/reports/targeted_postfix.json)): `#13` passed post-fix with grounded dishes (`D0169` at `Dosa Junction 7` ₹148, `D1375` at `Desi Cafe 55` ₹100); `#20` and `#5` hit Groq's `100` RPD free-tier quota (`429`) during rerun.
-  - Stage 5 representative live record ([stage5_representative.json](evals/reports/stage5_representative.json), Groq `openai/gpt-oss-20b`) contains six cases with no recorded turn failures. It is not a validated task-success benchmark: the case labelled clarification returned recommendations rather than a clarifying question.
-  - Avg Tool Calls: `1.24` | Latency: `30297.44 ms` avg (`p50: 28097 ms`, `p95: 68520 ms`; raw Groq inference `1200.6 ms` avg across `82` calls; tool + `eu-west-1` DB round-trips account for remainder)
-  - Token Usage: `159,999` input / `6,529` output (Groq free tier)
-  - Deployment Guide: [docs/deployment/FREE_TIER_DEPLOYMENT.md](docs/deployment/FREE_TIER_DEPLOYMENT.md)
+```mermaid
+flowchart TD
+    A["Natural-language request"] --> B["Structured intent and constraints"]
+    B --> C["Authoritative search"]
+    C --> D["Up to three grounded results"]
+    D --> E["Customer selects a dish"]
+    E --> F["Validate and update cart"]
+    F --> G["Checkout preview"]
+    G --> H{"Explicit approval?"}
+    H -->|No| Stop["Stop or revise cart"]
+    H -->|Yes| I{"Total above ₹2,000?"}
+    I -->|Yes| J{"Second approval?"}
+    J -->|No| Stop
+    J -->|Yes| K["Atomic placement"]
+    I -->|No| K
+    K --> L["Simulated tracking via SSE"]
+```
 
-## Known Limitations & Demo Checklist
+### Engineering highlights
 
-- Simulated payment & simulated order lifecycle (`OrderSimulatorWorker` / `OutboxWorker`) — no real payment gateway or live rider GPS.
-- External MCP clients (Claude, ChatGPT, MCP Inspector) require a valid bearer token from `POST /api/eval/token` or an authenticated customer MCP token when connecting to `/mcp`.
-- Clean-checkout demo sequence once `.env` credentials are populated:
-  1. Provision authorized dataset (if not already present): `uv run --project apps/backend python scripts/provision_dataset.py --archive-path /path/to/twiggy_genie_v1.zip`
-  2. Apply migrations & seed: `cd apps/backend && uv run alembic upgrade head && cd ../.. && make dataset-seed`
-  3. Start backend (`env -u GEMINI_API_KEY make dev-backend` for local Gemini 2.5 Flash `.env` isolation) and frontend (`make dev-frontend`).
-  4. Follow [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) for the 8-step walkthrough, and [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md) after deploying.
+- **Structured retrieval.** SQLAlchemy queries narrow the catalogue. Dish taxonomy and lexical relevance help rank eligible candidates alongside price, ratings and ETA. An empty search stays empty.
+- **Quantity-aware budgets.** Integer paise preserve the difference between “under” and “up to.” Search accounts for portions and remaining budget. Cart changes recheck the combined total.
+- **Conversation continuity.** Short-lived references let customers select a numbered option, open its menu or edit quantities. A group headcount alone does not set portions.
+- **Food safety.** Dietary restrictions and known allergen exclusions apply across channels. An unsupported allergen creates a durable block when the catalogue cannot establish eligibility. Missing data never establishes safety.
+- **Delivery checks.** The backend checks restaurant availability, delivery location, serviceability and ETA. The cart belongs to one restaurant.
+- **Checkout integrity.** Confirmations expire and bind the customer, cart version, restrictions, location and amount. Changes or declines invalidate approvals. Placement rechecks eligibility and consumes the confirmation in the same transaction as order creation.
+- **Recovery.** Idempotency and database invariants prevent duplicate placement. A lost response can be reconciled against the exact confirmation. Durable status events support tracking after refresh.
 
-### Fresh GPT-OSS & Gemini 2.5 Flash Acceptance Checkpoints
+## MCP tools
 
-- **GPT-OSS (`groq/openai/gpt-oss-20b`, historical local run):** `25` attempted (`evals/reports/formal_gpt_oss_current.summary.json`), partial manual review found `4` task failures (`#1`, `#4`, `#13`, `#20`) and `1` unresolved (`#5`) before the semantic retrieval and constraint-parsing fixes.
-- **Gemini 2.5 Flash (`gemini/gemini-2.5-flash`, post-fix local run):** `25` attempted / `25` evaluated (`evals/reports/formal_25_gemini_current.jsonl` & `.summary.json`), `0` infra/provider failures, `0.0` constraint violation rate, `2.56` avg tool calls, `5581.48 ms` avg latency (`p50: 4757 ms`, `p95: 10801 ms`), with `21/25` confirmed passed (`84.0%` overall, `87.5%` decidable), `3` failed (`#5`, `#15`, `#18`), and `1` unresolved (`#20`). The historical Qwen `88%` benchmark remains unchanged.
-- **Latest Gemini 2.5 Flash Run (`evals/reports/final_gemini_formal_current_reviewed.json`):** `24` of `25` planned intents attempted (`#25` did not run): **19 confirmed passes out of 25 planned intents** (`76%` overall planned-intent success, `86.4%` success among decidable cases), `0` observed constraint violations, `3` failed (`#5`, `#11`, `#15`), and `2` unresolved (`#20` and rate-limited `#24`). Not all scenarios passed. **Recommended default deployment provider:** `gemini` (`gemini-2.5-flash`).
-- **Consolidated Verification:** `make check` (`142` backend unit tests, `25` frontend Vitest tests across 7 files, Ruff, ESLint, Prettier, `mypy`, `tsc`), `pnpm build` (`592ms`), and the isolated PostgreSQL + Redis dataset-backed integration suite (**46 passed, 0 failed, 0 skipped** in `39.40s`) passed locally.
-- **Release & Submission Checklist:** See [docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md) and [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md).
-- **Authenticated Browser Acceptance:** Completed locally against Supabase Auth & PostgreSQL (confirmed Supabase test account) across desktop (`1280x800`) and mobile (`390x844`), Liquid Glass `#login`/`#signup`, onboarding, profile/address management, live Gemini recommendations, `View menu`, cart mutations, full delivery-address checkout, standard & high-value (`> ₹2,000`) orders, SSE order tracking, cancellation, notifications, MCP token lifecycle, and logout. Hosted backend HTTPS (`/health/live`, `/health/ready`, `/mcp` 11-tool discovery + `view_cart`) is verified live on Oracle Cloud E2 Micro (`https://68.233.110.141.sslip.io`).
+| Tool | Purpose |
+| --- | --- |
+| `search_restaurants` | Find ranked dishes and restaurants using dietary, location, quantity, price and ETA filters. |
+| `get_menu` | Inspect a restaurant’s eligible menu. |
+| `set_order_constraints` | Persist order restrictions and preferences. |
+| `add_to_cart` | Add an eligible dish and quantity. |
+| `view_cart` | Read items, totals, restrictions and the cart version. |
+| `update_cart_item` | Set an absolute quantity. |
+| `remove_from_cart` | Remove a selected item. |
+| `preview_order` | Recalculate checkout and issue an expiring confirmation. |
+| `place_order` | Validate approval and place a simulated order or request a second approval. |
+| `track_order` | Retrieve the current status and event timeline. |
+| `cancel_order` | Cancel an owned order while cancellation is eligible. |
+
+External assistants must transmit newly expressed restrictions and obtain human consent. A confirmation credential alone cannot prove consent. See the [generated schemas](apps/frontend/src/features/developer-portal/toolSchemas.ts) and [client guide](docs/mcp/CLIENT_INTEGRATION.md).
+
+## Evaluation
+
+The latest reviewed Gemini run used isolated PostgreSQL and Redis with fresh evaluation identities. The runner stopped on a provider rate limit. The review considers task completion and observable state.
+
+| Model | Planned / attempted | Passed | Failed | Unresolved | Provider errors | Observed violations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gemini 2.5 Flash | 25 / 24 | 19 | 3 | 2 | 1 | 0 |
+
+**76% of planned intents passed** (19/25). Among decidable cases, **86.4% passed** (19/22). One intent was unattempted. The provider error is included in the unresolved count. No constraint violations were observed in this evaluation.
+
+| Mean latency | p50 | p95 | Mean tool calls | Input / output tokens |
+| ---: | ---: | ---: | ---: | ---: |
+| 5.42 s | 5.61 s | 12.03 s | 2.42 | 158,701 / 3,357 |
+
+These are local evaluation measurements, including the interrupted attempt. The run did not establish successful order placement. Earlier provider results are separate historical records.
+
+[Evaluation runner](evals/run_agent.py) · [Review methodology](docs/evals/FORMAL_25_REVIEW.md) · [Provider comparison](docs/evals/FINAL_PROVIDER_COMPARISON.md)
+
+### Verification by scope
+
+| Check | Evidence |
+| --- | --- |
+| Local hotfix | 143 backend unit tests and 27 frontend tests passed. The developer reported 13 focused integration tests. The repository records a separate nine-test cart and checkout selection. |
+| Earlier full integration run | 46 isolated PostgreSQL and Redis tests passed before the hotfix. |
+| Hosted API | Single HTTPS observations returned 200 for `/health/live` in 296 ms and `/health/ready` in 1,393 ms. These are individual client timings. |
+| MCP | Hosted SDK discovery and authenticated `view_cart` were recorded. A fresh unauthenticated request returned 401. |
+| Browser | Local authenticated acceptance covered desktop and mobile ordering. The hosted public portal was inspected separately. |
+| CI | The latest checked run failed at frontend tests. See the [workflow history](https://github.com/Gyanprakash136/Genie-The-agent/actions/workflows/ci.yml). |
+
+Run `make check` for local quality checks and `pnpm --dir apps/frontend build` for the production bundle. Use separate disposable test services for integration tests. Set `REQUIRE_DATASET_TESTS=1` to require catalogue-backed coverage.
+
+## Stack and deployment
+
+| Responsibility | Implementation |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, TanStack Query |
+| Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic |
+| AI inference | Provider-independent adapter with Gemini 2.5 Flash selected for release |
+| MCP | Official Python SDK, Streamable HTTP, scoped bearer tokens |
+| Identity and data | Supabase Auth and PostgreSQL |
+| Cache and events | Redis, transactional outbox and Server-Sent Events |
+| Hosting | Vercel frontend, Oracle Cloud E2 Micro on Ubuntu x86-64, Docker and Caddy |
+| Verification | Pytest, Vitest, Ruff, mypy, ESLint, Prettier and GitHub Actions |
+
+[Oracle configuration](infra/oracle/docker-compose.e2micro.yml) · [Deployment guide](docs/deployment/FREE_TIER_DEPLOYMENT.md) · [Hosted acceptance checklist](docs/deployment/HOSTED_ACCEPTANCE_CHECKLIST.md)
+
+## Repository map
+
+```text
+apps/backend/       FastAPI, agent, MCP, commerce, migrations and tests
+apps/frontend/      Genie workspace and Developer Portal
+docs/               Architecture, security, integration and demo guides
+evals/              Agent evaluation and MCP smoke runners
+scripts/            Dataset provisioning, seeding and schema generation
+infra/              Hosting configuration
+.github/workflows/  CI jobs
+```
+
+## Limitations
+
+- Payment and delivery are simulated. ETA uses preparation time and estimated travel time. There is no live rider GPS.
+- Provider quotas and cross-region database calls can interrupt or slow requests. Hosting eligibility and free allowances can change.
+- Genie can misread ambiguous quantities or fail to find a useful alternative. A customer should review the cart before approval.
+- Dish replacement uses two operations. If removal fails after addition, both items may remain. Review the cart before continuing.
+- The original dataset requires authorized access. The screenshots here show public documentation only.
+
+[Security model](docs/auth/AUTHORIZATION.md) · [Data handling](docs/data/SECURITY_DATA_HANDLING.md) · [Engineering history](DEVELOPMENT_STATUS.md)

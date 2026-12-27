@@ -32,7 +32,7 @@ This script demonstrates all eight core capabilities against a running backend (
 ## Step 5 — High-Value Additional Approval (`> ₹2,000`)
 1. Increase cart quantity or add items so total exceeds `₹2,000` (`total_paise > 200000`).
 2. Click `Review order` -> `Prepare checkout preview` -> `Confirm order`.
-3. **Verify:** Placement stops with `ADDITIONAL_APPROVAL_REQUIRED` and opens the `Additional approval` challenge panel (`GET /api/checkout/approvals/{id}`).
+3. **Verify:** Placement stops with `SECOND_APPROVAL_REQUIRED` and opens the `Additional approval` challenge panel (`GET /api/checkout/approvals/{id}`).
 4. Click `Approve this amount` -> `Place approved order` to complete placement.
 
 ## Step 6 — Simulated Order Tracking

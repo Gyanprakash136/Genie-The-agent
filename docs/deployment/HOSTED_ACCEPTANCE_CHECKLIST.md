@@ -4,15 +4,15 @@
 - **Submission Deadline (Confirmed):** 27 December 2026, 11:59 PM IST
 - **GitHub Repository:** `https://github.com/Gyanprakash136/Genie-The-agent`
 - **Release Branch:** `main`
-- **Live Frontend URL:** `https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app` (Vercel)
+- **Live Frontend URL:** `https://frontend-six-topaz-ecgyp5vgkz.vercel.app` (Vercel)
 - **Public HTTPS MCP Endpoint:** `https://68.233.110.141.sslip.io/mcp` (Oracle Cloud E2 Micro + Caddy)
 - **Health Endpoints:** `https://68.233.110.141.sslip.io/health/ready` and `https://68.233.110.141.sslip.io/health/live`
-- **Developer Portal URL:** `https://frontend-mlq7swmyl-gyanprakash136s-projects.vercel.app/#dev`
+- **Developer Portal URL:** `https://frontend-six-topaz-ecgyp5vgkz.vercel.app/#dev`
 - **Demo Instructions:** [`docs/demo/DEMO_SCRIPT.md`](../demo/DEMO_SCRIPT.md)
 - **Latest Gemini 2.5 Flash Evaluation Summary:** `19/25` confirmed passes (`76%` overall planned-intent success, `86.4%` success among decidable cases, `0` observed constraint violations, `3` failed `#5/#11/#15`, `2` unresolved `#20` and rate-limited `#24`, `#25` not run).
 - **Known Limitations:** Simulated payments & order lifecycle (`OrderSimulatorWorker`/`OutboxWorker`), Haversine ETA estimates, non-atomic 2-step dish replacement, and pending organizer clearance for dataset redistribution / hosted seeding.
 
-Replace `BACKEND_URL` (e.g. `https://api.example.com` or `https://<oci-ip>.sslip.io`) and `FRONTEND_URL` (e.g. `https://twiggy-genie.vercel.app`) with your deployed endpoints.
+Replace `BACKEND_URL` and `FRONTEND_URL` with the deployed endpoints above.
 
 ## 1. Backend Liveness & Readiness
 ```bash

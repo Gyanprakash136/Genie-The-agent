@@ -7,7 +7,7 @@ The public developer portal is linked from the application’s Developers naviga
 - Local: **http://localhost:8000/mcp**
 - Transport: MCP Streamable HTTP
 - Authentication: **Authorization: Bearer <evaluation or customer MCP token>**
-- Hosted endpoint: pending; no public URL is verified.
+- Hosted endpoint: **https://68.233.110.141.sslip.io/mcp**. See the [hosted acceptance checklist](../deployment/HOSTED_ACCEPTANCE_CHECKLIST.md).
 - Typed tool calls use an outer **params** object. **view_cart** uses **{}**; **preview_order** permits omitted params.
 
 ## Five-minute check with a running backend
@@ -123,7 +123,7 @@ The script creates an evaluator user, checks exact discovery of all 11 tools, th
 
 ## Local verification
 
-The portal quickstart ran against disposable PostgreSQL and Redis with the authorized dataset. Alembic upgrade, seeding, readiness, evaluation token issuance, Inspector CLI discovery and view_cart, and Python SDK discovery and view_cart succeeded. The Python tutorial completed standard and high-value simulated checkouts using separate identities. The high-value run requested a second approval before returning the order for tracking. The interactive Inspector UI, hosted endpoint and Cursor configuration remain unverified.
+The portal quickstart ran against disposable PostgreSQL and Redis with the authorized dataset. Alembic upgrade, seeding, readiness, evaluation token issuance, Inspector CLI discovery and view_cart, and Python SDK discovery and view_cart succeeded. The Python tutorial completed standard and high-value simulated checkouts using separate identities. The high-value run requested a second approval before returning the order for tracking. The interactive Inspector UI and Cursor configuration remain unverified. The [deployment record](../../DEVELOPMENT_STATUS.md) separately reports a successful hosted SDK smoke check.
 
 ## Other compatible clients
 
