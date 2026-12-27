@@ -64,6 +64,16 @@ class PlaceOrderRequest(BaseModel):
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=128)
 
 
+class CheckoutReconcileRequest(BaseModel):
+    confirmation_id: str = Field(min_length=16, max_length=256)
+
+
+class CheckoutReconcileResponse(BaseModel):
+    status: Literal["placed", "not_placed"]
+    order_id: uuid.UUID | None = None
+    order_number: str | None = None
+
+
 class ApprovalChallengeResponse(BaseModel):
     challenge_id: uuid.UUID
     confirmation_id: uuid.UUID

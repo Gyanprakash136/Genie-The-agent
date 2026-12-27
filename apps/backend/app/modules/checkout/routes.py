@@ -12,6 +12,8 @@ from app.modules.checkout.schemas import (
     ApprovalDecisionResponse,
     CheckoutPreviewRequest,
     CheckoutPreviewResponse,
+    CheckoutReconcileRequest,
+    CheckoutReconcileResponse,
     PlaceOrderRequest,
 )
 from app.modules.checkout.service import CheckoutService
@@ -66,6 +68,24 @@ async def place_order(
         principal=principal,
         payload=payload,
         request_id=get_request_id(),
+    )
+
+
+@router.post(
+    "/reconcile",
+    response_model=CheckoutReconcileResponse,
+    summary="Reconcile whether an order was committed for a confirmation credential",
+)
+async def reconcile_checkout(
+    response: Response,
+    payload: CheckoutReconcileRequest,
+    principal: AuthPrincipal = Depends(require_scope("order:place")),
+    service: CheckoutService = Depends(get_checkout_service),
+) -> CheckoutReconcileResponse:
+    response.headers["Cache-Control"] = "no-store"
+    return await service.reconcile_confirmation(
+        principal=principal,
+        confirmation_id=payload.confirmation_id,
     )
 
 

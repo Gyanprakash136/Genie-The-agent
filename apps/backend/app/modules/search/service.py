@@ -6,11 +6,15 @@ from app.core.config import Settings
 from app.infrastructure.database.enums import PriceComparison
 from app.modules.cart.repository import CartRepository
 from app.modules.identity.repository import IdentityRepository
-from app.modules.identity.schemas import AuthPrincipal
+from app.modules.identity.schemas import AuthPrincipal, normalize_city
 from app.modules.policy.constraints import resolve_effective_constraints
 from app.modules.policy.eligibility import evaluate_dish_eligibility
 from app.modules.search.distance import haversine_km
-from app.modules.search.eta import estimate_eta, resolve_delivery_location
+from app.modules.search.eta import (
+    MAX_SERVICEABLE_ETA_MINUTES,
+    estimate_eta,
+    resolve_delivery_location,
+)
 from app.modules.search.ranking import RankingWeights, compute_recommendation_score
 from app.modules.search.repository import SearchRepository
 from app.modules.search.schemas import (
@@ -93,6 +97,41 @@ class SearchService:
                 from dataclasses import replace
 
                 constraints = replace(constraints, max_price_paise=remaining)
+        if (
+            request.city
+            and request.address_id is None
+            and request.lat is None
+            and request.lng is None
+        ):
+            default_loc = await resolve_delivery_location(
+                session=self._session,
+                principal=principal,
+                profile=profile,
+                requested_city=None,
+            )
+            requested_norm = normalize_city(request.city)
+            if default_loc.source == "default_address" and default_loc.city != requested_norm:
+                return SearchDishesResponse(
+                    items=[],
+                    total_eligible=0,
+                    limit=request.limit,
+                    offset=request.offset,
+                    location=LocationContext(
+                        city=default_loc.city,
+                        latitude=default_loc.latitude,
+                        longitude=default_loc.longitude,
+                        source=default_loc.source,
+                        is_approximate=default_loc.is_approximate,
+                    ),
+                    diet_loosening_blocked=constraints.diet_loosening_blocked,
+                    no_match_reason="delivery_location_conflict",
+                    no_match_detail=(
+                        f"Your default delivery address is in {default_loc.city}, "
+                        f"which conflicts with searching {requested_norm}. "
+                        "Please clarify your intended delivery location."
+                    ),
+                )
+
         location = await resolve_delivery_location(
             session=self._session,
             principal=principal,
@@ -213,6 +252,12 @@ class SearchService:
                 route_multiplier=self._settings.eta_route_multiplier,
                 is_approximate=location.is_approximate,
             )
+            if (
+                eta.delivery_eta_minutes <= 0
+                or eta.delivery_eta_minutes > MAX_SERVICEABLE_ETA_MINUTES
+            ):
+                eta_excluded_count += 1
+                continue
 
             if requested_category is not None:
                 if classify_dish_category(cand.dish_name, cand.cuisine) != requested_category:

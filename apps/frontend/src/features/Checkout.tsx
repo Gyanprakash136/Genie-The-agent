@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiClientError, errorMessage } from '../services/apiClient';
 import { request } from '../services/commerce';
@@ -81,6 +81,37 @@ export function Checkout({
   const [error, setError] = useState('');
   const [placed, setPlaced] = useState('');
   const [uncertain, setUncertain] = useState(false);
+  const placeKeysRef = useRef<Record<string, string>>({});
+
+  async function reconcile(confirmationId?: string): Promise<boolean> {
+    if (!confirmationId) return false;
+    try {
+      const res = await request<{ status: 'placed' | 'not_placed'; order_number?: string | null }>(
+        token,
+        '/api/checkout/reconcile',
+        {
+          method: 'POST',
+          body: JSON.stringify({ confirmation_id: confirmationId }),
+        },
+      );
+      if (res.status === 'placed' && res.order_number) {
+        setPlaced(res.order_number);
+        setUncertain(false);
+        setError('');
+        setPreview(null);
+        setChallenge(null);
+        setSecret('');
+        setChallengeId('');
+        onPlaced?.();
+        void qc.invalidateQueries({ queryKey: ['cart'] });
+        void qc.invalidateQueries({ queryKey: ['orders'] });
+        return true;
+      }
+    } catch {
+      // Reconciliation failed; keep uncertain state so user can check manually.
+    }
+    return false;
+  }
   useEffect(() => {
     if (!conversationChallengeId) return;
     let active = true;
@@ -122,12 +153,15 @@ export function Checkout({
   async function place(confirmation: string) {
     setBusy(true);
     setError('');
+    const idempotencyKey =
+      placeKeysRef.current[confirmation] ||
+      (placeKeysRef.current[confirmation] = crypto.randomUUID());
     try {
       const order = await request<{ order_number: string }>(token, '/api/checkout/place', {
         method: 'POST',
         body: JSON.stringify({
           confirmation_id: confirmation,
-          idempotency_key: crypto.randomUUID(),
+          idempotency_key: idempotencyKey,
         }),
       });
       setPlaced(order.order_number);
@@ -155,8 +189,12 @@ export function Checkout({
           setError(errorMessage(err));
         }
       } else {
+        if (!(e instanceof ApiClientError) || e.status >= 500) {
+          const reconciled = await reconcile(confirmation);
+          if (reconciled) return;
+          setUncertain(true);
+        }
         setError(errorMessage(e));
-        if (!(e instanceof ApiClientError)) setUncertain(true);
         if (
           body?.code &&
           [
@@ -419,11 +457,23 @@ export function Checkout({
             </p>
           )}
           {uncertain && (
-            <p>
-              Do not submit again until you have checked order history. The last request may have
-              succeeded. <a href="#app/orders">Check order history →</a> If no order was placed,
-              return to your cart and request a fresh preview.
-            </p>
+            <div>
+              <p>
+                Do not submit again until you have checked order history. The last request may have
+                succeeded. <a href="#app/orders">Check order history →</a> If no order was placed,
+                return to your cart and request a fresh preview.
+              </p>
+              <button
+                className="textbtn"
+                disabled={busy}
+                onClick={() => {
+                  setBusy(true);
+                  void reconcile(secret || preview?.confirmation_id).finally(() => setBusy(false));
+                }}
+              >
+                Check order status
+              </button>
+            </div>
           )}
         </>
       )}

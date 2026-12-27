@@ -214,4 +214,22 @@ describe('checkout review (mocked API)', () => {
     ).toBe(true);
     expect(vi.mocked(request).mock.calls.some((c) => c[1] === '/api/checkout/place')).toBe(false);
   });
+  it('reconciles a committed order when place response is lost', async () => {
+    vi.mocked(request).mockImplementation(async (_token, path) => {
+      if (path === '/api/checkout/preview') return preview as never;
+      if (path === '/api/me/addresses') return [] as never;
+      if (path === '/api/checkout/place') throw new TypeError('Failed to fetch');
+      if (path === '/api/checkout/reconcile')
+        return {
+          status: 'placed',
+          order_number: 'TWG-RECONCILED-01',
+        } as never;
+      return {} as never;
+    });
+    setup();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /prepare checkout/i }));
+    await user.click(await screen.findByRole('button', { name: 'Confirm order' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('TWG-RECONCILED-01');
+  });
 });

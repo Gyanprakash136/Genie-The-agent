@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core.config import Settings
+from app.core.exceptions import ValidationError
 from app.infrastructure.database.enums import DietType, PriceComparison
 from app.modules.cart.exceptions import (
     CartItemNotFoundError,
@@ -41,7 +42,12 @@ from app.modules.policy.dietary import merge_diets
 from app.modules.policy.eligibility import evaluate_dish_eligibility, is_price_within_limit
 from app.modules.policy.schemas import EffectiveConstraints
 from app.modules.search.distance import haversine_km
-from app.modules.search.eta import ResolvedLocation, estimate_eta, resolve_delivery_location
+from app.modules.search.eta import (
+    ResolvedLocation,
+    estimate_eta,
+    resolve_delivery_location,
+    validate_delivery_serviceability,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -197,6 +203,7 @@ class CartService:
         cart_eta_minutes: int | None = None
         is_eta_approx: bool | None = None
         loc_source: str | None = None
+        serviceable = True
 
         if profile is not None and profile.city:
             location = await resolve_delivery_location(
@@ -222,6 +229,16 @@ class CartService:
             cart_eta_minutes = eta.delivery_eta_minutes
             is_eta_approx = eta.is_approximate
             loc_source = location.source
+            try:
+                validate_delivery_serviceability(
+                    location=location,
+                    restaurant_name=first.restaurant_name,
+                    restaurant_city=first.restaurant_city,
+                    eta_minutes=cart_eta_minutes,
+                )
+            except ValidationError as exc:
+                serviceable = False
+                warnings.append(exc.message)
 
         item_views: list[CartItemView] = []
         invalid_ids: list[uuid.UUID] = []
@@ -284,7 +301,7 @@ class CartService:
             warnings.append("Cart total exceeds your default profile budget.")
 
         requires_additional_approval = total_paise > HIGH_VALUE_THRESHOLD_PAISE
-        is_valid = len(invalid_ids) == 0 and budget_ok and len(item_views) > 0
+        is_valid = len(invalid_ids) == 0 and budget_ok and serviceable and len(item_views) > 0
 
         return CartViewResponse(
             cart_id=cart.id,
@@ -559,10 +576,37 @@ class CartService:
                 },
             )
 
-        # Evaluate cart ETA if max_eta_minutes is constrained
+        # Evaluate delivery serviceability and ETA before adding to cart
         existing_rows = await self._repo.get_cart_items_with_catalogue(cart.id)
         eta_minutes: int | None = None
-        if effective.max_eta_minutes is not None:
+        if profile is not None and profile.city:
+            location = await resolve_delivery_location(
+                session=self._session,
+                principal=principal,
+                profile=profile,
+                requested_city=None,
+            )
+            dist_km = haversine_km(
+                location.latitude,
+                location.longitude,
+                dish.restaurant_lat,
+                dish.restaurant_lng,
+            )
+            max_prep = max([dish.prep_time_minutes, *(r.dish_prep_minutes for r in existing_rows)])
+            eta_minutes = estimate_eta(
+                straight_line_distance_km=dist_km,
+                prep_time_minutes=max_prep,
+                average_speed_kmh=self._settings.eta_average_speed_kmh,
+                route_multiplier=self._settings.eta_route_multiplier,
+                is_approximate=location.is_approximate,
+            ).delivery_eta_minutes
+            validate_delivery_serviceability(
+                location=location,
+                restaurant_name=dish.restaurant_name,
+                restaurant_city=dish.restaurant_city,
+                eta_minutes=eta_minutes,
+            )
+        elif effective.max_eta_minutes is not None:
             location = await resolve_delivery_location(
                 session=self._session,
                 principal=principal,

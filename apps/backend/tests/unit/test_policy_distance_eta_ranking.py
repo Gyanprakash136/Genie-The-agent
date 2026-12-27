@@ -281,3 +281,39 @@ def test_strict_vs_inclusive_budget_bounds() -> None:
         ).is_eligible
         is True
     )
+
+
+def test_delivery_serviceability_rejects_cross_city_and_out_of_range_eta() -> None:
+    from app.core.exceptions import ValidationError
+    from app.modules.search.eta import ResolvedLocation, validate_delivery_serviceability
+
+    bengaluru_loc = ResolvedLocation(
+        city="Bengaluru",
+        latitude=12.9716,
+        longitude=77.5946,
+        source="default_address",
+        is_approximate=False,
+    )
+    validate_delivery_serviceability(
+        location=bengaluru_loc,
+        restaurant_name="Local Kitchen",
+        restaurant_city="Bengaluru",
+        eta_minutes=30,
+    )
+    with pytest.raises(ValidationError) as cross_city_exc:
+        validate_delivery_serviceability(
+            location=bengaluru_loc,
+            restaurant_name="Masala Cafe 68",
+            restaurant_city="Mumbai",
+            eta_minutes=2517,
+        )
+    assert cross_city_exc.value.error_code == "DELIVERY_LOCATION_UNSERVICEABLE"
+
+    with pytest.raises(ValidationError) as out_of_range_exc:
+        validate_delivery_serviceability(
+            location=bengaluru_loc,
+            restaurant_name="Far Kitchen",
+            restaurant_city="Bengaluru",
+            eta_minutes=361,
+        )
+    assert out_of_range_exc.value.error_code == "DELIVERY_LOCATION_UNSERVICEABLE"

@@ -27,6 +27,7 @@ class CartItemWithCatalogue:
     dish_prep_minutes: int
     dish_is_available: bool
     restaurant_name: str
+    restaurant_city: str
     restaurant_is_open: bool
     restaurant_lat: float
     restaurant_lng: float
@@ -216,6 +217,7 @@ class CartRepository:
                 Dish.prep_time_minutes.label("dish_prep_minutes"),
                 Dish.is_available.label("dish_is_available"),
                 Restaurant.name.label("restaurant_name"),
+                Restaurant.city.label("restaurant_city"),
                 Restaurant.is_open.label("restaurant_is_open"),
                 Restaurant.latitude.label("restaurant_lat"),
                 Restaurant.longitude.label("restaurant_lng"),
@@ -237,6 +239,7 @@ class CartRepository:
                 dish_prep_minutes=int(r.dish_prep_minutes),
                 dish_is_available=bool(r.dish_is_available),
                 restaurant_name=r.restaurant_name,
+                restaurant_city=r.restaurant_city,
                 restaurant_is_open=bool(r.restaurant_is_open),
                 restaurant_lat=float(r.restaurant_lat),
                 restaurant_lng=float(r.restaurant_lng),

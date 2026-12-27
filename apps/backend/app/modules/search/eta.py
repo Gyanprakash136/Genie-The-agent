@@ -166,3 +166,39 @@ def estimate_eta(
         delivery_eta_minutes=delivery_eta_minutes,
         is_approximate=is_approximate,
     )
+
+
+MAX_SERVICEABLE_ETA_MINUTES = 360
+
+
+def validate_delivery_serviceability(
+    *,
+    location: ResolvedLocation,
+    restaurant_name: str,
+    restaurant_city: str,
+    eta_minutes: int,
+) -> None:
+    """Reject cross-city or out-of-range ETAs before cart/checkout persistence."""
+    if restaurant_city != location.city:
+        raise ValidationError(
+            f"Restaurant '{restaurant_name}' is in {restaurant_city} "
+            f"and cannot deliver to {location.city}.",
+            error_code="DELIVERY_LOCATION_UNSERVICEABLE",
+            details={
+                "restaurant_city": restaurant_city,
+                "delivery_city": location.city,
+                "location_source": location.source,
+            },
+        )
+    if eta_minutes <= 0 or eta_minutes > MAX_SERVICEABLE_ETA_MINUTES:
+        raise ValidationError(
+            f"Estimated delivery time ({eta_minutes} min) is outside the "
+            f"serviceable range (1-{MAX_SERVICEABLE_ETA_MINUTES} min).",
+            error_code="DELIVERY_LOCATION_UNSERVICEABLE",
+            details={
+                "estimated_eta_minutes": eta_minutes,
+                "max_serviceable_eta_minutes": MAX_SERVICEABLE_ETA_MINUTES,
+                "restaurant_city": restaurant_city,
+                "delivery_city": location.city,
+            },
+        )

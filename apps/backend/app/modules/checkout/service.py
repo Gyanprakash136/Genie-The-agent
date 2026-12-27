@@ -57,18 +57,25 @@ from app.modules.checkout.schemas import (
     CheckoutItemSnapshot,
     CheckoutPreviewRequest,
     CheckoutPreviewResponse,
+    CheckoutReconcileResponse,
     PlaceOrderRequest,
 )
 from app.modules.identity.models import UserProfile
 from app.modules.identity.repository import IdentityRepository
 from app.modules.identity.schemas import AuthPrincipal
+from app.modules.orders.models import Order
 from app.modules.orders.repository import OrderRepository
 from app.modules.orders.schemas import OrderItemResponse, OrderPlacedResponse
 from app.modules.policy.constraints import resolve_effective_constraints
 from app.modules.policy.eligibility import evaluate_dish_eligibility, is_price_within_limit
 from app.modules.policy.schemas import EffectiveConstraints
 from app.modules.search.distance import haversine_km
-from app.modules.search.eta import ResolvedLocation, estimate_eta, resolve_delivery_location
+from app.modules.search.eta import (
+    ResolvedLocation,
+    estimate_eta,
+    resolve_delivery_location,
+    validate_delivery_serviceability,
+)
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -216,6 +223,12 @@ class CheckoutService:
             average_speed_kmh=self._settings.eta_average_speed_kmh,
             route_multiplier=self._settings.eta_route_multiplier,
             is_approximate=location.is_approximate,
+        )
+        validate_delivery_serviceability(
+            location=location,
+            restaurant_name=first.restaurant_name,
+            restaurant_city=first.restaurant_city,
+            eta_minutes=eta.delivery_eta_minutes,
         )
 
         if (
@@ -943,4 +956,30 @@ class CheckoutService:
             approval_stage=conf.approval_stage,
             resolved_at=now,
             message="High-value order approval declined.",
+        )
+
+    async def reconcile_confirmation(
+        self,
+        *,
+        principal: AuthPrincipal,
+        confirmation_id: str,
+    ) -> CheckoutReconcileResponse:
+        """Check whether an order was committed for this exact confirmation credential."""
+        conf = await self._checkout_repo.get_confirmation_by_digest(
+            hash_confirmation_secret(confirmation_id),
+            for_update=False,
+        )
+        if conf is None or conf.user_id != principal.user_id:
+            return CheckoutReconcileResponse(status="not_placed")
+        stmt = select(Order).where(
+            Order.checkout_confirmation_id == conf.id,
+            Order.user_id == principal.user_id,
+        )
+        order = (await self._session.execute(stmt)).scalar_one_or_none()
+        if order is None:
+            return CheckoutReconcileResponse(status="not_placed")
+        return CheckoutReconcileResponse(
+            status="placed",
+            order_id=order.id,
+            order_number=order.order_number,
         )
