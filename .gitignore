@@ -50,6 +50,11 @@ apps/frontend/Twiggy-Genie-Design-Reference (8)/
 twiggy_genie_v1/
 evals/scenarios/intents_v1.json
 evals/reports/formal_25_transcripts.json
+evals/reports/*.jsonl
+data/processed/*.json
+data/manifests/*.json
+data/reports/*.json
+apps/backend/app/modules/search/city_centroids.json
 
 # Oracle VM runtime env
 .env.oracle

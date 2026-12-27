@@ -112,9 +112,9 @@ The latest local checkpoint reports 142 backend unit, 46 isolated integration an
 
 **Remaining publication blockers**
 
-1. Obtain explicit permission for public derivatives and existing prompt excerpts, or agree on remediation and private delivery with the organizer. Hold new copies, including the bundled centroid fallback. Confirm rights for supplied media.
-2. Correct the workflow condition and verify the full dataset-backed job in a trusted environment. Public skip guards alone cannot establish integration coverage.
-3. Review the final file selection, resolve unsupported claims and confirm the candidate builds with approved runtime data. The live link, hosted MCP acceptance and submission receipt remain separate submission checks.
+1. Obtain explicit permission for public derivatives and existing prompt excerpts (`data/manifests/`, `data/reports/`, `data/processed/city_centroids.json`, and existing public `evals/reports/` in `e291d13` and earlier commits), or agree on remediation and private delivery with the organizer. **Resolved for future commits:** removed `apps/backend/app/modules/search/city_centroids.json` from the working tree and added `.gitignore` / `.dockerignore` exclusions for new derived exports and `.jsonl` transcripts without rewriting Git history.
+2. **CI workflow fixed locally:** `.github/workflows/ci.yml` no longer references `secrets.*` directly in `if:` expressions (uses `GITHUB_OUTPUT` + separate `backend` and `backend-dataset-integration` jobs), and local isolated `REQUIRE_DATASET_TESTS=1` passed 46/46 integration tests. Hosted GitHub Actions verification still requires an authorized push or workflow dispatch.
+3. Confirm organizer permission to seed/use the challenge dataset inside the private hosted backend database without publicly redistributing raw files, then complete hosted deployment and live acceptance (`HOSTED_ACCEPTANCE_CHECKLIST.md`).
 
 ### Final release inventory
 

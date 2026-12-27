@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
@@ -49,9 +50,10 @@ class EtaEstimate:
 @lru_cache(maxsize=1)
 def load_city_centroids() -> dict[str, tuple[float, float]]:
     """Load deterministic city fallback coordinates from data/processed/city_centroids.json."""
-    centroids_path = REPO_ROOT / "data" / "processed" / "city_centroids.json"
-    if not centroids_path.is_file():
-        centroids_path = Path(__file__).resolve().with_name("city_centroids.json")
+    override = os.environ.get("TWIGGY_CITY_CENTROIDS_PATH")
+    centroids_path = (
+        Path(override) if override else REPO_ROOT / "data" / "processed" / "city_centroids.json"
+    )
     if not centroids_path.is_file():
         raise RuntimeError(f"City centroids artifact missing: {centroids_path}")
     raw = json.loads(centroids_path.read_text(encoding="utf-8"))

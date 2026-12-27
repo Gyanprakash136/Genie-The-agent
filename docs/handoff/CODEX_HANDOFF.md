@@ -80,3 +80,10 @@ The developer requested an immediate report and handoff. See `DEVELOPMENT_STATUS
 
 Antigravity should use the root `.env` key for Gemini. A stale exported `GEMINI_API_KEY` shadows the valid file key. Launch with `env -u GEMINI_API_KEY make dev-backend` when relying on the root file. For hosted use, configure the valid key directly in the host secret store. Gemini 2.5 Flash is selected locally after the partial review in DEVELOPMENT_STATUS.md. Check quota before use because intent 24 hit a rate limit. Restart existing backend processes to pick up changes. The free-tier confirmation applies only to the previously confirmed account.
 
+## Final CI, Dataset & Deployment Readiness · 27 December 2026
+
+- **CI fixed:** `.github/workflows/ci.yml` separates `backend` (lint, format, mypy, 142 unit tests, 3 non-dataset migration/synthetic integration files) from `backend-dataset-integration` using `GITHUB_OUTPUT` (zero direct `secrets.*` references in `if:`), reporting `Not Executed` in `$GITHUB_STEP_SUMMARY` when `TWIGGY_DATASET_ARCHIVE_URL` is absent.
+- **Dataset publication risk mitigated for future commits:** Removed `apps/backend/app/modules/search/city_centroids.json`, added `TWIGGY_CITY_CENTROIDS_PATH` runtime override in `eta.py`, and updated `.gitignore` and `.dockerignore` to exclude derived `data/` JSON exports and `evals/reports/*.jsonl` without rewriting Git history.
+- **Local verification:** `REQUIRE_DATASET_TESTS=1` isolated integration suite passed **46 passed, 0 failed, 0 skipped** (`39.40s`); `make check` (**142** backend unit, **25** frontend Vitest) and `pnpm build` passed.
+- **Pending developer authorizations:** Push to `origin/main` (for hosted CI verification), dataset redistribution/hosted-use confirmation with organizers, and cloud deployment (Oracle Always Free ARM64 preferred, Render + Vercel fallback).
+
