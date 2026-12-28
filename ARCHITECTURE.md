@@ -106,7 +106,7 @@ sequenceDiagram
     participant MCP as Twiggy MCP (/mcp)
 
     User->>API: POST /api/chat/conversations/{id}/messages
-    API->>DB: Phase A: Load profile, cart, OrderConstraint, history; commit user msg
+    API->>DB: Phase A: Load profile, cart, OrderConstraint, history, then commit user msg
     API->>Orch: Phase B: run_turn() (no DB transaction held during LLM I/O)
     Orch->>Orch: Build CanonicalContext v1 JSON + normalized messages
     Orch->>Failover: generate(messages, state-filtered tools)
